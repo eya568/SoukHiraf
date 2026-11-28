@@ -83,4 +83,9 @@
     <string name="eid_collection_10_now_live">Eid Collection\nNow Live</string>
     <string name="this_week">THIS WEEK</string>
     <string name="_2">2</string>
+    <!-- Order Card Strings -->
+    <string name="order_placeholder_title">Café Bloom · La Marsa</string>
+    <string name="order_placeholder_details">20× Macaron box — weekly</string>
+    <string name="order_placeholder_time">2h ago</string>
+    <string name="order_status_new">new</string>
 </resources>

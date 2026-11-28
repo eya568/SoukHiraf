@@ -58,4 +58,35 @@
         <item name="android:fontFamily">@font/tajawal_regular</item>
         <item name="android:textSize">11sp</item>
     </style>
+    <!-- Order Card Title -->
+    <style name="OrderTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/cormorant_garamond_semi_bold</item>
+        <item name="android:textColor">@color/tertiary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Order Card Subtitle -->
+    <style name="OrderSubtitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/dm_sans_semi_bold</item>
+        <item name="android:textColor">@color/order_text_green</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- Status Badge -->
+    <style name="OrderStatusBadge">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@color/order_status_bg</item>
+        <item name="android:fontFamily">@font/dm_sans_light</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:textColor">@color/order_accent_orange</item>
+        <item name="android:textSize">10sp</item>
+    </style>
 </resources>

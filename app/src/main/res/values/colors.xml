@@ -8,5 +8,9 @@
     <color name="secondary_button">#FFFAF7</color>
     <color name="sub_text">#6B5E55</color>
     <color name="input_border">#E6DDD5</color>
+    <!-- Order Card Specific Colors -->
+    <color name="order_text_green">#4CAF50</color>
+    <color name="order_status_bg">#FFF3E0</color>
+    <color name="order_accent_orange">#D67B61</color>
 
 </resources>
