@@ -28,7 +28,6 @@
         <activity
             android:name=".WelcomeActivity"
             android:exported="false"
-
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".SignInActivity"
@@ -56,6 +55,10 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".HomeActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ArtisanHomeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

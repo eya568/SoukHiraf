@@ -94,9 +94,8 @@
     <string name="search_requests">Search requests</string>
     <string name="featured">Featured</string>
     <string name="add_product">+Add product</string>
-    <string name="this_week">THIS WEEK</string>
     <string name="eid_collection_popular">Eid Collection\npopular items</string>
-    <string name="explore">Explore</string>
+
     <string name="new_orders">New orders</string>
 
     <!-- Order Card -->

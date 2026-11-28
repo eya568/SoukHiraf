@@ -27,16 +27,16 @@ public class SuccessActivity extends AppCompatActivity {
             binding.tvSuccessSubtitle.setText("Welcome to Souk Hirfa.\nYour artisan profile is ready.\nStart showcasing your crafts.");
         }
 
-        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-            @Override
-            public void run() {
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if ("SHOP_OWNER".equals(role)) {
                 Intent intent = new Intent(SuccessActivity.this, HomeActivity.class);
-
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-
+                startActivity(intent);
+                finish();
+            } else {
+                Intent intent = new Intent(SuccessActivity.this, ArtisanHomeActivity.class);
                 startActivity(intent);
                 finish();
             }
-        }, 3000);
+        },3000);
     }
 }

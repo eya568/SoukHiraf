@@ -26,7 +26,7 @@
                 android:alpha="0.7"
                 android:fontFamily="@font/tajawal_regular"
                 android:text="@string/good_morning"
-                android:textColor="@color/tertiary"
+                android:textColor="@color/secondary"
                 android:textSize="12sp" />
 
             <TextView
@@ -35,7 +35,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="@font/cormorant_garamond_bold"
                 android:text="@string/amiras_kitchen"
-                android:textColor="@color/tertiary"
+                android:textColor="@color/secondary"
                 android:textSize="24sp" />
         </LinearLayout>
 
@@ -48,7 +48,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_notification"
-                app:tint="@color/tertiary" />
+                app:tint="@color/secondary" />
         </FrameLayout>
 
         <FrameLayout
@@ -61,7 +61,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_profile"
-                app:tint="@color/tertiary" />
+                app:tint="@color/secondary" />
         </FrameLayout>
     </LinearLayout>
 
@@ -79,7 +79,7 @@
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:src="@drawable/ic_search"
-            app:tint="@color/tertiary" />
+            app:tint="@color/secondary" />
 
         <EditText
             android:layout_width="match_parent"
@@ -87,7 +87,7 @@
             android:layout_marginStart="12dp"
             android:background="@null"
             android:hint="@string/search_requests"
-            android:textColor="@color/tertiary"
+            android:textColor="@color/secondary"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -97,7 +97,7 @@
         android:layout_marginTop="24dp"
         android:fontFamily="@font/cormorant_garamond_bold"
         android:text="@string/featured"
-        android:textColor="@color/tertiary"
+        android:textColor="@color/secondary"
         android:textSize="20sp" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -185,7 +185,7 @@
             android:layout_weight="1"
             android:fontFamily="@font/cormorant_garamond_bold"
             android:text="@string/new_orders"
-            android:textColor="@color/tertiary"
+            android:textColor="@color/secondary"
             android:textSize="20sp" />
 
         <com.google.android.material.button.MaterialButton

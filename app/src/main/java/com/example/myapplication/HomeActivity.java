@@ -9,7 +9,6 @@ import com.example.myapplication.databinding.ActivityHomeOwnerBinding;
 
 import java.util.ArrayList;
 import java.util.List;
-
 public class HomeActivity extends AppCompatActivity {
 
     private ActivityHomeOwnerBinding binding;

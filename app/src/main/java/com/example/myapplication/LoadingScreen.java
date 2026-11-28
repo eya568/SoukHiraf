@@ -26,7 +26,12 @@ public class LoadingScreen extends AppCompatActivity {
             SessionManager sessionManager = new SessionManager(LoadingScreen.this);
             Intent intent;
             if (sessionManager.isLoggedIn()) {
-                intent = new Intent(LoadingScreen.this, HomeActivity.class);
+                String role = sessionManager.getUserRole();
+                if ("ARTISAN".equalsIgnoreCase(role)) {
+                    intent = new Intent(LoadingScreen.this, ArtisanHomeActivity.class);
+                } else {
+                    intent = new Intent(LoadingScreen.this, HomeActivity.class);
+                }
             } else {
                 intent = new Intent(LoadingScreen.this, WelcomeActivity.class);
             }
