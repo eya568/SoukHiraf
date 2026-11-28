@@ -1,14 +1,15 @@
-package com.example.myapplication;
+package com.example.myapplication.ui.auth;
 
-import static com.example.myapplication.ValidationUtils.checkField;
+import static com.example.myapplication.util.ValidationUtils.checkField;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.databinding.ActivitySignUpStep1Binding;
+import com.example.myapplication.util.ValidationUtils;
 
 public class SignUpStep1Activity extends AppCompatActivity {
 
@@ -36,7 +37,9 @@ public class SignUpStep1Activity extends AppCompatActivity {
                 binding.etEmail.setError("This email is already registered");
                 binding.etEmail.requestFocus();
                 return;
-            }            boolean isPhoneValid = checkField(binding.etPhone, ValidationUtils.isValidPhoneNumber(phone), "Enter a valid 8-digit phone number");
+            }
+
+            boolean isPhoneValid = checkField(binding.etPhone, ValidationUtils.isValidPhoneNumber(phone), "Enter a valid 8-digit phone number");
             boolean isPasswordValid = checkField(binding.etPassword, ValidationUtils.isValidPassword(password), "Password must be at least 8 characters");
             boolean isConfirmPasswordValid = checkField(binding.etConfirmPassword, ValidationUtils.doPasswordsMatch(password, confirmPassword), "Passwords do not match");
 
@@ -58,6 +61,4 @@ public class SignUpStep1Activity extends AppCompatActivity {
                 startActivity(new Intent(SignUpStep1Activity.this, SignInActivity.class))
         );
     }
-
-
 }

@@ -12,11 +12,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication">
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.common.MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".LoadingScreen"
+            android:name=".ui.common.LoadingScreen"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -26,36 +26,39 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".WelcomeActivity"
-            android:exported="false"
-
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".SignInActivity"
+            android:name=".ui.common.WelcomeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".SignUpStep1Activity"
+            android:name=".ui.auth.SignInActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ChooseRoleActivity"
+            android:name=".ui.auth.SignUpStep1Activity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ShopOwnerSignUpActivity"
+            android:name=".ui.auth.ChooseRoleActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ArtisanSignUpActivity"
+            android:name=".ui.shop.ShopOwnerSignUpActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".SuccessActivity"
+            android:name=".ui.artisan.ArtisanSignUpActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".HomeActivity"
+            android:name=".ui.common.SuccessActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.shop.HomeActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.artisan.ArtisanHomeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

@@ -1,16 +1,21 @@
-package com.example.myapplication;
+package com.example.myapplication.ui.shop;
+
+import static com.example.myapplication.util.ValidationUtils.getSelectedChips;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import static com.example.myapplication.ValidationUtils.getSelectedChips;
 
+import com.example.myapplication.data.DatabaseHelper;
+import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityShopOwnerSignUpBinding;
-
+import com.example.myapplication.ui.common.SuccessActivity;
+import com.example.myapplication.util.ValidationUtils;
 
 public class ShopOwnerSignUpActivity extends AppCompatActivity {
     private ActivityShopOwnerSignUpBinding binding;
@@ -21,11 +26,12 @@ public class ShopOwnerSignUpActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityShopOwnerSignUpBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
         binding.btnBackOwner.setOnClickListener(v -> finish());
         email = getIntent().getStringExtra("email");
         phone = getIntent().getStringExtra("phone");
@@ -34,8 +40,6 @@ public class ShopOwnerSignUpActivity extends AppCompatActivity {
         lastName = getIntent().getStringExtra("lastName");
 
         binding.btnContinueOwner.setOnClickListener(v -> saveShopOwner());
-
-
     }
 
     private void saveShopOwner() {
@@ -109,5 +113,4 @@ public class ShopOwnerSignUpActivity extends AppCompatActivity {
             ).show();
         }
     }
-
-    }
+}

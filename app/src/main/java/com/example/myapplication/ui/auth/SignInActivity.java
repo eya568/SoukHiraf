@@ -1,11 +1,9 @@
-package com.example.myapplication;
+package com.example.myapplication.ui.auth;
 
-import static com.example.myapplication.ValidationUtils.checkField;
+import static com.example.myapplication.util.ValidationUtils.checkField;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
-import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -14,7 +12,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.myapplication.data.DatabaseHelper;
+import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivitySignInBinding;
+import com.example.myapplication.ui.artisan.ArtisanHomeActivity;
+import com.example.myapplication.ui.shop.HomeActivity;
+import com.example.myapplication.util.ValidationUtils;
 
 public class SignInActivity extends AppCompatActivity {
 
@@ -27,7 +30,6 @@ public class SignInActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
 
         binding = ActivitySignInBinding.inflate(getLayoutInflater());
-
         setContentView(binding.getRoot());
 
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -57,7 +59,6 @@ public class SignInActivity extends AppCompatActivity {
         });
 
         binding.btnSignIn.setOnClickListener(v -> {
-
             String email = binding.etEmail.getText().toString().trim();
             String password = binding.etPassword.getText().toString();
 
@@ -84,11 +85,17 @@ public class SignInActivity extends AppCompatActivity {
             if (isValidUser) {
                 String role = dbHelper.getUserRole(email);
                 new SessionManager(this).createLoginSession(email, role);
-
-                Intent intent = new Intent(SignInActivity.this, HomeActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
+                if ("ARTISAN".equalsIgnoreCase(role)) {
+                    Intent intent = new Intent(SignInActivity.this, ArtisanHomeActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                } else {
+                    Intent intent = new Intent(SignInActivity.this, HomeActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                }
             } else {
                 Toast.makeText(
                         this,
@@ -98,5 +105,4 @@ public class SignInActivity extends AppCompatActivity {
             }
         });
     }
-
 }

@@ -83,4 +83,24 @@
     <string name="eid_collection_10_now_live">Eid Collection\nNow Live</string>
     <string name="this_week">THIS WEEK</string>
     <string name="_2">2</string>
+    <!-- Order Card Strings -->
+    <string name="order_placeholder_title">Café Bloom · La Marsa</string>
+    <string name="order_placeholder_details">20× Macaron box — weekly</string>
+    <string name="order_placeholder_time">2h ago</string>
+    <string name="order_status_new">new</string>
+    <!-- Artisan Home Screen -->
+    <string name="good_morning_star">Good morning ✨</string>
+    <string name="amiras_kitchen">Amira\'s Kitchen</string>
+    <string name="search_requests">Search requests</string>
+    <string name="featured">Featured</string>
+    <string name="add_product">+Add product</string>
+    <string name="eid_collection_popular">Eid Collection\npopular items</string>
+
+    <string name="new_orders">New orders</string>
+
+    <!-- Order Card -->
+    <string name="order_title_sample">Café Bloom · La Marsa</string>
+    <string name="order_details_sample">20× Macaron box — weekly</string>
+    <string name="time_ago_sample">2h ago</string>
+    <string name="status_new">new</string>
 </resources>
