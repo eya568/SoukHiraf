@@ -1,5 +1,4 @@
-package com.example.myapplication;
-
+package com.example.myapplication.model;
 
 public class Order {
     private String customerName;
@@ -29,5 +28,4 @@ public class Order {
     public int getImageResId() {
         return imageResId;
     }
-
 }

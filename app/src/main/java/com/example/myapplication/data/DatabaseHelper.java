@@ -1,4 +1,4 @@
-package com.example.myapplication;
+package com.example.myapplication.data;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -44,6 +44,7 @@ public class DatabaseHelper {
                 COLUMN_SOURCING + " TEXT, " +
                 COLUMN_BIO + " TEXT);");
     }
+
     public boolean isEmailExists(String email) {
         Cursor cursor = database.rawQuery(
                 "SELECT 1 FROM " + TABLE_USERS + " WHERE " + COLUMN_EMAIL + " = ?",
@@ -55,6 +56,7 @@ public class DatabaseHelper {
             cursor.close();
         }
     }
+
     public static synchronized DatabaseHelper getInstance(Context context) {
         if (instance == null) {
             instance = new DatabaseHelper(context.getApplicationContext());
@@ -82,6 +84,7 @@ public class DatabaseHelper {
         long result = database.insert(TABLE_USERS, null, values);
         return result != -1;
     }
+
     public String getUserRole(String email) {
         Cursor cursor = database.rawQuery(
                 "SELECT " + COLUMN_ROLE + " FROM " + TABLE_USERS + " WHERE " + COLUMN_EMAIL + " = ?",
@@ -96,8 +99,8 @@ public class DatabaseHelper {
             cursor.close();
         }
     }
-    public boolean checkUser(String email, String password) {
 
+    public boolean checkUser(String email, String password) {
         Cursor cursor = database.rawQuery(
                 "SELECT " + COLUMN_PASSWORD +
                         " FROM " + TABLE_USERS +
@@ -107,14 +110,10 @@ public class DatabaseHelper {
 
         try {
             if (cursor.moveToFirst()) {
-
                 String storedHash = cursor.getString(0);
-
                 return BCrypt.checkpw(password, storedHash);
             }
-
             return false;
-
         } finally {
             cursor.close();
         }

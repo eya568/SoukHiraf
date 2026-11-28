@@ -1,4 +1,4 @@
-package com.example.myapplication;
+package com.example.myapplication.ui.artisan;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -9,8 +9,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.myapplication.data.DatabaseHelper;
+import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityArtisanSignUpBinding;
-
+import com.example.myapplication.ui.common.SuccessActivity;
+import com.example.myapplication.util.ValidationUtils;
 
 public class ArtisanSignUpActivity extends AppCompatActivity {
     private ActivityArtisanSignUpBinding binding;
@@ -22,7 +25,7 @@ public class ArtisanSignUpActivity extends AppCompatActivity {
         binding = ActivityArtisanSignUpBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) ->   {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -47,7 +50,6 @@ public class ArtisanSignUpActivity extends AppCompatActivity {
                 binding.chipGroupMaking
         );
 
-        // Validate text fields
         boolean isBrandNameValid = ValidationUtils.checkField(
                 binding.etBrandName,
                 ValidationUtils.isValidText(brandName),
@@ -79,7 +81,6 @@ public class ArtisanSignUpActivity extends AppCompatActivity {
             return;
         }
 
-        // Insert user into database
         DatabaseHelper dbHelper = DatabaseHelper.getInstance(this);
 
         boolean isInserted = dbHelper.insertUser(
@@ -118,7 +119,4 @@ public class ArtisanSignUpActivity extends AppCompatActivity {
             ).show();
         }
     }
-
-
-
 }

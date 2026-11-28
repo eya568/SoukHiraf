@@ -62,8 +62,10 @@
             <EditText
                 android:id="@+id/etBrandName"
                 style="@style/FieldInput"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
                 android:hint="@string/name_of_brand"
-            android:inputType="text" />
+                android:inputType="text" />
 
             <TextView
                 style="@style/FieldLabel"
@@ -73,6 +75,8 @@
             <EditText
                 android:id="@+id/etBusinessType"
                 style="@style/FieldInput"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
                 android:hint="@string/select_type"
                 android:inputType="text" />
 

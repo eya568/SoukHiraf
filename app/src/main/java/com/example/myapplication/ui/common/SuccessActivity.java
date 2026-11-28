@@ -1,4 +1,4 @@
-package com.example.myapplication;
+package com.example.myapplication.ui.common;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -8,10 +8,14 @@ import android.os.Looper;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.databinding.ActivitySuccessBinding;
+import com.example.myapplication.ui.artisan.ArtisanHomeActivity;
+import com.example.myapplication.ui.shop.HomeActivity;
 
 public class SuccessActivity extends AppCompatActivity {
 
     private ActivitySuccessBinding binding;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable runnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,7 +31,7 @@ public class SuccessActivity extends AppCompatActivity {
             binding.tvSuccessSubtitle.setText("Welcome to Souk Hirfa.\nYour artisan profile is ready.\nStart showcasing your crafts.");
         }
 
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+        runnable = () -> {
             if ("SHOP_OWNER".equals(role)) {
                 Intent intent = new Intent(SuccessActivity.this, HomeActivity.class);
                 startActivity(intent);
@@ -37,6 +41,16 @@ public class SuccessActivity extends AppCompatActivity {
                 startActivity(intent);
                 finish();
             }
-        },3000);
+        };
+
+        handler.postDelayed(runnable, 3000);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (runnable != null) {
+            handler.removeCallbacks(runnable);
+        }
     }
 }

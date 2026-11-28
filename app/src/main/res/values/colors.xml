@@ -7,9 +7,14 @@
     <color name="secondary_button">#FFFAF7</color>
     <color name="sub_text">#6B5E55</color>
     <color name="input_border">#E6DDD5</color>
-    <!-- Order Card Specific Colors -->
+    <!-- Order Card & Accent Colors -->
     <color name="order_text_green">#4CAF50</color>
     <color name="order_status_bg">#FFF3E0</color>
     <color name="order_accent_orange">#D67B61</color>
-
+    <color name="star_yellow">#FDE047</color>
+    <color name="white_80">#CCFFFFFF</color>
+    <color name="hint_color">#804A3B32</color>
+    <color name="google_btn_bg">#FFFBF8</color>
+    <color name="primary_ripple">#20C05A38</color>
+    <color name="primary_active_indicator">#1AC05A38</color>
 </resources>

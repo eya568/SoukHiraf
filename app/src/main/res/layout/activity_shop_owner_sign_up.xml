@@ -61,6 +61,8 @@
             <EditText
                 android:id="@+id/etBusinessName"
                 style="@style/FieldInput"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
                 android:autofillHints="dd"
                 android:hint="@string/name_of_shop"
                 android:inputType="text" />
@@ -72,6 +74,8 @@
             <EditText
                 android:id="@+id/etBusinessType"
                 style="@style/FieldInput"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
                 android:autofillHints="Select type"
                 android:hint="@string/select_type"
                 android:inputType="text" />

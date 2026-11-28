@@ -1,4 +1,4 @@
-package com.example.myapplication;
+package com.example.myapplication.ui.artisan;
 
 import android.os.Bundle;
 
@@ -10,7 +10,11 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.example.myapplication.R;
 import com.example.myapplication.databinding.ActivityArtisanHomeBinding;
+import com.example.myapplication.model.Order;
+import com.example.myapplication.ui.adapters.ArtisanHeaderAdapter;
+import com.example.myapplication.ui.adapters.OrderAdapter;
 
 import java.util.ArrayList;
 import java.util.List;

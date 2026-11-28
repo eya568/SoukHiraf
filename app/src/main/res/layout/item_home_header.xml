@@ -52,7 +52,7 @@
                     android:layout_marginStart="5dp"
                     android:fontFamily="@font/cormorant_garamond_italic"
                     android:text="@string/boutique"
-                    android:textColor="#D67B61"
+                    android:textColor="@color/order_accent_orange"
                     android:textSize="24sp" />
             </LinearLayout>
         </LinearLayout>
@@ -141,7 +141,7 @@
             android:inputType="text"
             android:maxLines="1"
             android:textColor="@color/secondary"
-            android:textColorHint="#804A3B32"
+            android:textColorHint="@color/hint_color"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -176,7 +176,7 @@
                     android:layout_height="12dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_star"
-                    app:tint="#FDE047" />
+                    app:tint="@color/star_yellow" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -184,7 +184,7 @@
                     android:layout_marginStart="6dp"
                     android:letterSpacing="0.08"
                     android:text="THIS WEEK"
-                    android:textColor="#CCFFFFFF"
+                    android:textColor="@color/white_80"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -211,7 +211,7 @@
                 android:paddingEnd="18dp"
                 android:text="Explore"
                 android:textAllCaps="false"
-                android:textColor="#D67B61"
+                android:textColor="@color/order_accent_orange"
                 android:textSize="12sp"
                 app:cornerRadius="10dp" />
         </LinearLayout>
@@ -259,7 +259,6 @@
                 android:checked="true"
                 android:text="All" />
 
-            <!-- ... add all your other chips here exactly as they were ... -->
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipBakingGoods"
                 style="@style/SoukChipStyle"
@@ -310,7 +309,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/tajawal_bold"
             android:text="See all →"
-            android:textColor="#D67B61"
+            android:textColor="@color/order_accent_orange"
             android:textSize="13sp" />
     </LinearLayout>
 

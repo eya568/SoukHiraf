@@ -1,4 +1,4 @@
-package com.example.myapplication;
+package com.example.myapplication.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,6 +10,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.myapplication.databinding.ActivityChooseRoleBinding;
+import com.example.myapplication.ui.artisan.ArtisanSignUpActivity;
+import com.example.myapplication.ui.shop.ShopOwnerSignUpActivity;
 
 public class ChooseRoleActivity extends AppCompatActivity {
 
