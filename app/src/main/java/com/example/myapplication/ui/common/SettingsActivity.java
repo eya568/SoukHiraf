@@ -13,6 +13,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.myapplication.R;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivitySettingsBinding;
+import com.example.myapplication.ui.artisan.ArtisanHomeActivity;
+import com.example.myapplication.ui.shop.HomeActivity;
 
 public class SettingsActivity extends AppCompatActivity {
 
@@ -34,6 +36,28 @@ public class SettingsActivity extends AppCompatActivity {
         binding.btnBack.setOnClickListener(v -> finish());
 
         binding.cardLogout.setOnClickListener(v -> showLogoutDialog());
+
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_settings);
+        binding.bottomNavigation.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_settings) {
+                return true;
+            } else if (itemId == R.id.nav_home) {
+                SessionManager sessionManager = new SessionManager(this);
+                String role = sessionManager.getUserRole();
+                Intent intent;
+                if ("ARTISAN".equalsIgnoreCase(role)) {
+                    intent = new Intent(this, ArtisanHomeActivity.class);
+                } else {
+                    intent = new Intent(this, HomeActivity.class);
+                }
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                finish();
+                return true;
+            }
+            return false;
+        });
     }
 
     private void showLogoutDialog() {

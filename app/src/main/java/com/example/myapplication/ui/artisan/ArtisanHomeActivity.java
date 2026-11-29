@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.artisan;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -15,6 +16,7 @@ import com.example.myapplication.databinding.ActivityArtisanHomeBinding;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.ui.adapters.ArtisanHeaderAdapter;
 import com.example.myapplication.ui.adapters.OrderAdapter;
+import com.example.myapplication.ui.common.SettingsActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +67,7 @@ public class ArtisanHomeActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_my_shop) {
                 return true;
             } else if (itemId == R.id.nav_settings) {
+                startActivity(new Intent(this, SettingsActivity.class));
                 return true;
             }
             return false;
