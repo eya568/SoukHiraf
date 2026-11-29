@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.shop;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,6 +12,7 @@ import com.example.myapplication.databinding.ActivityHomeOwnerBinding;
 import com.example.myapplication.model.Artisan;
 import com.example.myapplication.ui.adapters.ArtisanAdapter;
 import com.example.myapplication.ui.adapters.HeaderAdapter;
+import com.example.myapplication.ui.common.SettingsActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +61,7 @@ public class HomeActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_my_shop) {
                 return true;
             } else if (itemId == R.id.nav_settings) {
+                startActivity(new Intent(this, SettingsActivity.class));
                 return true;
             }
             return false;
