@@ -17,4 +17,5 @@
     <color name="google_btn_bg">#FFFBF8</color>
     <color name="primary_ripple">#20C05A38</color>
     <color name="primary_active_indicator">#1AC05A38</color>
+    <color name="error_red">#D32F2F</color>
 </resources>
