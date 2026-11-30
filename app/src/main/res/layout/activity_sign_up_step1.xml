@@ -8,7 +8,7 @@
     android:background="@color/secondary_button"
     android:fillViewport="true"
     android:overScrollMode="never"
-    tools:context=".SignUpStep1Activity">
+    tools:context=".ui.auth.SignUpStep1Activity">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -149,6 +149,20 @@
                 android:hint="@string/phone_hint"
                 android:inputType="phone" />
 
+            <!-- Location / City -->
+            <TextView
+                style="@style/FieldLabel"
+                android:layout_marginTop="16dp"
+                android:text="@string/location_label" />
+
+            <EditText
+                android:id="@+id/etLocation"
+                style="@style/FieldInput"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:hint="@string/location_hint"
+                android:inputType="textPostalAddress" />
+
             <!-- Password -->
             <TextView
                 style="@style/FieldLabel"
@@ -178,8 +192,6 @@
                 android:inputType="textPassword" />
 
             <!-- Continue -->
-
-            <!-- Divider -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContinue"
                 android:layout_width="match_parent"

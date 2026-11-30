@@ -17,7 +17,7 @@ import com.example.myapplication.util.ValidationUtils;
 
 public class ArtisanSignUpActivity extends AppCompatActivity {
     private ActivityArtisanSignUpBinding binding;
-    private String firstName, lastName, email, phone, password;
+    private String firstName, lastName, email, phone, location, password;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,6 +33,7 @@ public class ArtisanSignUpActivity extends AppCompatActivity {
 
         email = getIntent().getStringExtra("email");
         phone = getIntent().getStringExtra("phone");
+        location = getIntent().getStringExtra("location");
         password = getIntent().getStringExtra("password");
         firstName = getIntent().getStringExtra("firstName");
         lastName = getIntent().getStringExtra("lastName");
@@ -84,7 +85,7 @@ public class ArtisanSignUpActivity extends AppCompatActivity {
         DatabaseHelper dbHelper = DatabaseHelper.getInstance(this);
 
         boolean isInserted = dbHelper.insertUser(
-                email, password, "ARTISAN", firstName, lastName, phone,
+                email, password, "ARTISAN", firstName, lastName, phone, location,
                 brandName, businessType, selectedMaking, bio
         );
 

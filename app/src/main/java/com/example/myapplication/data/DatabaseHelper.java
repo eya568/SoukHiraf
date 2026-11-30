@@ -5,7 +5,13 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import com.example.myapplication.model.Order;
+import com.example.myapplication.model.Product;
+
 import org.mindrot.jbcrypt.BCrypt;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class DatabaseHelper {
 
@@ -38,7 +44,8 @@ public class DatabaseHelper {
     private static final String COL_REVIEW_RATING = "rating";
     private static final String COL_REVIEW_COMMENT = "comment";
     private static final String COL_REVIEW_DATE = "date";
-    // Column Names
+
+    // --- USERS COLUMNS ---
     private static final String COLUMN_ID = "id";
     private static final String COLUMN_EMAIL = "email";
     private static final String COLUMN_PASSWORD = "password";
@@ -46,6 +53,7 @@ public class DatabaseHelper {
     private static final String COLUMN_FIRST_NAME = "first_name";
     private static final String COLUMN_LAST_NAME = "last_name";
     private static final String COLUMN_PHONE = "phone";
+    private static final String COLUMN_LOCATION = "location";
     private static final String COLUMN_SHOP_NAME = "shop_name";
     private static final String COLUMN_BUSINESS_TYPE = "business_type";
     private static final String COLUMN_SOURCING = "sourcing";
@@ -65,30 +73,31 @@ public class DatabaseHelper {
                 COLUMN_FIRST_NAME + " TEXT, " +
                 COLUMN_LAST_NAME + " TEXT, " +
                 COLUMN_PHONE + " TEXT, " +
+                COLUMN_LOCATION + " TEXT, " +
                 COLUMN_SHOP_NAME + " TEXT, " +
                 COLUMN_BUSINESS_TYPE + " TEXT, " +
                 COLUMN_SOURCING + " TEXT, " +
                 COLUMN_BIO + " TEXT);");
-        //product
+
         database.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PRODUCTS + " (" +
                 COL_PRODUCT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_PRODUCT_ARTISAN_ID + " INTEGER, " + // Foreign Key to Users
+                COL_PRODUCT_ARTISAN_ID + " INTEGER, " +
                 COL_PRODUCT_NAME + " TEXT, " +
                 COL_PRODUCT_PRICE + " TEXT, " +
                 COL_PRODUCT_RATING + " TEXT, " +
                 COL_PRODUCT_IMAGE_URI + " TEXT);");
-//order
+
         database.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_ORDERS + " (" +
                 COL_ORDER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_ORDER_ARTISAN_ID + " INTEGER, " + // Foreign Key to Users
+                COL_ORDER_ARTISAN_ID + " INTEGER, " +
                 COL_ORDER_CUSTOMER_NAME + " TEXT, " +
                 COL_ORDER_DETAILS + " TEXT, " +
                 COL_ORDER_TIME_AGO + " TEXT, " +
                 COL_ORDER_STATUS + " TEXT);");
-        //review
+
         database.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_REVIEWS + " (" +
                 COL_REVIEW_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_REVIEW_ARTISAN_ID + " INTEGER, " + // Foreign Key to Users
+                COL_REVIEW_ARTISAN_ID + " INTEGER, " +
                 COL_REVIEW_USER_NAME + " TEXT, " +
                 COL_REVIEW_RATING + " TEXT, " +
                 COL_REVIEW_COMMENT + " TEXT, " +
@@ -115,17 +124,17 @@ public class DatabaseHelper {
     }
 
     public boolean insertUser(String email, String password, String role, String firstName,
-                              String lastName, String phone, String shopName,
+                              String lastName, String phone, String location, String shopName,
                               String businessType, String sourcing, String bio) {
 
         ContentValues values = new ContentValues();
         values.put(COLUMN_EMAIL, email);
-
         values.put(COLUMN_PASSWORD, BCrypt.hashpw(password, BCrypt.gensalt(12)));
         values.put(COLUMN_ROLE, role);
         values.put(COLUMN_FIRST_NAME, firstName);
         values.put(COLUMN_LAST_NAME, lastName);
         values.put(COLUMN_PHONE, phone);
+        values.put(COLUMN_LOCATION, location);
         values.put(COLUMN_SHOP_NAME, shopName);
         values.put(COLUMN_BUSINESS_TYPE, businessType);
         values.put(COLUMN_SOURCING, sourcing);
@@ -149,6 +158,7 @@ public class DatabaseHelper {
             cursor.close();
         }
     }
+
     public int getUserId(String email) {
         Cursor cursor = database.rawQuery(
                 "SELECT " + COLUMN_ID + " FROM " + TABLE_USERS + " WHERE " + COLUMN_EMAIL + " = ?",
@@ -180,6 +190,7 @@ public class DatabaseHelper {
             cursor.close();
         }
     }
+
     public boolean insertProduct(int artisanId, String name, String price, String rating, String imageUri) {
         ContentValues values = new ContentValues();
         values.put(COL_PRODUCT_ARTISAN_ID, artisanId);
@@ -191,8 +202,9 @@ public class DatabaseHelper {
         long result = database.insert(TABLE_PRODUCTS, null, values);
         return result != -1;
     }
-    public java.util.List<com.example.myapplication.model.Product> getAllProducts() {
-        java.util.List<com.example.myapplication.model.Product> productList = new java.util.ArrayList<>();
+
+    public List<Product> getAllProducts() {
+        List<Product> productList = new ArrayList<>();
 
         String query = "SELECT p.*, u." + COLUMN_SHOP_NAME +
                 " FROM " + TABLE_PRODUCTS + " p" +
@@ -211,7 +223,7 @@ public class DatabaseHelper {
                     String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
                     String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
 
-                    com.example.myapplication.model.Product product = new com.example.myapplication.model.Product(
+                    Product product = new Product(
                             id, artisanId, name, price, rating, imageUri, artisanName
                     );
                     productList.add(product);
@@ -223,8 +235,8 @@ public class DatabaseHelper {
         return productList;
     }
 
-    public java.util.List<com.example.myapplication.model.Product> getProductsByArtisanId(int artisanId) {
-        java.util.List<com.example.myapplication.model.Product> productList = new java.util.ArrayList<>();
+    public List<Product> getProductsByArtisanId(int artisanId) {
+        List<Product> productList = new ArrayList<>();
 
         Cursor cursor = database.rawQuery(
                 "SELECT * FROM " + TABLE_PRODUCTS + " WHERE " + COL_PRODUCT_ARTISAN_ID + " = ?",
@@ -241,7 +253,7 @@ public class DatabaseHelper {
                     String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
                     String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
 
-                    com.example.myapplication.model.Product product = new com.example.myapplication.model.Product(
+                    Product product = new Product(
                             id, artId, name, price, rating, imageUri, null
                     );
                     productList.add(product);
@@ -254,16 +266,17 @@ public class DatabaseHelper {
     }
 
     public static class ArtisanProfileData {
-        public String shopName, businessType, bio, firstName, lastName, phone;
+        public String shopName, businessType, bio, firstName, lastName, phone, location;
 
         public ArtisanProfileData(String shopName, String businessType, String bio,
-                                  String firstName, String lastName, String phone) {
+                                  String firstName, String lastName, String phone, String location) {
             this.shopName = shopName;
             this.businessType = businessType;
             this.bio = bio;
             this.firstName = firstName;
             this.lastName = lastName;
             this.phone = phone;
+            this.location = location;
         }
     }
 
@@ -281,7 +294,8 @@ public class DatabaseHelper {
                         cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_BIO)),
                         cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_FIRST_NAME)),
                         cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_LAST_NAME)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PHONE))
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PHONE)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_LOCATION))
                 );
             }
             return null;
@@ -290,8 +304,8 @@ public class DatabaseHelper {
         }
     }
 
-    public java.util.List<com.example.myapplication.model.Order> getOrdersByArtisanId(int artisanId) {
-        java.util.List<com.example.myapplication.model.Order> orderList = new java.util.ArrayList<>();
+    public List<Order> getOrdersByArtisanId(int artisanId) {
+        List<Order> orderList = new ArrayList<>();
 
         Cursor cursor = database.rawQuery(
                 "SELECT * FROM " + TABLE_ORDERS + " WHERE " + COL_ORDER_ARTISAN_ID + " = ?",
@@ -308,7 +322,7 @@ public class DatabaseHelper {
                     String timeAgo = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
                     String status = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
 
-                    com.example.myapplication.model.Order order = new com.example.myapplication.model.Order(
+                    Order order = new Order(
                             id, artId, customerName, details, timeAgo, status
                     );
                     orderList.add(order);

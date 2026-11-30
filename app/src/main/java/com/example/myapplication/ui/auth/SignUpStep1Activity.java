@@ -26,6 +26,7 @@ public class SignUpStep1Activity extends AppCompatActivity {
             String lastName = binding.etLastName.getText().toString().trim();
             String email = binding.etEmail.getText().toString().trim();
             String phone = binding.etPhone.getText().toString().trim();
+            String location = binding.etLocation.getText().toString().trim();
             String password = binding.etPassword.getText().toString();
             String confirmPassword = binding.etConfirmPassword.getText().toString();
 
@@ -40,11 +41,12 @@ public class SignUpStep1Activity extends AppCompatActivity {
             }
 
             boolean isPhoneValid = checkField(binding.etPhone, ValidationUtils.isValidPhoneNumber(phone), "Enter a valid 8-digit phone number");
+            boolean isLocationValid = checkField(binding.etLocation, ValidationUtils.isValidText(location), "Location is required");
             boolean isPasswordValid = checkField(binding.etPassword, ValidationUtils.isValidPassword(password), "Password must be at least 8 characters");
             boolean isConfirmPasswordValid = checkField(binding.etConfirmPassword, ValidationUtils.doPasswordsMatch(password, confirmPassword), "Passwords do not match");
 
             if (!isFirstNameValid || !isLastNameValid || !isEmailValid ||
-                    !isPhoneValid || !isPasswordValid || !isConfirmPasswordValid) {
+                    !isPhoneValid || !isLocationValid || !isPasswordValid || !isConfirmPasswordValid) {
                 return;
             }
 
@@ -53,6 +55,7 @@ public class SignUpStep1Activity extends AppCompatActivity {
             intent.putExtra("lastName", lastName);
             intent.putExtra("email", email);
             intent.putExtra("phone", phone);
+            intent.putExtra("location", location);
             intent.putExtra("password", password);
             startActivity(intent);
         });
