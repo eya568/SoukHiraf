@@ -21,11 +21,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
-            app:elevation="0dp">
+            app:elevation="0dp"
+            app:liftOnScroll="false">
 
             <include
                 android:id="@+id/profileHeader"
-                layout="@layout/item_profile_header" />
+                layout="@layout/item_profile_header"
+                app:layout_scrollFlags="scroll|enterAlways" />
 
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tabLayout"

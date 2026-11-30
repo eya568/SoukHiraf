@@ -25,9 +25,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="18dp"
+                    android:textSize="18sp"
                     android:fontFamily="@font/dm_sans_semi_bold"
-                    android:textColor="@color/black"                    android:text="Story" />
+                    android:textColor="@color/black"
+                    android:text="Story" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -42,7 +43,6 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-
         <androidx.cardview.widget.CardView
             style="@style/SettingsCard"
             android:layout_marginStart="0dp"
@@ -54,11 +54,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="18dp"
+                    android:textSize="18sp"
                     android:fontFamily="@font/dm_sans_semi_bold"
                     android:textColor="@color/black"
-                    android:text="Delivery zones"
-                    />
+                    android:text="Delivery zones" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupZones"
@@ -102,7 +101,6 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-
         <androidx.cardview.widget.CardView
             style="@style/SettingsCard"
             android:layout_marginStart="0dp"
@@ -114,9 +112,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="18dp"
+                    android:textSize="18sp"
                     android:fontFamily="@font/dm_sans_semi_bold"
-                    android:textColor="@color/black"                    android:text="Specialities" />
+                    android:textColor="@color/black"
+                    android:text="Specialities" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupSpecialities"

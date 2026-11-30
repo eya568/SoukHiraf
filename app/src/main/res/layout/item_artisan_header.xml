@@ -197,17 +197,14 @@
             android:textColor="@color/secondary"
             android:textSize="20sp" />
 
-        <com.google.android.material.button.MaterialButton
+        <TextView
+            android:id="@+id/tvSeeAllOrders"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:backgroundTint="@color/primary"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="@string/add_product"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            app:cornerRadius="8dp" />
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/tajawal_bold"
+            android:text="See all →"
+            android:textColor="@color/order_accent_orange"
+            android:textSize="13sp" />
     </LinearLayout>
 
 </LinearLayout>
