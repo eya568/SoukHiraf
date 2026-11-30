@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.databinding.ActivityHomeOwnerBinding;
 import com.example.myapplication.model.Artisan;
 import com.example.myapplication.model.Product;
@@ -32,19 +33,17 @@ public class HomeActivity extends AppCompatActivity {
 
         HeaderAdapter headerAdapter = new HeaderAdapter();
 
-        // ✅ Now we use the Product model!
-        List<Product> productList = new ArrayList<>();
-        productList.add(new Product("Cookies Box", 1, "Amira's Kitchen", "⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
-        productList.add(new Product("Scented Candles", 2, "Lumi Studio", "⭐⭐⭐", "18 DT+", R.drawable.placeholder_image));
-        productList.add(new Product("Ceramic Vases", 3, "Pottery Haven", "⭐⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
-        productList.add(new Product("Knitted Scarves", 4, "Goody Shop", "⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
+
+
+
+
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        List<Product> productList = db.getAllProducts();
 
         ProductAdapter productAdapter = new ProductAdapter(productList);
 
-
         ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
         binding.rvMain.setAdapter(concatAdapter);
-
 
 
         GridLayoutManager layoutManager = new GridLayoutManager(this, 2);

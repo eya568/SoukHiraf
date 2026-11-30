@@ -12,13 +12,14 @@ import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.DatabaseHelper;
+import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityArtisanHomeBinding;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.ui.adapters.ArtisanHeaderAdapter;
 import com.example.myapplication.ui.adapters.OrderAdapter;
 import com.example.myapplication.ui.common.SettingsActivity;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ArtisanHomeActivity extends AppCompatActivity {
@@ -38,19 +39,17 @@ public class ArtisanHomeActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Header adapter
         ArtisanHeaderAdapter headerAdapter = new ArtisanHeaderAdapter();
 
-        // Adapter with dummy data
-        List<Order> orderList = new ArrayList<>();
-        orderList.add(new Order("Café Bloom · La Marsa", "20× Macaron box — weekly", "2h ago", R.drawable.ic_baking));
-        orderList.add(new Order("Café Bloom · La Marsa", "20× Macaron box — weekly", "2h ago", R.drawable.ic_baking));
-        orderList.add(new Order("Café Bloom · La Marsa", "20× Macaron box — weekly", "2h ago", R.drawable.ic_baking));
+        SessionManager session = new SessionManager(this);
+        String email = session.getUserEmail();
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        int artisanId = db.getUserId(email);
 
-        // Order adapter
+        List<Order> orderList = db.getOrdersByArtisanId(artisanId);
+
         OrderAdapter orderAdapter = new OrderAdapter(orderList);
 
-        // Combine
         ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, orderAdapter);
         binding.rvMain.setAdapter(concatAdapter);
         binding.rvMain.setLayoutManager(new LinearLayoutManager(this));
