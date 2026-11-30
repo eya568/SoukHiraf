@@ -1,9 +1,11 @@
+
 package com.example.myapplication.data;
 
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
 
 import com.example.myapplication.model.Order;
 import com.example.myapplication.model.Product;
@@ -12,42 +14,28 @@ import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-public class DatabaseHelper {
+public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "mydatabase.db";
+    private static final int DATABASE_VERSION = 2;
+
     private static final String TABLE_USERS = "users";
     private static final String TABLE_PRODUCTS = "products";
     private static final String TABLE_ORDERS = "orders";
     private static final String TABLE_REVIEWS = "reviews";
 
-    // --- PRODUCTS COLUMNS ---
-    private static final String COL_PRODUCT_ID = "id";
-    private static final String COL_PRODUCT_ARTISAN_ID = "artisan_id";
-    private static final String COL_PRODUCT_NAME = "name";
-    private static final String COL_PRODUCT_DESCRIPTION = "description";
-    private static final String COL_PRODUCT_CATEGORY = "category";
-    private static final String COL_PRODUCT_PRICE = "price";
-    private static final String COL_PRODUCT_RATING = "rating";
-    private static final String COL_PRODUCT_IMAGE_URI = "image_uri";
+    private static final String ROLE_ARTISAN = "artisan";
 
-    // --- ORDERS COLUMNS ---
-    private static final String COL_ORDER_ID = "id";
-    private static final String COL_ORDER_ARTISAN_ID = "artisan_id";
-    private static final String COL_ORDER_CUSTOMER_NAME = "customer_name";
-    private static final String COL_ORDER_DETAILS = "order_details";
-    private static final String COL_ORDER_TIME_AGO = "time_ago";
-    private static final String COL_ORDER_STATUS = "status";
+    private static DatabaseHelper instance;
 
-    // --- REVIEWS COLUMNS ---
-    private static final String COL_REVIEW_ID = "id";
-    private static final String COL_REVIEW_ARTISAN_ID = "artisan_id";
-    private static final String COL_REVIEW_USER_NAME = "user_name";
-    private static final String COL_REVIEW_RATING = "rating";
-    private static final String COL_REVIEW_COMMENT = "comment";
-    private static final String COL_REVIEW_DATE = "date";
+    private final SQLiteDatabase database;
 
-    // --- USERS COLUMNS ---
+
+    // --- -USERS COLUMNS ---
+
+
     private static final String COLUMN_ID = "id";
     private static final String COLUMN_EMAIL = "email";
     private static final String COLUMN_PASSWORD = "password";
@@ -61,79 +49,244 @@ public class DatabaseHelper {
     private static final String COLUMN_SOURCING = "sourcing";
     private static final String COLUMN_BIO = "bio";
 
-    private SQLiteDatabase database;
-    private static DatabaseHelper instance;
+
+    //  --- PRODUCTS COLUMNS ---
+
+    private static final String COL_PRODUCT_ID = "id";
+    private static final String COL_PRODUCT_ARTISAN_ID = "artisan_id";
+    private static final String COL_PRODUCT_NAME = "name";
+    private static final String COL_PRODUCT_DESCRIPTION = "description";
+    private static final String COL_PRODUCT_CATEGORY = "category";
+    private static final String COL_PRODUCT_PRICE = "price";
+    private static final String COL_PRODUCT_RATING = "rating";
+    private static final String COL_PRODUCT_IMAGE_URI = "image_uri";
+
+
+    // ---  ORDERS COLUMNS ---
+
+    private static final String COL_ORDER_ID = "id";
+    private static final String COL_ORDER_ARTISAN_ID = "artisan_id";
+    private static final String COL_ORDER_CUSTOMER_NAME = "customer_name";
+    private static final String COL_ORDER_DETAILS = "order_details";
+    private static final String COL_ORDER_TIME_AGO = "time_ago";
+    private static final String COL_ORDER_STATUS = "status";
+
+    // ---  REVIEWS COLUMNS- ---
+
+    private static final String COL_REVIEW_ID = "id";
+    private static final String COL_REVIEW_ARTISAN_ID = "artisan_id";
+    private static final String COL_REVIEW_USER_NAME = "user_name";
+    private static final String COL_REVIEW_RATING = "rating";
+    private static final String COL_REVIEW_COMMENT = "comment";
+    private static final String COL_REVIEW_DATE = "date";
+
+
+    // ---  CONSTRUCTOR ---
 
     private DatabaseHelper(Context context) {
-        database = context.openOrCreateDatabase(DATABASE_NAME, Context.MODE_PRIVATE, null);
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
 
-        database.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_USERS + " (" +
-                COLUMN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COLUMN_EMAIL + " TEXT UNIQUE, " +
-                COLUMN_PASSWORD + " TEXT, " +
-                COLUMN_ROLE + " TEXT, " +
-                COLUMN_FIRST_NAME + " TEXT, " +
-                COLUMN_LAST_NAME + " TEXT, " +
-                COLUMN_PHONE + " TEXT, " +
-                COLUMN_LOCATION + " TEXT, " +
-                COLUMN_SHOP_NAME + " TEXT, " +
-                COLUMN_BUSINESS_TYPE + " TEXT, " +
-                COLUMN_SOURCING + " TEXT, " +
-                COLUMN_BIO + " TEXT);");
-
-        database.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PRODUCTS + " (" +
-                COL_PRODUCT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_PRODUCT_ARTISAN_ID + " INTEGER, " +
-                COL_PRODUCT_NAME + " TEXT, " +
-                COL_PRODUCT_DESCRIPTION + " TEXT, " +
-                COL_PRODUCT_CATEGORY + " TEXT, " +
-                COL_PRODUCT_PRICE + " TEXT, " +
-                COL_PRODUCT_RATING + " TEXT, " +
-                COL_PRODUCT_IMAGE_URI + " TEXT);");
-
-        database.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_ORDERS + " (" +
-                COL_ORDER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_ORDER_ARTISAN_ID + " INTEGER, " +
-                COL_ORDER_CUSTOMER_NAME + " TEXT, " +
-                COL_ORDER_DETAILS + " TEXT, " +
-                COL_ORDER_TIME_AGO + " TEXT, " +
-                COL_ORDER_STATUS + " TEXT);");
-
-        database.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_REVIEWS + " (" +
-                COL_REVIEW_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_REVIEW_ARTISAN_ID + " INTEGER, " +
-                COL_REVIEW_USER_NAME + " TEXT, " +
-                COL_REVIEW_RATING + " TEXT, " +
-                COL_REVIEW_COMMENT + " TEXT, " +
-                COL_REVIEW_DATE + " TEXT);");
-    }
-
-    public boolean isEmailExists(String email) {
-        Cursor cursor = database.rawQuery(
-                "SELECT 1 FROM " + TABLE_USERS + " WHERE " + COLUMN_EMAIL + " = ?",
-                new String[]{email}
-        );
-        try {
-            return cursor.moveToFirst();
-        } finally {
-            cursor.close();
-        }
+        // This opens the database and triggers the appropriate
+        // creation or upgrade methods when necessary.
+        database = getWritableDatabase();
     }
 
     public static synchronized DatabaseHelper getInstance(Context context) {
         if (instance == null) {
             instance = new DatabaseHelper(context.getApplicationContext());
         }
+
         return instance;
     }
 
-    public boolean insertUser(String email, String password, String role, String firstName,
-                              String lastName, String phone, String location, String shopName,
-                              String businessType, String sourcing, String bio) {
+
+    // ---  DATABASE CREATION ---
+
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+
+        // USERS
+        db.execSQL(
+                "CREATE TABLE IF NOT EXISTS " + TABLE_USERS + " (" +
+                        COLUMN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        COLUMN_EMAIL + " TEXT UNIQUE, " +
+                        COLUMN_PASSWORD + " TEXT, " +
+                        COLUMN_ROLE + " TEXT, " +
+                        COLUMN_FIRST_NAME + " TEXT, " +
+                        COLUMN_LAST_NAME + " TEXT, " +
+                        COLUMN_PHONE + " TEXT, " +
+                        COLUMN_LOCATION + " TEXT, " +
+                        COLUMN_SHOP_NAME + " TEXT, " +
+                        COLUMN_BUSINESS_TYPE + " TEXT, " +
+                        COLUMN_SOURCING + " TEXT, " +
+                        COLUMN_BIO + " TEXT)"
+        );
+
+        // PRODUCTS
+        db.execSQL(
+                "CREATE TABLE IF NOT EXISTS " + TABLE_PRODUCTS + " (" +
+                        COL_PRODUCT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        COL_PRODUCT_ARTISAN_ID + " INTEGER, " +
+                        COL_PRODUCT_NAME + " TEXT, " +
+                        COL_PRODUCT_DESCRIPTION + " TEXT, " +
+                        COL_PRODUCT_CATEGORY + " TEXT, " +
+                        COL_PRODUCT_PRICE + " TEXT, " +
+                        COL_PRODUCT_RATING + " TEXT, " +
+                        COL_PRODUCT_IMAGE_URI + " TEXT)"
+        );
+
+        // ORDERS
+        db.execSQL(
+                "CREATE TABLE IF NOT EXISTS " + TABLE_ORDERS + " (" +
+                        COL_ORDER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        COL_ORDER_ARTISAN_ID + " INTEGER, " +
+                        COL_ORDER_CUSTOMER_NAME + " TEXT, " +
+                        COL_ORDER_DETAILS + " TEXT, " +
+                        COL_ORDER_TIME_AGO + " TEXT, " +
+                        COL_ORDER_STATUS + " TEXT)"
+        );
+
+        // REVIEWS
+        db.execSQL(
+                "CREATE TABLE IF NOT EXISTS " + TABLE_REVIEWS + " (" +
+                        COL_REVIEW_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        COL_REVIEW_ARTISAN_ID + " INTEGER, " +
+                        COL_REVIEW_USER_NAME + " TEXT, " +
+                        COL_REVIEW_RATING + " TEXT, " +
+                        COL_REVIEW_COMMENT + " TEXT, " +
+                        COL_REVIEW_DATE + " TEXT)"
+        );
+
+        // Also verify the users schema.
+        ensureLocationColumn(db);
+    }
+
+
+    // ---  DATABASE UPGRADE ---
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+
+        if (oldVersion < 2) {
+            ensureLocationColumn(db);
+        }
+    }
+
+    //  --- DATABASE OPEN ---
+
+    @Override
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+
+        // Safety check for databases created by the previous
+        // implementation, which did not use SQLiteOpenHelper.
+        ensureLocationColumn(db);
+    }
+
+
+    // --- CHECK AND ADD MISSING LOCATION COLUMN ---
+
+
+    private void ensureLocationColumn(SQLiteDatabase db) {
+
+        Cursor cursor = db.rawQuery(
+                "PRAGMA table_info(" + TABLE_USERS + ")",
+                null
+        );
+
+        boolean locationExists = false;
+
+        try {
+            int nameIndex = cursor.getColumnIndexOrThrow("name");
+
+            while (cursor.moveToNext()) {
+                String columnName = cursor.getString(nameIndex);
+
+                if (COLUMN_LOCATION.equals(columnName)) {
+                    locationExists = true;
+                    break;
+                }
+            }
+
+        } finally {
+            cursor.close();
+        }
+
+        if (!locationExists) {
+            db.execSQL(
+                    "ALTER TABLE " + TABLE_USERS +
+                            " ADD COLUMN " + COLUMN_LOCATION + " TEXT"
+            );
+        }
+    }
+
+
+    // ---  EMAIL NORMALIZATION ---
+
+    private String normalizeEmail(String email) {
+
+        if (email == null) {
+            return "";
+        }
+
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+
+    // ---  CHECK IF EMAIL EXISTS ---
+
+    public boolean isEmailExists(String email) {
+
+        String normalizedEmail = normalizeEmail(email);
+
+        Cursor cursor = database.rawQuery(
+                "SELECT 1 FROM " + TABLE_USERS +
+                        " WHERE " + COLUMN_EMAIL + " = ?",
+                new String[]{normalizedEmail}
+        );
+
+        try {
+            return cursor.moveToFirst();
+
+        } finally {
+            cursor.close();
+        }
+    }
+
+
+    //  --- INSERT USER ---
+
+
+    public boolean insertUser(
+            String email,
+            String password,
+            String role,
+            String firstName,
+            String lastName,
+            String phone,
+            String location,
+            String shopName,
+            String businessType,
+            String sourcing,
+            String bio
+    ) {
+
+        if (email == null || email.trim().isEmpty()
+                || password == null || password.isEmpty()) {
+            return false;
+        }
+
+        if (isEmailExists(email)) {
+            return false;
+        }
 
         ContentValues values = new ContentValues();
-        values.put(COLUMN_EMAIL, email);
-        values.put(COLUMN_PASSWORD, BCrypt.hashpw(password, BCrypt.gensalt(12)));
+
+        values.put(COLUMN_EMAIL, normalizeEmail(email));
+        values.put(COLUMN_PASSWORD,
+                BCrypt.hashpw(password, BCrypt.gensalt(12)));
+
         values.put(COLUMN_ROLE, role);
         values.put(COLUMN_FIRST_NAME, firstName);
         values.put(COLUMN_LAST_NAME, lastName);
@@ -145,58 +298,133 @@ public class DatabaseHelper {
         values.put(COLUMN_BIO, bio);
 
         long result = database.insert(TABLE_USERS, null, values);
+
         return result != -1;
     }
 
+
+    // ---  GET USER ROLE ---
+
     public String getUserRole(String email) {
+
         Cursor cursor = database.rawQuery(
-                "SELECT " + COLUMN_ROLE + " FROM " + TABLE_USERS + " WHERE " + COLUMN_EMAIL + " = ?",
-                new String[]{email}
+                "SELECT " + COLUMN_ROLE +
+                        " FROM " + TABLE_USERS +
+                        " WHERE " + COLUMN_EMAIL + " = ?",
+                new String[]{normalizeEmail(email)}
         );
+
         try {
             if (cursor.moveToFirst()) {
                 return cursor.getString(0);
             }
+
             return null;
+
         } finally {
             cursor.close();
         }
     }
 
-    public int getUserId(String email) {
-        Cursor cursor = database.rawQuery(
-                "SELECT " + COLUMN_ID + " FROM " + TABLE_USERS + " WHERE " + COLUMN_EMAIL + " = ?",
-                new String[]{email}
-        );
-        int id = -1;
-        if (cursor.moveToFirst()) {
-            id = cursor.getInt(0);
-        }
-        cursor.close();
-        return id;
-    }
+    // ---  GET USER ID ---
 
-    public boolean checkUser(String email, String password) {
+    public int getUserId(String email) {
+
         Cursor cursor = database.rawQuery(
-                "SELECT " + COLUMN_PASSWORD +
+                "SELECT " + COLUMN_ID +
                         " FROM " + TABLE_USERS +
                         " WHERE " + COLUMN_EMAIL + " = ?",
-                new String[]{email}
+                new String[]{normalizeEmail(email)}
         );
 
         try {
             if (cursor.moveToFirst()) {
-                String storedHash = cursor.getString(0);
-                return BCrypt.checkpw(password, storedHash);
+                return cursor.getInt(0);
             }
-            return false;
+
+            return -1;
+
         } finally {
             cursor.close();
         }
     }
 
-    public boolean insertProduct(int artisanId, String name, String description, String category, String price, String rating, String imageUri) {
+    // ---  CHECK USER LOGIN ---
+
+    public boolean checkUser(String email, String password) {
+
+        if (email == null || password == null) {
+            return false;
+        }
+
+        Cursor cursor = database.rawQuery(
+                "SELECT " + COLUMN_PASSWORD +
+                        " FROM " + TABLE_USERS +
+                        " WHERE " + COLUMN_EMAIL + " = ?",
+                new String[]{normalizeEmail(email)}
+        );
+
+        try {
+            if (cursor.moveToFirst()) {
+
+                String storedHash = cursor.getString(0);
+
+                if (storedHash == null || storedHash.isEmpty()) {
+                    return false;
+                }
+
+                return BCrypt.checkpw(password, storedHash);
+            }
+
+            return false;
+
+        } catch (IllegalArgumentException e) {
+            // The stored hash is invalid or malformed.
+            return false;
+
+        } finally {
+            cursor.close();
+        }
+    }
+
+    // ---  INSERT PRODUCT ---
+
+    public boolean insertProduct(
+            int artisanId,
+            String name,
+            String description,
+            String category,
+            String price,
+            String rating,
+            String imageUri
+    ) {
+
+        // Verify that the ID belongs to an artisan.
+        Cursor cursor = database.rawQuery(
+                "SELECT 1 FROM " + TABLE_USERS +
+                        " WHERE " + COLUMN_ID + " = ?" +
+                        " AND LOWER(" + COLUMN_ROLE + ") = ?",
+                new String[]{
+                        String.valueOf(artisanId),
+                        ROLE_ARTISAN
+                }
+        );
+
+        boolean isArtisan;
+
+        try {
+            isArtisan = cursor.moveToFirst();
+
+        } finally {
+            cursor.close();
+        }
+
+        if (!isArtisan) {
+            return false;
+        }
+
         ContentValues values = new ContentValues();
+
         values.put(COL_PRODUCT_ARTISAN_ID, artisanId);
         values.put(COL_PRODUCT_NAME, name);
         values.put(COL_PRODUCT_DESCRIPTION, description);
@@ -206,80 +434,170 @@ public class DatabaseHelper {
         values.put(COL_PRODUCT_IMAGE_URI, imageUri);
 
         long result = database.insert(TABLE_PRODUCTS, null, values);
+
         return result != -1;
     }
 
+    // ---  GET ALL PRODUCTS ---
+
     public List<Product> getAllProducts() {
+
         List<Product> productList = new ArrayList<>();
 
-        String query = "SELECT p.*, u." + COLUMN_SHOP_NAME +
-                " FROM " + TABLE_PRODUCTS + " p" +
-                " INNER JOIN " + TABLE_USERS + " u ON p." + COL_PRODUCT_ARTISAN_ID + " = u." + COLUMN_ID;
+        String query =
+                "SELECT p.*, u." + COLUMN_SHOP_NAME +
+                        " FROM " + TABLE_PRODUCTS + " p" +
+                        " INNER JOIN " + TABLE_USERS + " u" +
+                        " ON p." + COL_PRODUCT_ARTISAN_ID +
+                        " = u." + COLUMN_ID +
+                        " WHERE LOWER(u." + COLUMN_ROLE + ") = ?";
 
-        Cursor cursor = database.rawQuery(query, null);
+        Cursor cursor = database.rawQuery(
+                query,
+                new String[]{ROLE_ARTISAN}
+        );
 
         try {
             if (cursor.moveToFirst()) {
+
                 do {
-                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
-                    int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
-                    String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
-                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
-                    String category = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
-                    String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
-                    String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
-                    String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
-                    String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
+                    int id = cursor.getInt(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
+
+                    int artisanId = cursor.getInt(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
+
+                    String name = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
+
+                    String description = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
+
+                    String category = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
+
+                    String price = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
+
+                    String rating = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
+
+                    String imageUri = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
+
+                    String artisanName = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
 
                     Product product = new Product(
-                            id, artisanId, name, description, category, price, rating, imageUri, artisanName
+                            id,
+                            artisanId,
+                            name,
+                            description,
+                            category,
+                            price,
+                            rating,
+                            imageUri,
+                            artisanName
                     );
+
                     productList.add(product);
+
                 } while (cursor.moveToNext());
             }
+
         } finally {
             cursor.close();
         }
+
         return productList;
     }
 
+    // ---  GET PRODUCTS BY ARTISAN ID ---
+
     public List<Product> getProductsByArtisanId(int artisanId) {
+
         List<Product> productList = new ArrayList<>();
 
         Cursor cursor = database.rawQuery(
-                "SELECT * FROM " + TABLE_PRODUCTS + " WHERE " + COL_PRODUCT_ARTISAN_ID + " = ?",
+                "SELECT * FROM " + TABLE_PRODUCTS +
+                        " WHERE " + COL_PRODUCT_ARTISAN_ID + " = ?",
                 new String[]{String.valueOf(artisanId)}
         );
 
         try {
             if (cursor.moveToFirst()) {
+
                 do {
-                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
-                    int artId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
-                    String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
-                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
-                    String category = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
-                    String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
-                    String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
-                    String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
+                    int id = cursor.getInt(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
+
+                    int artId = cursor.getInt(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
+
+                    String name = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
+
+                    String description = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
+
+                    String category = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
+
+                    String price = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
+
+                    String rating = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
+
+                    String imageUri = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
 
                     Product product = new Product(
-                            id, artId, name, description, category, price, rating, imageUri, null
+                            id,
+                            artId,
+                            name,
+                            description,
+                            category,
+                            price,
+                            rating,
+                            imageUri,
+                            null
                     );
+
                     productList.add(product);
+
                 } while (cursor.moveToNext());
             }
+
         } finally {
             cursor.close();
         }
+
         return productList;
     }
 
-    public static class ArtisanProfileData {
-        public String shopName, businessType, bio, firstName, lastName, phone, location;
+    // ---  ARTISAN PROFILE DATA ---
 
-        public ArtisanProfileData(String shopName, String businessType, String bio,
-                                  String firstName, String lastName, String phone, String location) {
+    public static class ArtisanProfileData {
+
+        public String shopName;
+        public String businessType;
+        public String bio;
+        public String firstName;
+        public String lastName;
+        public String phone;
+        public String location;
+
+        public ArtisanProfileData(
+                String shopName,
+                String businessType,
+                String bio,
+                String firstName,
+                String lastName,
+                String phone,
+                String location
+        ) {
+
             this.shopName = shopName;
             this.businessType = businessType;
             this.bio = bio;
@@ -290,57 +608,112 @@ public class DatabaseHelper {
         }
     }
 
+    // ---  GET ARTISAN BY ID ---
+
     public ArtisanProfileData getArtisanById(int artisanId) {
+
         Cursor cursor = database.rawQuery(
-                "SELECT * FROM " + TABLE_USERS + " WHERE " + COLUMN_ID + " = ?",
-                new String[]{String.valueOf(artisanId)}
+                "SELECT * FROM " + TABLE_USERS +
+                        " WHERE " + COLUMN_ID + " = ?" +
+                        " AND LOWER(" + COLUMN_ROLE + ") = ?",
+                new String[]{
+                        String.valueOf(artisanId),
+                        ROLE_ARTISAN
+                }
         );
 
         try {
             if (cursor.moveToFirst()) {
+
                 return new ArtisanProfileData(
-                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_BUSINESS_TYPE)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_BIO)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_FIRST_NAME)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_LAST_NAME)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PHONE)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_LOCATION))
+
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME)),
+
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(COLUMN_BUSINESS_TYPE)),
+
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(COLUMN_BIO)),
+
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(COLUMN_FIRST_NAME)),
+
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(COLUMN_LAST_NAME)),
+
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(COLUMN_PHONE)),
+
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(COLUMN_LOCATION))
                 );
             }
+
             return null;
+
         } finally {
             cursor.close();
         }
     }
 
+    // ---  GET ORDERS BY ARTISAN ID ---
+
     public List<Order> getOrdersByArtisanId(int artisanId) {
+
         List<Order> orderList = new ArrayList<>();
 
         Cursor cursor = database.rawQuery(
-                "SELECT * FROM " + TABLE_ORDERS + " WHERE " + COL_ORDER_ARTISAN_ID + " = ?",
+                "SELECT * FROM " + TABLE_ORDERS +
+                        " WHERE " + COL_ORDER_ARTISAN_ID + " = ?",
                 new String[]{String.valueOf(artisanId)}
         );
 
         try {
             if (cursor.moveToFirst()) {
+
                 do {
-                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ID));
-                    int artId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ARTISAN_ID));
-                    String customerName = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_CUSTOMER_NAME));
-                    String details = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_DETAILS));
-                    String timeAgo = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
-                    String status = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
+                    int id = cursor.getInt(
+                            cursor.getColumnIndexOrThrow(COL_ORDER_ID));
+
+                    int artId = cursor.getInt(
+                            cursor.getColumnIndexOrThrow(COL_ORDER_ARTISAN_ID));
+
+                    String customerName = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_ORDER_CUSTOMER_NAME));
+
+                    String details = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_ORDER_DETAILS));
+
+                    String timeAgo = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
+
+                    String status = cursor.getString(
+                            cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
 
                     Order order = new Order(
-                            id, artId, customerName, details, timeAgo, status
+                            id,
+                            artId,
+                            customerName,
+                            details,
+                            timeAgo,
+                            status
                     );
+
                     orderList.add(order);
+
                 } while (cursor.moveToNext());
             }
+
         } finally {
             cursor.close();
         }
+
         return orderList;
+    }
+
+
+    public synchronized void closeDatabase() {
+        close();
     }
 }

@@ -1,6 +1,8 @@
 package com.example.myapplication.model;
 
-public class Product {
+import java.io.Serializable;
+
+public class Product implements Serializable {
     private int id;
     private int artisanId;
     private String name;
