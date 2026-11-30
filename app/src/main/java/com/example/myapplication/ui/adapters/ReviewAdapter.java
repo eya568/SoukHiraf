@@ -1,0 +1,58 @@
+package com.example.myapplication.ui.adapters;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.myapplication.R;
+import com.example.myapplication.model.Review;
+
+import java.util.List;
+
+public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewViewHolder> {
+
+    private final List<Review> reviewList;
+
+    public ReviewAdapter(List<Review> reviewList) {
+        this.reviewList = reviewList;
+    }
+
+    @NonNull
+    @Override
+    public ReviewViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_review_card, parent, false);
+        return new ReviewViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ReviewViewHolder holder, int position) {
+        Review review = reviewList.get(position);
+        holder.tvUserName.setText(review.getUserName());
+        holder.tvReviewDate.setText(review.getDate());
+        holder.tvComment.setText(review.getComment());
+        holder.ivAvatar.setImageResource(review.getUserImageResId());
+    }
+
+    @Override
+    public int getItemCount() {
+        return reviewList.size();
+    }
+
+    public static class ReviewViewHolder extends RecyclerView.ViewHolder {
+        TextView tvUserName, tvReviewDate, tvComment;
+        ImageView ivAvatar;
+
+        public ReviewViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvUserName = itemView.findViewById(R.id.tvUserName);
+            tvReviewDate = itemView.findViewById(R.id.tvReviewDate);
+            tvComment = itemView.findViewById(R.id.tvComment);
+            ivAvatar = itemView.findViewById(R.id.ivUserAvatar);
+        }
+    }
+}

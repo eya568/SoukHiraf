@@ -10,8 +10,10 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ActivityHomeOwnerBinding;
 import com.example.myapplication.model.Artisan;
+import com.example.myapplication.model.Product;
 import com.example.myapplication.ui.adapters.ArtisanAdapter;
 import com.example.myapplication.ui.adapters.HeaderAdapter;
+import com.example.myapplication.ui.adapters.ProductAdapter;
 import com.example.myapplication.ui.artisan.ArtisanProfileActivity;
 import com.example.myapplication.ui.common.SettingsActivity;
 
@@ -30,16 +32,19 @@ public class HomeActivity extends AppCompatActivity {
 
         HeaderAdapter headerAdapter = new HeaderAdapter();
 
-        List<Artisan> artisanList = new ArrayList<>();
-        artisanList.add(new Artisan("Amira's Kitchen", "Home Baker", "⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
-        artisanList.add(new Artisan("Lumi Studio", "Candles", "⭐⭐⭐", "18 DT+", R.drawable.placeholder_image));
-        artisanList.add(new Artisan("Pottery Haven", "Ceramics", "⭐⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
-        artisanList.add(new Artisan("Goody Shop", "Knitting", "⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
+        // ✅ Now we use the Product model!
+        List<Product> productList = new ArrayList<>();
+        productList.add(new Product("Amira's Kitchen Cookies", "Amira's Kitchen", "⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
+        productList.add(new Product("Lumi Studio Candles", "Lumi Studio", "⭐⭐⭐", "18 DT+", R.drawable.placeholder_image));
+        productList.add(new Product("Pottery Haven Vases", "Pottery Haven", "⭐⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
+        productList.add(new Product("Goody Shop Scarves", "Goody Shop", "⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
 
-        ArtisanAdapter artisanAdapter = new ArtisanAdapter(artisanList);
+        ProductAdapter productAdapter = new ProductAdapter(productList);
 
-        ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, artisanAdapter);
+        ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
         binding.rvMain.setAdapter(concatAdapter);
+
+
 
         GridLayoutManager layoutManager = new GridLayoutManager(this, 2);
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
