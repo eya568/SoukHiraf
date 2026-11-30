@@ -75,7 +75,7 @@
         android:paddingHorizontal="10dp"
         android:paddingVertical="4dp"
         android:text="Home Baker"
-        android:textColor="#2E7D32"
+        android:textColor="@color/order_text_green"
         android:textSize="11sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvName" />
