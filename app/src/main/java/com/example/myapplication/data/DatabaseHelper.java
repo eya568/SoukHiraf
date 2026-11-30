@@ -25,6 +25,8 @@ public class DatabaseHelper {
     private static final String COL_PRODUCT_ID = "id";
     private static final String COL_PRODUCT_ARTISAN_ID = "artisan_id";
     private static final String COL_PRODUCT_NAME = "name";
+    private static final String COL_PRODUCT_DESCRIPTION = "description";
+    private static final String COL_PRODUCT_CATEGORY = "category";
     private static final String COL_PRODUCT_PRICE = "price";
     private static final String COL_PRODUCT_RATING = "rating";
     private static final String COL_PRODUCT_IMAGE_URI = "image_uri";
@@ -83,6 +85,8 @@ public class DatabaseHelper {
                 COL_PRODUCT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 COL_PRODUCT_ARTISAN_ID + " INTEGER, " +
                 COL_PRODUCT_NAME + " TEXT, " +
+                COL_PRODUCT_DESCRIPTION + " TEXT, " +
+                COL_PRODUCT_CATEGORY + " TEXT, " +
                 COL_PRODUCT_PRICE + " TEXT, " +
                 COL_PRODUCT_RATING + " TEXT, " +
                 COL_PRODUCT_IMAGE_URI + " TEXT);");
@@ -191,10 +195,12 @@ public class DatabaseHelper {
         }
     }
 
-    public boolean insertProduct(int artisanId, String name, String price, String rating, String imageUri) {
+    public boolean insertProduct(int artisanId, String name, String description, String category, String price, String rating, String imageUri) {
         ContentValues values = new ContentValues();
         values.put(COL_PRODUCT_ARTISAN_ID, artisanId);
         values.put(COL_PRODUCT_NAME, name);
+        values.put(COL_PRODUCT_DESCRIPTION, description);
+        values.put(COL_PRODUCT_CATEGORY, category);
         values.put(COL_PRODUCT_PRICE, price);
         values.put(COL_PRODUCT_RATING, rating);
         values.put(COL_PRODUCT_IMAGE_URI, imageUri);
@@ -218,13 +224,15 @@ public class DatabaseHelper {
                     int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
                     int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
                     String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
+                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
+                    String category = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
                     String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
                     String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
                     String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
                     String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
 
                     Product product = new Product(
-                            id, artisanId, name, price, rating, imageUri, artisanName
+                            id, artisanId, name, description, category, price, rating, imageUri, artisanName
                     );
                     productList.add(product);
                 } while (cursor.moveToNext());
@@ -249,12 +257,14 @@ public class DatabaseHelper {
                     int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
                     int artId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
                     String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
+                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
+                    String category = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
                     String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
                     String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
                     String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
 
                     Product product = new Product(
-                            id, artId, name, price, rating, imageUri, null
+                            id, artId, name, description, category, price, rating, imageUri, null
                     );
                     productList.add(product);
                 } while (cursor.moveToNext());
