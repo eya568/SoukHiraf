@@ -40,7 +40,9 @@ public class ArtisanProfileActivity extends AppCompatActivity {
             if (artisanData.businessType != null && !artisanData.businessType.isEmpty()) {
                 binding.profileHeader.tvTag.setText(artisanData.businessType);
             }
-            if (artisanData.phone != null && !artisanData.phone.isEmpty()) {
+            if (artisanData.location != null && !artisanData.location.isEmpty()) {
+                binding.profileHeader.tvLocation.setText("📍 " + artisanData.location);
+            } else if (artisanData.phone != null && !artisanData.phone.isEmpty()) {
                 binding.profileHeader.tvLocation.setText("📍 Tunis · " + artisanData.phone);
             }
         } else {

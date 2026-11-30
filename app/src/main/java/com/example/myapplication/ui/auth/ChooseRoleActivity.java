@@ -34,6 +34,7 @@ public class ChooseRoleActivity extends AppCompatActivity {
         String lastName = getIntent().getStringExtra("lastName");
         String email = getIntent().getStringExtra("email");
         String phone = getIntent().getStringExtra("phone");
+        String location = getIntent().getStringExtra("location");
         String password = getIntent().getStringExtra("password");
 
         binding.cardShopOwner.setChecked(true);
@@ -61,6 +62,7 @@ public class ChooseRoleActivity extends AppCompatActivity {
             intent.putExtra("lastName", lastName);
             intent.putExtra("email", email);
             intent.putExtra("phone", phone);
+            intent.putExtra("location", location);
             intent.putExtra("password", password);
 
             startActivity(intent);

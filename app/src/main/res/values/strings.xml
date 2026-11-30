@@ -34,6 +34,8 @@
     <string name="last_name_hint">Ben Salaha</string>
     <string name="phone_label">PHONE NUMBER</string>
     <string name="phone_hint">📱Phone number</string>
+    <string name="location_label">LOCATION / CITY</string>
+    <string name="location_hint">📍 e.g. La Marsa, Tunis</string>
     <string name="confirm_password_label">CONFIRM PASSWORD</string>
     <string name="confirm_password_hint">🔐 Confirm your password</string>
     <string name="continue_arrow">Continue</string>
@@ -125,6 +127,4 @@
     <string name="get_help_and_support">Get help and support</string>
     <string name="terms_amp_privacy"><![CDATA[Terms & Privacy]]></string>
     <string name="read_our_policies">Read our policies</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>
