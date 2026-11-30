@@ -23,11 +23,14 @@ public class ArtisanProfileActivity extends AppCompatActivity {
         binding = ActivityArtisanProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // 1. Setup the ViewPager with the Adapter
+        String artisanName = getIntent().getStringExtra("ARTISAN_NAME");
+        if (artisanName != null) {
+            binding.profileHeader.tvName.setText(artisanName);
+        }
+
         ProfilePagerAdapter pagerAdapter = new ProfilePagerAdapter(this);
         binding.viewPager.setAdapter(pagerAdapter);
 
-        // 2. Link the Tabs to the ViewPager
         new TabLayoutMediator(binding.tabLayout, binding.viewPager,
                 (tab, position) -> {
                     switch (position) {
@@ -38,7 +41,6 @@ public class ArtisanProfileActivity extends AppCompatActivity {
                 }
         ).attach();
 
-        // 3. Bottom Navigation Setup
         binding.bottomNavigation.setSelectedItemId(R.id.nav_my_shop);
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();

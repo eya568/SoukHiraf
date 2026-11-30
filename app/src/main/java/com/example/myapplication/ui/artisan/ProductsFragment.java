@@ -12,7 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.R;
 import com.example.myapplication.model.Artisan;
+import com.example.myapplication.model.Product;
 import com.example.myapplication.ui.adapters.ArtisanAdapter;
+import com.example.myapplication.ui.adapters.ProductAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,14 +34,15 @@ public class ProductsFragment extends Fragment {
         recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
 
         // 4. Create Dummy Data
-        List<Artisan> products = new ArrayList<>();
-        products.add(new Artisan("Amira's Kitchen", "Home Baker", "⭐⭐⭐⭐", "35 DT+", R.drawable.place_holder_artisan));
-        products.add(new Artisan("Lumi Studio", "Candles", "⭐⭐⭐", "18 DT+", R.drawable.place_holder_artisan));
-        products.add(new Artisan("Yasmine Art", "Artist", "⭐⭐⭐⭐⭐", "50 DT+", R.drawable.place_holder_artisan));
-        products.add(new Artisan("Lemmon cookies", "Plants", "⭐⭐⭐", "25 DT+", R.drawable.place_holder_artisan));
+        // Create Product Data
+        List<Product> products = new ArrayList<>();
+        products.add(new Product("Cookies Box", 1, "Amira's Kitchen", "⭐⭐⭐⭐", "35 DT+", R.drawable.place_holder_artisan));
+        products.add(new Product("Scented Candles", 2, "Lumi Studio", "⭐⭐⭐", "18 DT+", R.drawable.place_holder_artisan));
+        products.add(new Product("Art Print", 3, "Yasmine Art", "⭐⭐⭐⭐⭐", "50 DT+", R.drawable.place_holder_artisan));
+        products.add(new Product("Potted Plant", 4, "Lemmon Cookies", "⭐⭐⭐", "25 DT+", R.drawable.place_holder_artisan));
 
-        // 5. Set the Adapter
-        ArtisanAdapter adapter = new ArtisanAdapter(products);
+// Set ProductAdapter
+        ProductAdapter adapter = new ProductAdapter(products);
         recyclerView.setAdapter(adapter);
 
         // 6. Return the view to the Activity

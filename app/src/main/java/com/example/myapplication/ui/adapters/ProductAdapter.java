@@ -1,5 +1,7 @@
 package com.example.myapplication.ui.adapters;
 
+import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,7 +10,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.myapplication.R;
+import com.example.myapplication.model.Artisan;
 import com.example.myapplication.model.Product;
+import com.example.myapplication.ui.artisan.ArtisanProfileActivity;
+
 import java.util.List;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductViewHolder> {
@@ -33,6 +38,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         holder.tvCraft.setText(product.getArtisanName());
         holder.tvPrice.setText(product.getPrice());
         holder.ivImage.setImageResource(product.getImageResId());
+        holder.itemView.setOnClickListener(v -> {
+            Context context = v.getContext();
+            Intent intent = new Intent(context, ArtisanProfileActivity.class);
+            intent.putExtra("ARTISAN_ID", product.getArtisanId());
+            intent.putExtra("ARTISAN_NAME", product.getArtisanName());
+            context.startActivity(intent);
+        });
+
     }
 
     @Override

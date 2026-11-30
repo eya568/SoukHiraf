@@ -34,12 +34,13 @@ public class HomeActivity extends AppCompatActivity {
 
         // ✅ Now we use the Product model!
         List<Product> productList = new ArrayList<>();
-        productList.add(new Product("Amira's Kitchen Cookies", "Amira's Kitchen", "⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
-        productList.add(new Product("Lumi Studio Candles", "Lumi Studio", "⭐⭐⭐", "18 DT+", R.drawable.placeholder_image));
-        productList.add(new Product("Pottery Haven Vases", "Pottery Haven", "⭐⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
-        productList.add(new Product("Goody Shop Scarves", "Goody Shop", "⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
+        productList.add(new Product("Cookies Box", 1, "Amira's Kitchen", "⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
+        productList.add(new Product("Scented Candles", 2, "Lumi Studio", "⭐⭐⭐", "18 DT+", R.drawable.placeholder_image));
+        productList.add(new Product("Ceramic Vases", 3, "Pottery Haven", "⭐⭐⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
+        productList.add(new Product("Knitted Scarves", 4, "Goody Shop", "⭐⭐⭐", "35 DT+", R.drawable.placeholder_image));
 
         ProductAdapter productAdapter = new ProductAdapter(productList);
+
 
         ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
         binding.rvMain.setAdapter(concatAdapter);
