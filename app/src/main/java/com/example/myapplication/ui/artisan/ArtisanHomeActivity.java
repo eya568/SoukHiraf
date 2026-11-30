@@ -65,6 +65,7 @@ public class ArtisanHomeActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_messages) {
                 return true;
             } else if (itemId == R.id.nav_my_shop) {
+                startActivity(new Intent(this, ArtisanProfileActivity.class));
                 return true;
             } else if (itemId == R.id.nav_settings) {
                 startActivity(new Intent(this, SettingsActivity.class));
