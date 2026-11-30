@@ -18,4 +18,5 @@
     <color name="primary_ripple">#20C05A38</color>
     <color name="primary_active_indicator">#1AC05A38</color>
     <color name="error_red">#D32F2F</color>
+    <color name="success">#E8F5E9</color>
 </resources>

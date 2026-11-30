@@ -125,4 +125,6 @@
     <string name="get_help_and_support">Get help and support</string>
     <string name="terms_amp_privacy"><![CDATA[Terms & Privacy]]></string>
     <string name="read_our_policies">Read our policies</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

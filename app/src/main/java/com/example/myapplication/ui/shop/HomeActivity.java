@@ -12,6 +12,7 @@ import com.example.myapplication.databinding.ActivityHomeOwnerBinding;
 import com.example.myapplication.model.Artisan;
 import com.example.myapplication.ui.adapters.ArtisanAdapter;
 import com.example.myapplication.ui.adapters.HeaderAdapter;
+import com.example.myapplication.ui.artisan.ArtisanProfileActivity;
 import com.example.myapplication.ui.common.SettingsActivity;
 
 import java.util.ArrayList;
@@ -59,6 +60,7 @@ public class HomeActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_messages) {
                 return true;
             } else if (itemId == R.id.nav_my_shop) {
+                startActivity(new Intent(this, ArtisanProfileActivity.class));
                 return true;
             } else if (itemId == R.id.nav_settings) {
                 startActivity(new Intent(this, SettingsActivity.class));
