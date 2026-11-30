@@ -6,6 +6,7 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.R;
+import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityArtisanProfileBinding;
 import com.example.myapplication.ui.adapters.ProfilePagerAdapter;
@@ -23,11 +24,35 @@ public class ArtisanProfileActivity extends AppCompatActivity {
         binding = ActivityArtisanProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // 1. Setup the ViewPager with the Adapter
+        int artisanId = getIntent().getIntExtra("ARTISAN_ID", 0);
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+
+        if (artisanId == 0) {
+            SessionManager session = new SessionManager(this);
+            artisanId = db.getUserId(session.getUserEmail());
+        }
+
+        DatabaseHelper.ArtisanProfileData artisanData = db.getArtisanById(artisanId);
+        if (artisanData != null) {
+            if (artisanData.shopName != null && !artisanData.shopName.isEmpty()) {
+                binding.profileHeader.tvName.setText(artisanData.shopName);
+            }
+            if (artisanData.businessType != null && !artisanData.businessType.isEmpty()) {
+                binding.profileHeader.tvTag.setText(artisanData.businessType);
+            }
+            if (artisanData.phone != null && !artisanData.phone.isEmpty()) {
+                binding.profileHeader.tvLocation.setText("📍 Tunis · " + artisanData.phone);
+            }
+        } else {
+            String artisanName = getIntent().getStringExtra("ARTISAN_NAME");
+            if (artisanName != null) {
+                binding.profileHeader.tvName.setText(artisanName);
+            }
+        }
+
         ProfilePagerAdapter pagerAdapter = new ProfilePagerAdapter(this);
         binding.viewPager.setAdapter(pagerAdapter);
 
-        // 2. Link the Tabs to the ViewPager
         new TabLayoutMediator(binding.tabLayout, binding.viewPager,
                 (tab, position) -> {
                     switch (position) {
@@ -38,7 +63,6 @@ public class ArtisanProfileActivity extends AppCompatActivity {
                 }
         ).attach();
 
-        // 3. Bottom Navigation Setup
         binding.bottomNavigation.setSelectedItemId(R.id.nav_my_shop);
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();

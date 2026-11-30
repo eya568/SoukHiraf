@@ -1,23 +1,29 @@
 package com.example.myapplication.model;
 
 public class Product {
+    private int id;
+    private int artisanId;
     private String name;
-    private String artisanName;
-    private String rating;
     private String price;
-    private int imageResId;
+    private String rating;
+    private String imageUri;
+    private String artisanName;
 
-    public Product(String name, String artisanName, String rating, String price, int imageResId) {
+    public Product(int id, int artisanId, String name, String price, String rating, String imageUri, String artisanName) {
+        this.id = id;
+        this.artisanId = artisanId;
         this.name = name;
-        this.artisanName = artisanName;
-        this.rating = rating;
         this.price = price;
-        this.imageResId = imageResId;
+        this.rating = rating;
+        this.imageUri = imageUri;
+        this.artisanName = artisanName;
     }
 
+    public int getId() { return id; }
+    public int getArtisanId() { return artisanId; }
     public String getName() { return name; }
-    public String getArtisanName() { return artisanName; }
-    public String getRating() { return rating; }
     public String getPrice() { return price; }
-    public int getImageResId() { return imageResId; }
+    public String getRating() { return rating; }
+    public String getImageUri() { return imageUri; }
+    public String getArtisanName() { return artisanName; }
 }

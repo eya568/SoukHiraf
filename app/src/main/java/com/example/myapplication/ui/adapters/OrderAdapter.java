@@ -55,7 +55,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             tvTitle.setText(order.getCustomerName());
             tvDetails.setText(order.getOrderDetails());
             tvTime.setText(order.getTimeAgo());
-            ivImage.setImageResource(order.getImageResId());
+
+            ivImage.setImageResource(R.drawable.ic_baking);
         }
     }
 }

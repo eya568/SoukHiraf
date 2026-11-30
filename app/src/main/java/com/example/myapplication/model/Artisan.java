@@ -1,13 +1,15 @@
 package com.example.myapplication.model;
 
 public class Artisan {
+    private int id;
     private String name;
     private String craft;
     private String rating;
     private String price;
     private int imageResId;
 
-    public Artisan(String name, String craft, String rating, String price, int imageResId) {
+    public Artisan(int id,String name, String craft, String rating, String price, int imageResId) {
+        this.id = id;
         this.name = name;
         this.craft = craft;
         this.rating = rating;
@@ -33,5 +35,9 @@ public class Artisan {
 
     public int getImageResId() {
         return imageResId;
+    }
+
+    public int getId() {
+        return id;
     }
 }
