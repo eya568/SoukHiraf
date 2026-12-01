@@ -37,9 +37,9 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:fontFamily="@font/cormorant_garamond_bold"
-            android:text="My Placed Orders"
+            android:text="Orders"
             android:textColor="@color/secondary"
-            android:textSize="22sp" />
+            android:textSize="24sp" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

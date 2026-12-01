@@ -65,6 +65,8 @@ public class ArtisanHomeActivity extends AppCompatActivity {
             if (itemId == R.id.nav_home) {
                 return true;
             } else if (itemId == R.id.nav_orders) {
+                startActivity(new Intent(this, ArtisanOrdersActivity.class));
+                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
                 return true;
             } else if (itemId == R.id.nav_messages) {
                 return true;
