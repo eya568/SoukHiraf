@@ -36,6 +36,18 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
         holder.tvReviewDate.setText(review.getDate());
         holder.tvComment.setText(review.getComment());
         holder.ivAvatar.setImageResource(review.getUserImageResId());
+
+        float rating = review.getRating();
+        StringBuilder stars = new StringBuilder();
+        for (int i = 0; i < (int) rating; i++) {
+            stars.append("★");
+        }
+        for (int i = (int) rating; i < 5; i++) {
+            stars.append("☆");
+        }
+        if (holder.tvRatingStars != null) {
+            holder.tvRatingStars.setText(stars.toString());
+        }
     }
 
     @Override
@@ -44,7 +56,7 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
     }
 
     public static class ReviewViewHolder extends RecyclerView.ViewHolder {
-        TextView tvUserName, tvReviewDate, tvComment;
+        TextView tvUserName, tvReviewDate, tvComment, tvRatingStars;
         ImageView ivAvatar;
 
         public ReviewViewHolder(@NonNull View itemView) {
@@ -52,6 +64,7 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
             tvUserName = itemView.findViewById(R.id.tvUserName);
             tvReviewDate = itemView.findViewById(R.id.tvReviewDate);
             tvComment = itemView.findViewById(R.id.tvComment);
+            tvRatingStars = itemView.findViewById(R.id.tvRatingStars);
             ivAvatar = itemView.findViewById(R.id.ivUserAvatar);
         }
     }

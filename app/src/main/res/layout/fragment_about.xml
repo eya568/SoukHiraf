@@ -64,39 +64,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    app:singleSelection="false">
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Tunis" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Sfax" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Sousse" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Nabeul" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Bizerte" />
-
-                </com.google.android.material.chip.ChipGroup>
+                    app:singleSelection="false" />
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -122,39 +90,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    app:singleSelection="false">
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Cookies" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Biscuit" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Brownies" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Pies" />
-
-                    <com.google.android.material.chip.Chip
-                        style="@style/SoukChipStyle.Tunis"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Cookie Pie" />
-
-                </com.google.android.material.chip.ChipGroup>
+                    app:singleSelection="false" />
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>

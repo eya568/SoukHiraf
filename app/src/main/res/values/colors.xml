@@ -19,4 +19,11 @@
     <color name="primary_active_indicator">#1AC05A38</color>
     <color name="error_red">#D32F2F</color>
     <color name="success">#E8F5E9</color>
+
+    <color name="status_new">#C05A38</color>
+    <color name="status_accepted">#89471F</color>
+    <color name="status_in_progress">#D97706</color>
+    <color name="status_ready">#B45309</color>
+    <color name="status_completed">#2E7D32</color>
+    <color name="status_cancelled">#D32F2F</color>
 </resources>

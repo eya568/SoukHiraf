@@ -135,6 +135,21 @@
                 android:src="@drawable/ic_chat"
                 app:tint="@color/secondary" />
         </LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReview"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/primary"
+            android:fontFamily="@font/tajawal_bold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Leave a Review ⭐"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:visibility="gone"
+            app:cornerRadius="10dp" />
 
     </LinearLayout>
 </androidx.cardview.widget.CardView>
