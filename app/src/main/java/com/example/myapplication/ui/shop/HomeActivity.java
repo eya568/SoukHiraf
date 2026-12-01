@@ -46,26 +46,26 @@ public class HomeActivity extends AppCompatActivity {
             }
         }
 
+        List<Product> productList = db.getAllProducts();
+        productAdapter = new ProductAdapter(productList);
+
         headerAdapter = new HeaderAdapter(shopName, new HeaderAdapter.OnHeaderActionListener() {
             @Override
             public void onCategorySelected(String category) {
                 List<Product> filteredList = db.getProductsByCategory(category);
-                productAdapter = new ProductAdapter(filteredList);
-                concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
-                binding.rvMain.setAdapter(concatAdapter);
+                if (productAdapter != null) {
+                    productAdapter.updateList(filteredList);
+                }
             }
 
             @Override
             public void onSearchQueryChanged(String query) {
                 List<Product> searchResults = db.searchProducts(query);
-                productAdapter = new ProductAdapter(searchResults);
-                concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
-                binding.rvMain.setAdapter(concatAdapter);
+                if (productAdapter != null) {
+                    productAdapter.updateList(searchResults);
+                }
             }
         });
-
-        List<Product> productList = db.getAllProducts();
-        productAdapter = new ProductAdapter(productList);
 
         concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
         binding.rvMain.setAdapter(concatAdapter);

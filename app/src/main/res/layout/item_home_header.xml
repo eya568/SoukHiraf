@@ -254,12 +254,11 @@
                 app:chipIcon="@drawable/ic_baking" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chipWoodwork"
+                android:id="@+id/chipCandles"
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/source_woodwork"
-                app:chipIcon="@drawable/ic_woodwork" />
+                android:text="@string/source_candles" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipArt"
@@ -268,6 +267,35 @@
                 android:layout_height="wrap_content"
                 android:text="@string/source_art"
                 app:chipIcon="@drawable/ic_art" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCeramics"
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/source_ceramic" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTextiles"
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/source_textiles" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipWoodwork"
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/source_woodwork"
+                app:chipIcon="@drawable/ic_woodwork" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipJewelry"
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/source_jewelry" />
 
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>

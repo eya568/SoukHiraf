@@ -15,7 +15,6 @@ import com.example.myapplication.R;
 import com.example.myapplication.model.Product;
 import com.example.myapplication.ui.shop.ProductDetailsActivity;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,7 +23,15 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     private final List<Product> productList;
 
     public ProductAdapter(List<Product> productList) {
-        this.productList = productList;
+        this.productList = new ArrayList<>(productList != null ? productList : new ArrayList<>());
+    }
+
+    public void updateList(List<Product> newProducts) {
+        this.productList.clear();
+        if (newProducts != null) {
+            this.productList.addAll(newProducts);
+        }
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -58,7 +65,6 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             v.getContext().startActivity(intent);
         });
     }
-
 
     @Override
     public int getItemCount() {

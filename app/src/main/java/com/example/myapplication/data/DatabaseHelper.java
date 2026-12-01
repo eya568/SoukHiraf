@@ -515,8 +515,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // ---  GET PRODUCTS BY CATEGORY ---
 
     public List<Product> getProductsByCategory(String category) {
-        if ("All".equalsIgnoreCase(category) || category == null || category.isEmpty()) {
+        if ("All".equalsIgnoreCase(category) || category == null || category.trim().isEmpty()) {
             return getAllProducts();
+        }
+
+        String searchTag = category.trim().toLowerCase(Locale.ROOT);
+        if (searchTag.contains("baking")) {
+            searchTag = "baking";
+        } else if (searchTag.contains("wood")) {
+            searchTag = "wood";
+        } else if (searchTag.contains("art")) {
+            searchTag = "art";
+        } else if (searchTag.contains("candle")) {
+            searchTag = "candle";
+        } else if (searchTag.contains("ceramic")) {
+            searchTag = "ceramic";
+        } else if (searchTag.contains("textile")) {
+            searchTag = "textile";
+        } else if (searchTag.contains("jewel")) {
+            searchTag = "jewel";
         }
 
         List<Product> productList = new ArrayList<>();
@@ -527,11 +544,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         " ON p." + COL_PRODUCT_ARTISAN_ID +
                         " = u." + COLUMN_ID +
                         " WHERE LOWER(u." + COLUMN_ROLE + ") = ?" +
-                        " AND LOWER(p." + COL_PRODUCT_CATEGORY + ") LIKE ?";
+                        " AND (LOWER(p." + COL_PRODUCT_CATEGORY + ") LIKE ?" +
+                        " OR LOWER(p." + COL_PRODUCT_NAME + ") LIKE ?)";
 
+        String filterParam = "%" + searchTag + "%";
         Cursor cursor = database.rawQuery(
                 query,
-                new String[]{ROLE_ARTISAN, "%" + category.trim().toLowerCase(Locale.ROOT) + "%"}
+                new String[]{ROLE_ARTISAN, filterParam, filterParam}
         );
 
         try {
