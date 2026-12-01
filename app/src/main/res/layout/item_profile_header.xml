@@ -18,7 +18,7 @@
         android:id="@+id/btnEditProfile"
         android:layout_width="wrap_content"
         android:layout_height="36dp"
-        android:layout_marginEnd="4dp"
+        android:layout_marginEnd="16dp"
         android:backgroundTint="@color/white"
         android:fontFamily="@font/dm_sans_semi_bold"
         android:insetTop="0dp"
@@ -39,17 +39,17 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/ivProfile"
-        android:layout_width="86dp"
-        android:layout_height="86dp"
+        android:layout_width="92dp"
+        android:layout_height="92dp"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="110dp"
+        android:layout_marginTop="105dp"
         android:scaleType="centerCrop"
         android:src="@drawable/place_holder_artisan"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
-        app:strokeColor="@color/secondary_button"
-        app:strokeWidth="2dp" />
+        app:strokeColor="@color/white"
+        app:strokeWidth="3dp" />
 
     <TextView
         android:id="@+id/tvName"
@@ -59,7 +59,7 @@
         android:layout_marginTop="12dp"
         android:fontFamily="@font/cormorant_garamond_semi_bold"
         android:text="Amira Ben Salem"
-        android:textColor="@color/black"
+        android:textColor="@color/secondary"
         android:textSize="26sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/ivProfile" />
@@ -88,7 +88,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginBottom="16dp"
         android:fontFamily="@font/cormorant_garamond_regular"
-        android:text="📍 La Marsa, Tunis · membre since 2026"
+        android:text="📍 La Marsa, Tunis - membre since 2026"
         android:textColor="@color/sub_text"
         android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"

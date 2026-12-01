@@ -4,21 +4,55 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
+    app:cardBackgroundColor="@color/white"
     app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:cardBackgroundColor="@color/white">
+    app:cardElevation="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/ivArtisanImage"
+        <!-- Image Container with Badges -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:scaleType="centerCrop"
-            android:src="@drawable/placeholder_image" />
+            android:layout_height="130dp">
+
+            <ImageView
+                android:id="@+id/ivArtisanImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/placeholder_image" />
+
+            <!-- Top-Left Badge (e.g. NEW / FAST) -->
+            <TextView
+                android:id="@+id/tvCardBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="10dp"
+                android:background="@drawable/bg_tag_orange"
+                android:fontFamily="@font/tajawal_bold"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="NEW"
+                android:textColor="@color/white"
+                android:textSize="9sp"
+                android:visibility="visible" />
+
+            <!-- Top-Right Favorite Button -->
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="10dp"
+                android:background="@drawable/bg_badge"
+                android:contentDescription="@null"
+                android:padding="6dp"
+                android:src="@drawable/ic_heart"
+                app:tint="@color/secondary" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -30,19 +64,20 @@
                 android:id="@+id/tvArtisanName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/cormorant_garamond_bold"
                 android:text="Amira's Kitchen"
                 android:textColor="@color/secondary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/tvArtisanCraft"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Home Baker"
+                android:fontFamily="@font/tajawal_regular"
+                android:text="🧁 Home Baker"
                 android:textColor="@color/sub_text"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -54,20 +89,21 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/tajawal_regular"
                     android:text="★★★★★"
-                    android:textColor="@color/primary"
-                    android:textSize="12sp" />
+                    android:textColor="#FFC107"
+                    android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/tvArtisanPrice"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:fontFamily="@font/tajawal_bold"
                     android:gravity="end"
                     android:text="35 DT+"
-                    android:textColor="@color/secondary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/primary"
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

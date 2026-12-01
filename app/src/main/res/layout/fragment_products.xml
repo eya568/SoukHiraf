@@ -15,22 +15,6 @@
         android:paddingStart="16dp"
         android:paddingTop="16dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="80dp" />
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/btnAddProduct"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="18dp"
-        android:fontFamily="@font/tajawal_bold"
-        android:text="@string/add_product"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="13sp"
-        app:backgroundTint="@color/primary"
-        app:cornerRadius="16dp"
-        app:icon="@drawable/ic_add"
-        app:iconTint="@color/white" />
+        android:paddingBottom="100dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

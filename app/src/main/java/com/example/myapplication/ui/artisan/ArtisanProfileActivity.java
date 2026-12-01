@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
 import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
@@ -43,7 +44,7 @@ public class ArtisanProfileActivity extends AppCompatActivity {
             if (artisanData.location != null && !artisanData.location.isEmpty()) {
                 binding.profileHeader.tvLocation.setText("📍 " + artisanData.location);
             } else if (artisanData.phone != null && !artisanData.phone.isEmpty()) {
-                binding.profileHeader.tvLocation.setText("📍 Tunis · " + artisanData.phone);
+                binding.profileHeader.tvLocation.setText("📍 Tunis - " + artisanData.phone);
             }
         } else {
             String artisanName = getIntent().getStringExtra("ARTISAN_NAME");
@@ -65,6 +66,14 @@ public class ArtisanProfileActivity extends AppCompatActivity {
                 }
         ).attach();
 
+        binding.btnAddProductGlobal.setOnClickListener(v -> {
+            binding.viewPager.setCurrentItem(0, true);
+            Fragment fragment = getSupportFragmentManager().findFragmentByTag("f0");
+            if (fragment instanceof ProductsFragment) {
+                ((ProductsFragment) fragment).openAddProductDialog();
+            }
+        });
+
         binding.bottomNavigation.setSelectedItemId(R.id.nav_my_shop);
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
@@ -83,7 +92,7 @@ public class ArtisanProfileActivity extends AppCompatActivity {
                 startActivity(intent);
                 finish();
                 return true;
-            } else if (itemId == R.id.nav_settings) {
+            } else if (itemId == (R.id.nav_settings)) {
                 startActivity(new Intent(this, SettingsActivity.class));
                 return true;
             }

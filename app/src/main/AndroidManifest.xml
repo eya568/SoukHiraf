@@ -69,6 +69,7 @@
             android:name=".ui.artisan.ArtisanProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.shop.ProductDetailsActivity" />
     </application>
 
 </manifest>
