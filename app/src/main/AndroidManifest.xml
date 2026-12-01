@@ -58,6 +58,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.shop.ShopOwnerProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.artisan.ArtisanHomeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

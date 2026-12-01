@@ -512,6 +512,109 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return productList;
     }
 
+    // ---  GET PRODUCTS BY CATEGORY ---
+
+    public List<Product> getProductsByCategory(String category) {
+        if ("All".equalsIgnoreCase(category) || category == null || category.trim().isEmpty()) {
+            return getAllProducts();
+        }
+
+        String searchTag = category.trim().toLowerCase(Locale.ROOT);
+        if (searchTag.contains("baking")) {
+            searchTag = "baking";
+        } else if (searchTag.contains("wood")) {
+            searchTag = "wood";
+        } else if (searchTag.contains("art")) {
+            searchTag = "art";
+        } else if (searchTag.contains("candle")) {
+            searchTag = "candle";
+        } else if (searchTag.contains("ceramic")) {
+            searchTag = "ceramic";
+        } else if (searchTag.contains("textile")) {
+            searchTag = "textile";
+        } else if (searchTag.contains("jewel")) {
+            searchTag = "jewel";
+        }
+
+        List<Product> productList = new ArrayList<>();
+        String query =
+                "SELECT p.*, u." + COLUMN_SHOP_NAME +
+                        " FROM " + TABLE_PRODUCTS + " p" +
+                        " INNER JOIN " + TABLE_USERS + " u" +
+                        " ON p." + COL_PRODUCT_ARTISAN_ID +
+                        " = u." + COLUMN_ID +
+                        " WHERE LOWER(u." + COLUMN_ROLE + ") = ?" +
+                        " AND (LOWER(p." + COL_PRODUCT_CATEGORY + ") LIKE ?" +
+                        " OR LOWER(p." + COL_PRODUCT_NAME + ") LIKE ?)";
+
+        String filterParam = "%" + searchTag + "%";
+        Cursor cursor = database.rawQuery(
+                query,
+                new String[]{ROLE_ARTISAN, filterParam, filterParam}
+        );
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
+                    int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
+                    String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
+                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
+                    String cat = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
+                    String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
+                    String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
+                    String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
+                    String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
+
+                    Product product = new Product(id, artisanId, name, description, cat, price, rating, imageUri, artisanName);
+                    productList.add(product);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            cursor.close();
+        }
+        return productList;
+    }
+
+    // --- SEARCH PRODUCTS ---
+
+    public List<Product> searchProducts(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            return getAllProducts();
+        }
+
+        List<Product> productList = new ArrayList<>();
+        String sql = "SELECT p.*, u." + COLUMN_SHOP_NAME +
+                " FROM " + TABLE_PRODUCTS + " p" +
+                " INNER JOIN " + TABLE_USERS + " u ON p." + COL_PRODUCT_ARTISAN_ID + " = u." + COLUMN_ID +
+                " WHERE LOWER(p." + COL_PRODUCT_NAME + ") LIKE ?" +
+                " OR LOWER(p." + COL_PRODUCT_CATEGORY + ") LIKE ?" +
+                " OR LOWER(u." + COLUMN_SHOP_NAME + ") LIKE ?";
+        String filter = "%" + query.trim().toLowerCase(Locale.ROOT) + "%";
+        Cursor cursor = database.rawQuery(sql, new String[]{filter, filter, filter});
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
+                    int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
+                    String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
+                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
+                    String cat = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
+                    String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
+                    String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
+                    String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
+                    String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
+
+                    Product product = new Product(id, artisanId, name, description, cat, price, rating, imageUri, artisanName);
+                    productList.add(product);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            cursor.close();
+        }
+        return productList;
+    }
+
     // ---  GET PRODUCTS BY ARTISAN ID ---
 
     public List<Product> getProductsByArtisanId(int artisanId) {
@@ -587,6 +690,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         public String lastName;
         public String phone;
         public String location;
+        public String sourcing;
 
         public ArtisanProfileData(
                 String shopName,
@@ -595,7 +699,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 String firstName,
                 String lastName,
                 String phone,
-                String location
+                String location,
+                String sourcing
         ) {
 
             this.shopName = shopName;
@@ -605,21 +710,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             this.lastName = lastName;
             this.phone = phone;
             this.location = location;
+            this.sourcing = sourcing;
         }
     }
 
-    // ---  GET ARTISAN BY ID ---
+    // ---  GET ARTISAN / USER PROFILE BY ID ---
 
     public ArtisanProfileData getArtisanById(int artisanId) {
 
         Cursor cursor = database.rawQuery(
                 "SELECT * FROM " + TABLE_USERS +
-                        " WHERE " + COLUMN_ID + " = ?" +
-                        " AND LOWER(" + COLUMN_ROLE + ") = ?",
-                new String[]{
-                        String.valueOf(artisanId),
-                        ROLE_ARTISAN
-                }
+                        " WHERE " + COLUMN_ID + " = ?",
+                new String[]{String.valueOf(artisanId)}
         );
 
         try {
@@ -646,7 +748,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                                 cursor.getColumnIndexOrThrow(COLUMN_PHONE)),
 
                         cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_LOCATION))
+                                cursor.getColumnIndexOrThrow(COLUMN_LOCATION)),
+
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(COLUMN_SOURCING))
                 );
             }
 
