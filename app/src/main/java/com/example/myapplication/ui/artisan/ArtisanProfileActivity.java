@@ -2,6 +2,7 @@ package com.example.myapplication.ui.artisan;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -25,12 +26,31 @@ public class ArtisanProfileActivity extends AppCompatActivity {
         binding = ActivityArtisanProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        int artisanId = getIntent().getIntExtra("ARTISAN_ID", 0);
+        SessionManager session = new SessionManager(this);
         DatabaseHelper db = DatabaseHelper.getInstance(this);
 
+        int currentUserId = db.getUserId(session.getUserEmail());
+        int artisanId = getIntent().getIntExtra("ARTISAN_ID", 0);
+
         if (artisanId == 0) {
-            SessionManager session = new SessionManager(this);
-            artisanId = db.getUserId(session.getUserEmail());
+            artisanId = currentUserId;
+        }
+
+        boolean isOwnProfile = (artisanId == currentUserId);
+        String userRole = session.getUserRole();
+
+        // FAB visibility
+        if (isOwnProfile && "ARTISAN".equalsIgnoreCase(userRole)) {
+            binding.btnAddProductGlobal.setVisibility(View.VISIBLE);
+        } else {
+            binding.btnAddProductGlobal.setVisibility(View.GONE);
+        }
+
+        // Edit Profile button visibility
+        if (isOwnProfile) {
+            binding.profileHeader.btnEditProfile.setVisibility(View.VISIBLE);
+        } else {
+            binding.profileHeader.btnEditProfile.setVisibility(View.GONE);
         }
 
         DatabaseHelper.ArtisanProfileData artisanData = db.getArtisanById(artisanId);
@@ -74,16 +94,25 @@ public class ArtisanProfileActivity extends AppCompatActivity {
             }
         });
 
-        binding.bottomNavigation.setSelectedItemId(R.id.nav_my_shop);
+        if (isOwnProfile) {
+            binding.bottomNavigation.setSelectedItemId(R.id.nav_my_shop);
+        } else {
+            binding.bottomNavigation.getMenu().setGroupCheckable(0, false, true);
+        }
+
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_my_shop) {
+                if (!isOwnProfile) {
+                    Intent intent = new Intent(this, ArtisanProfileActivity.class);
+                    intent.putExtra("ARTISAN_ID", currentUserId);
+                    startActivity(intent);
+                    finish();
+                }
                 return true;
             } else if (itemId == R.id.nav_home) {
-                SessionManager sessionManager = new SessionManager(this);
-                String role = sessionManager.getUserRole();
                 Intent intent;
-                if ("ARTISAN".equalsIgnoreCase(role)) {
+                if ("ARTISAN".equalsIgnoreCase(userRole)) {
                     intent = new Intent(this, ArtisanHomeActivity.class);
                 } else {
                     intent = new Intent(this, HomeActivity.class);
@@ -92,7 +121,7 @@ public class ArtisanProfileActivity extends AppCompatActivity {
                 startActivity(intent);
                 finish();
                 return true;
-            } else if (itemId == (R.id.nav_settings)) {
+            } else if (itemId == R.id.nav_settings) {
                 startActivity(new Intent(this, SettingsActivity.class));
                 return true;
             }

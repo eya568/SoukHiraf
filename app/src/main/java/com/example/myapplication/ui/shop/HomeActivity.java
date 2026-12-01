@@ -9,21 +9,21 @@ import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
+import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityHomeOwnerBinding;
-import com.example.myapplication.model.Artisan;
 import com.example.myapplication.model.Product;
-import com.example.myapplication.ui.adapters.ArtisanAdapter;
 import com.example.myapplication.ui.adapters.HeaderAdapter;
 import com.example.myapplication.ui.adapters.ProductAdapter;
-import com.example.myapplication.ui.artisan.ArtisanProfileActivity;
 import com.example.myapplication.ui.common.SettingsActivity;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class HomeActivity extends AppCompatActivity {
 
     private ActivityHomeOwnerBinding binding;
+    private ProductAdapter productAdapter;
+    private HeaderAdapter headerAdapter;
+    private ConcatAdapter concatAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,20 +31,44 @@ public class HomeActivity extends AppCompatActivity {
         binding = ActivityHomeOwnerBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        HeaderAdapter headerAdapter = new HeaderAdapter();
-
-
-
-
-
+        SessionManager sessionManager = new SessionManager(this);
+        String email = sessionManager.getUserEmail();
         DatabaseHelper db = DatabaseHelper.getInstance(this);
+
+        String shopName = "Bloom Boutique";
+        int userId = db.getUserId(email);
+        if (userId != -1) {
+            DatabaseHelper.ArtisanProfileData ownerData = db.getArtisanById(userId);
+            if (ownerData != null && ownerData.shopName != null && !ownerData.shopName.isEmpty()) {
+                shopName = ownerData.shopName;
+            } else if (ownerData != null && ownerData.firstName != null && !ownerData.firstName.isEmpty()) {
+                shopName = ownerData.firstName + "'s Boutique";
+            }
+        }
+
+        headerAdapter = new HeaderAdapter(shopName, new HeaderAdapter.OnHeaderActionListener() {
+            @Override
+            public void onCategorySelected(String category) {
+                List<Product> filteredList = db.getProductsByCategory(category);
+                productAdapter = new ProductAdapter(filteredList);
+                concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
+                binding.rvMain.setAdapter(concatAdapter);
+            }
+
+            @Override
+            public void onSearchQueryChanged(String query) {
+                List<Product> searchResults = db.searchProducts(query);
+                productAdapter = new ProductAdapter(searchResults);
+                concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
+                binding.rvMain.setAdapter(concatAdapter);
+            }
+        });
+
         List<Product> productList = db.getAllProducts();
+        productAdapter = new ProductAdapter(productList);
 
-        ProductAdapter productAdapter = new ProductAdapter(productList);
-
-        ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
+        concatAdapter = new ConcatAdapter(headerAdapter, productAdapter);
         binding.rvMain.setAdapter(concatAdapter);
-
 
         GridLayoutManager layoutManager = new GridLayoutManager(this, 2);
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
@@ -55,6 +79,7 @@ public class HomeActivity extends AppCompatActivity {
         });
         binding.rvMain.setLayoutManager(layoutManager);
 
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_home);
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
 
@@ -65,7 +90,7 @@ public class HomeActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_messages) {
                 return true;
             } else if (itemId == R.id.nav_my_shop) {
-                startActivity(new Intent(this, ArtisanProfileActivity.class));
+                startActivity(new Intent(this, ShopOwnerProfileActivity.class));
                 return true;
             } else if (itemId == R.id.nav_settings) {
                 startActivity(new Intent(this, SettingsActivity.class));
