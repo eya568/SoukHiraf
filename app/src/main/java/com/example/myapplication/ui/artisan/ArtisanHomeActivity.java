@@ -19,6 +19,7 @@ import com.example.myapplication.model.Order;
 import com.example.myapplication.ui.adapters.ArtisanHeaderAdapter;
 import com.example.myapplication.ui.adapters.OrderAdapter;
 import com.example.myapplication.ui.common.SettingsActivity;
+import com.example.myapplication.util.NavigationUtils;
 
 import java.util.List;
 
@@ -58,27 +59,7 @@ public class ArtisanHomeActivity extends AppCompatActivity {
         binding.rvMain.setAdapter(concatAdapter);
         binding.rvMain.setLayoutManager(new LinearLayoutManager(this));
 
-        binding.bottomNavigation.setSelectedItemId(R.id.nav_home);
-        binding.bottomNavigation.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-
-            if (itemId == R.id.nav_home) {
-                return true;
-            } else if (itemId == R.id.nav_orders) {
-                startActivity(new Intent(this, ArtisanOrdersActivity.class));
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                return true;
-            } else if (itemId == R.id.nav_messages) {
-                return true;
-            } else if (itemId == R.id.nav_my_shop) {
-                startActivity(new Intent(this, ArtisanProfileActivity.class));
-                return true;
-            } else if (itemId == R.id.nav_settings) {
-                startActivity(new Intent(this, SettingsActivity.class));
-                return true;
-            }
-            return false;
-        });
+        NavigationUtils.setupBottomNavigation(this, binding.bottomNavigation, R.id.nav_home);
     }
 
     @Override

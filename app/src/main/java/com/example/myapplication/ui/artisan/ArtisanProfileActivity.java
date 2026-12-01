@@ -14,6 +14,7 @@ import com.example.myapplication.databinding.ActivityArtisanProfileBinding;
 import com.example.myapplication.ui.adapters.ProfilePagerAdapter;
 import com.example.myapplication.ui.common.SettingsActivity;
 import com.example.myapplication.ui.shop.HomeActivity;
+import com.example.myapplication.util.NavigationUtils;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 public class ArtisanProfileActivity extends AppCompatActivity {
@@ -94,43 +95,6 @@ public class ArtisanProfileActivity extends AppCompatActivity {
             }
         });
 
-        if (isOwnProfile) {
-            binding.bottomNavigation.setSelectedItemId(R.id.nav_my_shop);
-        } else {
-            binding.bottomNavigation.getMenu().setGroupCheckable(0, false, true);
-        }
-
-        binding.bottomNavigation.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_my_shop) {
-                if (!isOwnProfile) {
-                    Intent intent = new Intent(this, ArtisanProfileActivity.class);
-                    intent.putExtra("ARTISAN_ID", currentUserId);
-                    startActivity(intent);
-                    finish();
-                }
-                return true;
-            } else if (itemId == R.id.nav_orders) {
-                startActivity(new Intent(this, ArtisanOrdersActivity.class));
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_home) {
-                Intent intent;
-                if ("ARTISAN".equalsIgnoreCase(userRole)) {
-                    intent = new Intent(this, ArtisanHomeActivity.class);
-                } else {
-                    intent = new Intent(this, HomeActivity.class);
-                }
-                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(intent);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_settings) {
-                startActivity(new Intent(this, SettingsActivity.class));
-                return true;
-            }
-            return false;
-        });
+        NavigationUtils.setupBottomNavigation(this, binding.bottomNavigation, R.id.nav_my_shop);
     }
 }

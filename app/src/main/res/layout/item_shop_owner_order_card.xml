@@ -17,7 +17,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Top Row: Artisan Avatar, Name, Placed Date, Status Badge -->
+        <!-- Top Row: Artisan Avatar, Name, Placed Date, Status/Review Badge -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -55,23 +55,44 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
                     android:fontFamily="@font/dm_sans_light"
-                    android:text="Placed today · Mon delivery"
+                    android:text="Placed today"
                     android:textColor="@color/sub_text"
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Status Badge -->
-            <TextView
-                android:id="@+id/tvOrderStatus"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_tag_orange"
-                android:fontFamily="@font/tajawal_bold"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="PENDING"
-                android:textColor="@color/white"
-                android:textSize="10sp" />
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <!-- Status Badge -->
+                <TextView
+                    android:id="@+id/tvOrderStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tag_orange"
+                    android:fontFamily="@font/tajawal_bold"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="PENDING"
+                    android:textColor="@color/white"
+                    android:textSize="10sp" />
+
+                <!-- Reviewed Badge -->
+                <TextView
+                    android:id="@+id/tvReviewedBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tag_green"
+                    android:fontFamily="@font/tajawal_bold"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="Reviewed ⭐⭐⭐⭐⭐"
+                    android:textColor="@color/white"
+                    android:textSize="10sp"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Middle Section: Single Clean Price Line -->
@@ -98,6 +119,7 @@
                 android:id="@+id/tvTotalPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:fontFamily="@font/tajawal_bold"
                 android:text="560 DT"
                 android:textColor="@color/primary"
@@ -118,7 +140,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/dm_sans_light"
-                android:text="Waiting for confirmation · 📍 La Marsa"
+                android:text="📍 La Marsa"
                 android:textColor="@color/sub_text"
                 android:textSize="12sp" />
 
@@ -135,6 +157,7 @@
                 android:src="@drawable/ic_chat"
                 app:tint="@color/secondary" />
         </LinearLayout>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReview"
             android:layout_width="match_parent"
