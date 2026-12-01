@@ -629,13 +629,51 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-    // --- UPDATE ORDER STATUS ---
+    // --- UPDATE ORDER STATUS (STATE MACHINE) ---
 
-    public boolean updateOrderStatus(int orderId, String newStatus) {
+    public boolean updateOrderStatus(int orderId, String newStatus, String actorRole) {
+        Cursor cursor = database.rawQuery(
+                "SELECT " + COL_ORDER_STATUS + " FROM " + TABLE_ORDERS + " WHERE " + COL_ORDER_ID + " = ?",
+                new String[]{String.valueOf(orderId)}
+        );
+
+        String currentStatus = "NEW";
+        try {
+            if (cursor.moveToFirst()) {
+                currentStatus = cursor.getString(0);
+            }
+        } finally {
+            cursor.close();
+        }
+
+        if (!isValidTransition(currentStatus, newStatus, actorRole)) {
+            return false;
+        }
+
         ContentValues values = new ContentValues();
-        values.put(COL_ORDER_STATUS, newStatus);
+        values.put(COL_ORDER_STATUS, newStatus.toUpperCase(Locale.ROOT));
         long result = database.update(TABLE_ORDERS, values, COL_ORDER_ID + " = ?", new String[]{String.valueOf(orderId)});
         return result > 0;
+    }
+
+    public static boolean isValidTransition(String currentStatus, String newStatus, String actorRole) {
+        if (currentStatus == null) currentStatus = "NEW";
+        currentStatus = currentStatus.toUpperCase(Locale.ROOT);
+        newStatus = newStatus.toUpperCase(Locale.ROOT);
+
+        // Terminal states cannot transition
+        if ("COMPLETED".equals(currentStatus) || "REJECTED".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
+            return false;
+        }
+
+        if ("ARTISAN".equalsIgnoreCase(actorRole)) {
+            if ("NEW".equals(currentStatus) && ("ACCEPTED".equals(newStatus) || "REJECTED".equals(newStatus))) return true;
+            if ("ACCEPTED".equals(currentStatus) && "IN_PROGRESS".equals(newStatus)) return true;
+            if ("IN_PROGRESS".equals(currentStatus) && "COMPLETED".equals(newStatus)) return true;
+        } else if ("SHOP_OWNER".equalsIgnoreCase(actorRole)) {
+            if ("NEW".equals(currentStatus) && "CANCELLED".equals(newStatus)) return true;
+        }
+        return false;
     }
 
     // ---  GET PRODUCTS BY ARTISAN ID ---

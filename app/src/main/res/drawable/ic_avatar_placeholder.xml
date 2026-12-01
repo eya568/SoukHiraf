@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Light grey background -->
+    <path
+        android:fillColor="#E5E8EB"
+        android:pathData="M0,0h200v200h-200z" />
+
+    <!-- Circle Head -->
+    <path
+        android:fillColor="#9AA0A6"
+        android:pathData="M100,30a35,35 0 1,0 0,70a35,35 0 1,0 0,-70z" />
+
+    <!-- Curved Shoulders/Body -->
+    <path
+        android:fillColor="#9AA0A6"
+        android:pathData="M100,115c-35,0 -70,18 -80,50c18,22 46,35 80,35c34,0 62,-13 80,-35c-10,-32 -45,-50 -80,-50z" />
+</vector>

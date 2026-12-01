@@ -16,7 +16,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/cormorant_garamond_bold"
-            android:text="Update Order Status"
+            android:text="Order Management"
             android:textColor="@color/secondary"
             android:textSize="24sp" />
 
@@ -39,51 +39,48 @@
             android:textSize="14sp" />
 
         <TextView
+            android:id="@+id/tvCurrentStatusLabel"
             style="@style/FieldLabel"
             android:layout_marginTop="20dp"
-            android:text="SELECT STATUS" />
+            android:text="CURRENT STATUS" />
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupStatus"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tvCurrentStatusValue"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:singleSelection="true">
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/tajawal_bold"
+            android:textColor="@color/primary"
+            android:textSize="16sp" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipNew"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="New" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipInProgress"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="In Progress" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCompleted"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Completed" />
-        </com.google.android.material.chip.ChipGroup>
-
+        <!-- Primary Action Button -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSaveStatus"
+            android:id="@+id/btnPrimaryAction"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="24dp"
             android:backgroundTint="@color/primary"
             android:fontFamily="@font/tajawal_bold"
-            android:text="Update Status"
+            android:text="Advance Status"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textSize="15sp"
             app:cornerRadius="14dp" />
+
+        <!-- Secondary Reject/Cancel Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSecondaryAction"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/tajawal_bold"
+            android:text="Reject / Cancel Order"
+            android:textAllCaps="false"
+            android:textColor="#D32F2F"
+            android:visibility="gone"
+            app:cornerRadius="14dp"
+            app:strokeColor="#D32F2F" />
 
     </LinearLayout>
 </ScrollView>
