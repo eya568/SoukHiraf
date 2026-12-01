@@ -245,7 +245,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 tvStatus.setPadding(pL > 0 ? pL : 24, pT > 0 ? pT : 8, pR > 0 ? pR : 24, pB > 0 ? pB : 8);
             }
 
-            ivImage.setImageResource(R.drawable.ic_baking);
+            ivImage.setImageResource(R.drawable.ic_avatar_placeholder);
         }
     }
 }
