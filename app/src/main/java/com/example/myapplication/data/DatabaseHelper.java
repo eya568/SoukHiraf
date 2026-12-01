@@ -656,6 +656,41 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result > 0;
     }
 
+    // --- GET ORDERS FOR SHOP OWNER (CUSTOMER) ---
+
+    public List<Order> getOrdersForCustomer(String shopName) {
+        List<Order> orderList = new ArrayList<>();
+        if (shopName == null || shopName.trim().isEmpty()) {
+            return orderList;
+        }
+
+        Cursor cursor = database.rawQuery(
+                "SELECT * FROM " + TABLE_ORDERS +
+                        " WHERE LOWER(" + COL_ORDER_CUSTOMER_NAME + ") LIKE ?" +
+                        " ORDER BY " + COL_ORDER_ID + " DESC",
+                new String[]{"%" + shopName.trim().toLowerCase(Locale.ROOT) + "%"}
+        );
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ID));
+                    int artId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ARTISAN_ID));
+                    String custName = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_CUSTOMER_NAME));
+                    String details = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_DETAILS));
+                    String timeAgo = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
+                    String status = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
+
+                    Order order = new Order(id, artId, custName, details, timeAgo, status);
+                    orderList.add(order);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            cursor.close();
+        }
+        return orderList;
+    }
+
     public static boolean isValidTransition(String currentStatus, String newStatus, String actorRole) {
         if (currentStatus == null) currentStatus = "NEW";
         currentStatus = currentStatus.toUpperCase(Locale.ROOT);
