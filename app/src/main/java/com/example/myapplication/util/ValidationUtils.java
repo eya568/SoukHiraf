@@ -6,7 +6,20 @@ import android.widget.EditText;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.Toast;
 
+import com.example.myapplication.R;
+import com.example.myapplication.data.DatabaseHelper;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 public class ValidationUtils {
 
     public static boolean isValidEmail(String email) {
@@ -57,5 +70,62 @@ public class ValidationUtils {
             }
         }
         return selectedItems.toString();
+    }
+    public class ReviewDialogHelper {
+
+        public static void show(Context context, int orderId, int artisanId,
+                                String shopOwnerName, Runnable onSuccess) {
+
+            BottomSheetDialog dialog = new BottomSheetDialog(context);
+            View view = LayoutInflater.from(context)
+                    .inflate(R.layout.dialog_leave_review, null);
+            dialog.setContentView(view);
+            dialog.show();
+
+            ImageView[] stars = new ImageView[]{
+                    view.findViewById(R.id.star1),
+                    view.findViewById(R.id.star2),
+                    view.findViewById(R.id.star3),
+                    view.findViewById(R.id.star4),
+                    view.findViewById(R.id.star5)
+            };
+            EditText etComment = view.findViewById(R.id.etReviewComment);
+            MaterialButton btnSave = view.findViewById(R.id.btnSaveReview);
+
+            final int[] selectedRating = {0};
+
+            for (int i = 0; i < stars.length; i++) {
+                final int idx = i;
+                stars[i].setOnClickListener(v -> {
+                    selectedRating[0] = idx + 1;
+                    for (int j = 0; j < stars.length; j++) {
+                        stars[j].setAlpha(j <= idx ? 1f : 0.3f);
+                    }
+                });
+            }
+            // Default state: all stars visible but none selected
+            for (ImageView s : stars) s.setAlpha(0.3f);
+
+            btnSave.setOnClickListener(v -> {
+                if (selectedRating[0] == 0) {
+                    Toast.makeText(context, "Please choose a rating", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String comment = etComment.getText().toString().trim();
+                String date = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+
+                DatabaseHelper db = DatabaseHelper.getInstance(context);
+                boolean ok = db.insertReview(orderId, artisanId, shopOwnerName,
+                        selectedRating[0], comment, date);
+
+                if (ok) {
+                    Toast.makeText(context, "Review saved", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                    if (onSuccess != null) onSuccess.run();
+                } else {
+                    Toast.makeText(context, "Cannot save review", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 }

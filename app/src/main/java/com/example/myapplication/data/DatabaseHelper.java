@@ -7,19 +7,23 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.example.myapplication.R;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.model.Product;
+import com.example.myapplication.model.Review;
 
 import org.mindrot.jbcrypt.BCrypt;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "mydatabase.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     private static final String TABLE_USERS = "users";
     private static final String TABLE_PRODUCTS = "products";
@@ -79,7 +83,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COL_REVIEW_RATING = "rating";
     private static final String COL_REVIEW_COMMENT = "comment";
     private static final String COL_REVIEW_DATE = "date";
-
+    private static final String COL_REVIEW_ORDER_ID = "order_id";
 
     // ---  CONSTRUCTOR ---
 
@@ -151,6 +155,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(
                 "CREATE TABLE IF NOT EXISTS " + TABLE_REVIEWS + " (" +
                         COL_REVIEW_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        COL_REVIEW_ORDER_ID + " INTEGER UNIQUE, " +
                         COL_REVIEW_ARTISAN_ID + " INTEGER, " +
                         COL_REVIEW_USER_NAME + " TEXT, " +
                         COL_REVIEW_RATING + " TEXT, " +
@@ -170,6 +175,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         if (oldVersion < 2) {
             ensureLocationColumn(db);
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE " + TABLE_REVIEWS +
+                    " ADD COLUMN " + COL_REVIEW_ORDER_ID + " INTEGER");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_review_order " +
+                    "ON " + TABLE_REVIEWS + "(" + COL_REVIEW_ORDER_ID + ")");
         }
     }
 
@@ -710,6 +721,157 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if ("READY".equals(currentStatus) && "COMPLETED".equals(newStatus)) return true;
         }
         return false;
+    }
+
+    // --- REVIEWS METHODS ---
+
+    public boolean canReviewOrder(int orderId, String shopOwnerIdentifier) {
+        if (shopOwnerIdentifier == null || shopOwnerIdentifier.trim().isEmpty()) {
+            return false;
+        }
+        Cursor cursor = database.rawQuery(
+                "SELECT " + COL_ORDER_STATUS + ", " + COL_ORDER_CUSTOMER_NAME +
+                        " FROM " + TABLE_ORDERS +
+                        " WHERE " + COL_ORDER_ID + " = ?",
+                new String[]{String.valueOf(orderId)}
+        );
+        try {
+            if (cursor.moveToFirst()) {
+                String status = cursor.getString(0);
+                String customer = cursor.getString(1);
+
+                if (!"COMPLETED".equalsIgnoreCase(status)) {
+                    return false;
+                }
+
+                if (customer == null || customer.trim().isEmpty()) {
+                    return false;
+                }
+
+                String cleanId = shopOwnerIdentifier.trim().toLowerCase(Locale.ROOT);
+                String cleanCust = customer.trim().toLowerCase(Locale.ROOT);
+
+                if (cleanCust.contains(cleanId) || cleanId.contains(cleanCust)) {
+                    return true;
+                }
+
+                int userId = getUserId(shopOwnerIdentifier);
+                if (userId != -1) {
+                    ArtisanProfileData profile = getArtisanById(userId);
+                    if (profile != null) {
+                        if (profile.shopName != null && !profile.shopName.isEmpty()
+                                && cleanCust.contains(profile.shopName.toLowerCase(Locale.ROOT))) {
+                            return true;
+                        }
+                        if (profile.firstName != null && !profile.firstName.isEmpty()
+                                && cleanCust.contains(profile.firstName.toLowerCase(Locale.ROOT))) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+            return false;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public boolean hasReviewedOrder(int orderId) {
+        Cursor cursor = database.rawQuery(
+                "SELECT 1 FROM " + TABLE_REVIEWS + " WHERE " + COL_REVIEW_ORDER_ID + " = ?",
+                new String[]{String.valueOf(orderId)}
+        );
+        try {
+            return cursor.moveToFirst();
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public boolean insertReview(int orderId, int artisanId, String shopOwnerName,
+                                float rating, String comment, String date) {
+        if (!canReviewOrder(orderId, shopOwnerName)) {
+            return false;
+        }
+        if (hasReviewedOrder(orderId)) {
+            return false;
+        }
+
+        if (date == null || date.trim().isEmpty()) {
+            date = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(COL_REVIEW_ORDER_ID, orderId);
+        values.put(COL_REVIEW_ARTISAN_ID, artisanId);
+        values.put(COL_REVIEW_USER_NAME, shopOwnerName);
+        values.put(COL_REVIEW_RATING, String.valueOf(rating));
+        values.put(COL_REVIEW_COMMENT, comment);
+        values.put(COL_REVIEW_DATE, date);
+
+        return database.insert(TABLE_REVIEWS, null, values) != -1;
+    }
+
+    public boolean updateReviewForOrder(int orderId, float rating, String comment) {
+        ContentValues values = new ContentValues();
+        values.put(COL_REVIEW_RATING, String.valueOf(rating));
+        values.put(COL_REVIEW_COMMENT, comment);
+        values.put(COL_REVIEW_DATE, new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date()));
+
+        int rows = database.update(TABLE_REVIEWS, values, COL_REVIEW_ORDER_ID + " = ?", new String[]{String.valueOf(orderId)});
+        return rows > 0;
+    }
+
+    public Review getReviewForOrder(int orderId) {
+        Cursor cursor = database.rawQuery(
+                "SELECT * FROM " + TABLE_REVIEWS + " WHERE " + COL_REVIEW_ORDER_ID + " = ?",
+                new String[]{String.valueOf(orderId)}
+        );
+        try {
+            if (cursor.moveToFirst()) {
+                String userName = cursor.getString(cursor.getColumnIndexOrThrow(COL_REVIEW_USER_NAME));
+                String date = cursor.getString(cursor.getColumnIndexOrThrow(COL_REVIEW_DATE));
+                String comment = cursor.getString(cursor.getColumnIndexOrThrow(COL_REVIEW_COMMENT));
+                float rating = 5.0f;
+                try {
+                    rating = Float.parseFloat(cursor.getString(cursor.getColumnIndexOrThrow(COL_REVIEW_RATING)));
+                } catch (Exception ignored) {}
+
+                return new Review(userName, date, comment, R.drawable.ic_avatar_placeholder, rating);
+            }
+            return null;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public List<Review> getReviewsByArtisanId(int artisanId) {
+        List<Review> reviewList = new ArrayList<>();
+        Cursor cursor = database.rawQuery(
+                "SELECT * FROM " + TABLE_REVIEWS + " WHERE " + COL_REVIEW_ARTISAN_ID + " = ? ORDER BY " + COL_REVIEW_ID + " DESC",
+                new String[]{String.valueOf(artisanId)}
+        );
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    String userName = cursor.getString(cursor.getColumnIndexOrThrow(COL_REVIEW_USER_NAME));
+                    String date = cursor.getString(cursor.getColumnIndexOrThrow(COL_REVIEW_DATE));
+                    String comment = cursor.getString(cursor.getColumnIndexOrThrow(COL_REVIEW_COMMENT));
+                    float rating = 5.0f;
+                    try {
+                        rating = Float.parseFloat(cursor.getString(cursor.getColumnIndexOrThrow(COL_REVIEW_RATING)));
+                    } catch (Exception ignored) {}
+
+                    Review review = new Review(userName, date, comment, R.drawable.ic_avatar_placeholder, rating);
+                    reviewList.add(review);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            cursor.close();
+        }
+        return reviewList;
     }
 
     // ---  GET PRODUCTS BY ARTISAN ID ---

@@ -127,4 +127,21 @@
     <string name="get_help_and_support">Get help and support</string>
     <string name="terms_amp_privacy"><![CDATA[Terms & Privacy]]></string>
     <string name="read_our_policies">Read our policies</string>
+
+    <string name="place_order_inquiry">Place Order / Inquiry</string>
+    <string name="quantity">QUANTITY</string>
+    <string name="delivery_frequency">DELIVERY FREQUENCY</string>
+    <string name="special_notes">SPECIAL NOTES / INSTRUCTIONS</string>
+    <string name="confirm_send_order">Confirm &amp; Send Order</string>
+    <string name="order_management">Order Management</string>
+    <string name="current_status">CURRENT STATUS</string>
+    <string name="update_status">Update Status</string>
+    <string name="reject_cancel_order">Reject / Cancel Order</string>
+    <string name="no_reviews_yet">No reviews yet.</string>
+    <string name="my_placed_orders">My Placed Orders</string>
+    <string name="product_details">Product Details</string>
+    <string name="description">Description</string>
+    <string name="contact">Contact</string>
+    <string name="view_profile">View Profile</string>
+    <string name="statistics">Statistics</string>
 </resources>

@@ -5,21 +5,26 @@ import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.model.Order;
+import com.example.myapplication.model.Review;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -62,6 +67,11 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         holder.bind(order);
 
         holder.itemView.setOnClickListener(v -> showUpdateStatusDialog(v.getContext(), order));
+    }
+
+    @Override
+    public int getItemCount() {
+        return orderList.size();
     }
 
     private void showUpdateStatusDialog(Context context, Order order) {
@@ -156,7 +166,6 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 tvSummary.append("\n\n[Waiting for customer confirmation of receipt]");
             }
         } else {
-            // Shop Owner view
             if ("NEW".equals(currentStatus) || "PENDING".equals(currentStatus) || "ACCEPTED".equals(currentStatus)) {
                 btnPrimary.setText("Cancel Order");
                 btnPrimary.setVisibility(View.VISIBLE);
@@ -191,13 +200,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         }
     }
 
-    @Override
-    public int getItemCount() {
-        return orderList.size();
-    }
-
     public static class OrderViewHolder extends RecyclerView.ViewHolder {
-        TextView tvTitle, tvDetails, tvTime, tvStatus;
+        TextView tvTitle, tvDetails, tvTime, tvStatus, tvReviewedBadge;
         ImageView ivImage;
 
         public OrderViewHolder(@NonNull View itemView) {
@@ -206,6 +210,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             tvDetails = itemView.findViewById(R.id.tvOrderDetails);
             tvTime = itemView.findViewById(R.id.tvOrderTime);
             tvStatus = itemView.findViewById(R.id.tvOrderStatus);
+            tvReviewedBadge = itemView.findViewById(R.id.tvReviewedBadge);
             ivImage = itemView.findViewById(R.id.ivOrderImage);
         }
 
@@ -224,25 +229,45 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 int pB = tvStatus.getPaddingBottom();
 
                 if ("COMPLETED".equalsIgnoreCase(status)) {
-                    tvStatus.setTextColor(Color.parseColor("#2E7D32"));
+                    tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_completed));
                     tvStatus.setBackgroundResource(R.drawable.bg_tag_green);
                 } else if ("READY".equalsIgnoreCase(status)) {
-                    tvStatus.setTextColor(Color.parseColor("#673AB7"));
+                    tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_ready));
                     tvStatus.setBackgroundResource(R.drawable.bg_search_bar);
                 } else if ("IN_PROGRESS".equalsIgnoreCase(status)) {
-                    tvStatus.setTextColor(Color.parseColor("#D97706"));
+                    tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_in_progress));
                     tvStatus.setBackgroundResource(R.drawable.bg_search_bar);
                 } else if ("ACCEPTED".equalsIgnoreCase(status)) {
-                    tvStatus.setTextColor(Color.parseColor("#89471F"));
+                    tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_accepted));
                     tvStatus.setBackgroundResource(R.drawable.bg_search_bar);
                 } else if ("REJECTED".equalsIgnoreCase(status) || "CANCELLED".equalsIgnoreCase(status)) {
-                    tvStatus.setTextColor(Color.parseColor("#D32F2F"));
+                    tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_cancelled));
                     tvStatus.setBackgroundResource(R.drawable.bg_search_bar);
-                } else { // NEW / PENDING
-                    tvStatus.setTextColor(Color.parseColor("#C05A38"));
+                } else {
+                    tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_new));
                     tvStatus.setBackgroundResource(R.drawable.bg_tag_orange);
                 }
                 tvStatus.setPadding(pL > 0 ? pL : 24, pT > 0 ? pT : 8, pR > 0 ? pR : 24, pB > 0 ? pB : 8);
+            }
+
+            DatabaseHelper db = DatabaseHelper.getInstance(itemView.getContext());
+            if ("COMPLETED".equalsIgnoreCase(order.getStatus()) && db.hasReviewedOrder(order.getId())) {
+                if (tvReviewedBadge != null) {
+                    tvReviewedBadge.setVisibility(View.VISIBLE);
+                    Review rev = db.getReviewForOrder(order.getId());
+                    if (rev != null) {
+                        StringBuilder sb = new StringBuilder("Reviewed ");
+                        int rCount = (int) rev.getRating();
+                        for (int i = 0; i < rCount; i++) sb.append("⭐");
+                        tvReviewedBadge.setText(sb.toString());
+                    } else {
+                        tvReviewedBadge.setText("Reviewed ⭐⭐⭐⭐⭐");
+                    }
+                }
+            } else {
+                if (tvReviewedBadge != null) {
+                    tvReviewedBadge.setVisibility(View.GONE);
+                }
             }
 
             ivImage.setImageResource(R.drawable.ic_avatar_placeholder);

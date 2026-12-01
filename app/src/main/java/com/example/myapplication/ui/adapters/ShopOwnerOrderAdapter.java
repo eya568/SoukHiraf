@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,10 +17,13 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.model.Order;
+import com.example.myapplication.model.Review;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -61,11 +65,116 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
         Order order = orderList.get(position);
         holder.bind(order);
 
+        Context context = holder.itemView.getContext();
+        DatabaseHelper db = DatabaseHelper.getInstance(context);
+        String status = order.getStatus() != null ? order.getStatus().toUpperCase(Locale.ROOT) : "NEW";
+
+        if ("COMPLETED".equals(status)) {
+            holder.btnReview.setVisibility(View.VISIBLE);
+            boolean alreadyReviewed = db.hasReviewedOrder(order.getId());
+            if (alreadyReviewed) {
+                holder.btnReview.setText("Edit Review ⭐");
+            } else {
+                holder.btnReview.setText("Leave a Review ⭐");
+            }
+            holder.btnReview.setOnClickListener(v -> showLeaveReviewDialog(context, order));
+        } else {
+            holder.btnReview.setVisibility(View.GONE);
+            holder.btnReview.setOnClickListener(null);
+        }
+
         holder.btnMessageArtisan.setOnClickListener(v -> {
             Toast.makeText(v.getContext(), "Opening chat with artisan...", Toast.LENGTH_SHORT).show();
         });
 
         holder.itemView.setOnClickListener(v -> showShopOwnerOrderDialog(v.getContext(), order));
+    }
+
+    private void showLeaveReviewDialog(Context context, Order order) {
+        BottomSheetDialog dialog = new BottomSheetDialog(context);
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_leave_review, null);
+        dialog.setContentView(view);
+
+        TextView tvTitle = view.findViewById(R.id.tvReviewDialogTitle);
+        ImageView[] stars = new ImageView[]{
+                view.findViewById(R.id.star1),
+                view.findViewById(R.id.star2),
+                view.findViewById(R.id.star3),
+                view.findViewById(R.id.star4),
+                view.findViewById(R.id.star5)
+        };
+        EditText etComment = view.findViewById(R.id.etReviewComment);
+        MaterialButton btnSave = view.findViewById(R.id.btnSaveReview);
+
+        DatabaseHelper db = DatabaseHelper.getInstance(context);
+        SessionManager session = new SessionManager(context);
+
+        String userEmail = session.getUserEmail();
+        int userId = db.getUserId(userEmail);
+        DatabaseHelper.ArtisanProfileData ownerData = db.getArtisanById(userId);
+        String shopOwnerName = userEmail;
+        if (ownerData != null && ownerData.shopName != null && !ownerData.shopName.isEmpty()) {
+            shopOwnerName = ownerData.shopName;
+        }
+
+        final int[] selectedRating = {5};
+
+        boolean alreadyReviewed = db.hasReviewedOrder(order.getId());
+        if (alreadyReviewed) {
+            if (tvTitle != null) tvTitle.setText("Edit Review");
+            Review existingReview = db.getReviewForOrder(order.getId());
+            if (existingReview != null) {
+                selectedRating[0] = Math.max(1, (int) existingReview.getRating());
+                etComment.setText(existingReview.getComment());
+            }
+            btnSave.setText("Update Review");
+        }
+
+        Runnable updateStarDisplay = () -> {
+            for (int i = 0; i < stars.length; i++) {
+                if (stars[i] != null) {
+                    stars[i].setAlpha(i < selectedRating[0] ? 1.0f : 0.3f);
+                }
+            }
+        };
+        updateStarDisplay.run();
+
+        for (int i = 0; i < stars.length; i++) {
+            final int starIndex = i + 1;
+            if (stars[i] != null) {
+                stars[i].setOnClickListener(v -> {
+                    selectedRating[0] = starIndex;
+                    updateStarDisplay.run();
+                });
+            }
+        }
+
+        final String finalShopOwnerName = shopOwnerName;
+        btnSave.setOnClickListener(v -> {
+            String comment = etComment.getText().toString().trim();
+            if (comment.isEmpty()) {
+                etComment.setError("Please write a comment");
+                return;
+            }
+
+            boolean success;
+            if (alreadyReviewed) {
+                success = db.updateReviewForOrder(order.getId(), selectedRating[0], comment);
+            } else {
+                String currentDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+                success = db.insertReview(order.getId(), order.getArtisanId(), finalShopOwnerName, selectedRating[0], comment, currentDate);
+            }
+
+            if (success) {
+                Toast.makeText(context, alreadyReviewed ? "Review updated!" : "Review submitted!", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+                if (listener != null) listener.onOrderStatusUpdated();
+            } else {
+                Toast.makeText(context, "Could not save review. Order must be COMPLETED.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        dialog.show();
     }
 
     private void showShopOwnerOrderDialog(Context context, Order order) {
@@ -132,6 +241,7 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
     public static class OrderViewHolder extends RecyclerView.ViewHolder {
         TextView tvArtisanName, tvPlacedInfo, tvOrderStatus, tvItemBreakdown, tvTotalPrice, tvLocationNote;
         ImageView ivArtisanAvatar, btnMessageArtisan;
+        MaterialButton btnReview;
 
         public OrderViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -143,6 +253,7 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             tvLocationNote = itemView.findViewById(R.id.tvLocationNote);
             ivArtisanAvatar = itemView.findViewById(R.id.ivArtisanAvatar);
             btnMessageArtisan = itemView.findViewById(R.id.btnMessageArtisan);
+            btnReview = itemView.findViewById(R.id.btnReview);
         }
 
         public void bind(Order order) {
