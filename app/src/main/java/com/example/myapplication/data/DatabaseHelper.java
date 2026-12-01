@@ -615,6 +615,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return productList;
     }
 
+    // --- INSERT ORDER ---
+
+    public boolean insertOrder(int artisanId, String customerName, String details, String timeAgo, String status) {
+        ContentValues values = new ContentValues();
+        values.put(COL_ORDER_ARTISAN_ID, artisanId);
+        values.put(COL_ORDER_CUSTOMER_NAME, customerName);
+        values.put(COL_ORDER_DETAILS, details);
+        values.put(COL_ORDER_TIME_AGO, timeAgo);
+        values.put(COL_ORDER_STATUS, status);
+
+        long result = database.insert(TABLE_ORDERS, null, values);
+        return result != -1;
+    }
+
+    // --- UPDATE ORDER STATUS ---
+
+    public boolean updateOrderStatus(int orderId, String newStatus) {
+        ContentValues values = new ContentValues();
+        values.put(COL_ORDER_STATUS, newStatus);
+        long result = database.update(TABLE_ORDERS, values, COL_ORDER_ID + " = ?", new String[]{String.valueOf(orderId)});
+        return result > 0;
+    }
+
     // ---  GET PRODUCTS BY ARTISAN ID ---
 
     public List<Product> getProductsByArtisanId(int artisanId) {
