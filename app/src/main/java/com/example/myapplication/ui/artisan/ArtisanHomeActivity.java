@@ -25,6 +25,7 @@ import java.util.List;
 public class ArtisanHomeActivity extends AppCompatActivity {
 
     private ActivityArtisanHomeBinding binding;
+    private OrderAdapter orderAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,12 +49,16 @@ public class ArtisanHomeActivity extends AppCompatActivity {
 
         List<Order> orderList = db.getOrdersByArtisanId(artisanId);
 
-        OrderAdapter orderAdapter = new OrderAdapter(orderList);
+        orderAdapter = new OrderAdapter(orderList, () -> {
+            List<Order> updatedOrders = db.getOrdersByArtisanId(artisanId);
+            orderAdapter.updateList(updatedOrders);
+        });
 
         ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, orderAdapter);
         binding.rvMain.setAdapter(concatAdapter);
         binding.rvMain.setLayoutManager(new LinearLayoutManager(this));
 
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_home);
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
 
@@ -72,5 +77,17 @@ public class ArtisanHomeActivity extends AppCompatActivity {
             }
             return false;
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (orderAdapter != null) {
+            SessionManager session = new SessionManager(this);
+            DatabaseHelper db = DatabaseHelper.getInstance(this);
+            int artisanId = db.getUserId(session.getUserEmail());
+            List<Order> updatedOrders = db.getOrdersByArtisanId(artisanId);
+            orderAdapter.updateList(updatedOrders);
+        }
     }
 }

@@ -615,6 +615,103 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return productList;
     }
 
+    // --- INSERT ORDER ---
+
+    public boolean insertOrder(int artisanId, String customerName, String details, String timeAgo, String status) {
+        ContentValues values = new ContentValues();
+        values.put(COL_ORDER_ARTISAN_ID, artisanId);
+        values.put(COL_ORDER_CUSTOMER_NAME, customerName);
+        values.put(COL_ORDER_DETAILS, details);
+        values.put(COL_ORDER_TIME_AGO, timeAgo);
+        values.put(COL_ORDER_STATUS, status);
+
+        long result = database.insert(TABLE_ORDERS, null, values);
+        return result != -1;
+    }
+
+    // --- UPDATE ORDER STATUS (STATE MACHINE) ---
+
+    public boolean updateOrderStatus(int orderId, String newStatus, String actorRole) {
+        Cursor cursor = database.rawQuery(
+                "SELECT " + COL_ORDER_STATUS + " FROM " + TABLE_ORDERS + " WHERE " + COL_ORDER_ID + " = ?",
+                new String[]{String.valueOf(orderId)}
+        );
+
+        String currentStatus = "NEW";
+        try {
+            if (cursor.moveToFirst()) {
+                currentStatus = cursor.getString(0);
+            }
+        } finally {
+            cursor.close();
+        }
+
+        if (!isValidTransition(currentStatus, newStatus, actorRole)) {
+            return false;
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(COL_ORDER_STATUS, newStatus.toUpperCase(Locale.ROOT));
+        long result = database.update(TABLE_ORDERS, values, COL_ORDER_ID + " = ?", new String[]{String.valueOf(orderId)});
+        return result > 0;
+    }
+
+    // --- GET ORDERS FOR SHOP OWNER (CUSTOMER) ---
+
+    public List<Order> getOrdersForCustomer(String shopName) {
+        List<Order> orderList = new ArrayList<>();
+        if (shopName == null || shopName.trim().isEmpty()) {
+            return orderList;
+        }
+
+        Cursor cursor = database.rawQuery(
+                "SELECT * FROM " + TABLE_ORDERS +
+                        " WHERE LOWER(" + COL_ORDER_CUSTOMER_NAME + ") LIKE ?" +
+                        " ORDER BY " + COL_ORDER_ID + " DESC",
+                new String[]{"%" + shopName.trim().toLowerCase(Locale.ROOT) + "%"}
+        );
+
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ID));
+                    int artId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ARTISAN_ID));
+                    String custName = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_CUSTOMER_NAME));
+                    String details = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_DETAILS));
+                    String timeAgo = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
+                    String status = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
+
+                    Order order = new Order(id, artId, custName, details, timeAgo, status);
+                    orderList.add(order);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            cursor.close();
+        }
+        return orderList;
+    }
+
+    public static boolean isValidTransition(String currentStatus, String newStatus, String actorRole) {
+        if (currentStatus == null) currentStatus = "NEW";
+        currentStatus = currentStatus.toUpperCase(Locale.ROOT);
+        newStatus = newStatus.toUpperCase(Locale.ROOT);
+
+        // Terminal states cannot transition further
+        if ("COMPLETED".equals(currentStatus) || "REJECTED".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
+            return false;
+        }
+
+        if ("ARTISAN".equalsIgnoreCase(actorRole)) {
+            if (("NEW".equals(currentStatus) || "PENDING".equals(currentStatus)) && ("ACCEPTED".equals(newStatus) || "REJECTED".equals(newStatus) || "CANCELLED".equals(newStatus))) return true;
+            if ("ACCEPTED".equals(currentStatus) && "IN_PROGRESS".equals(newStatus)) return true;
+            if ("IN_PROGRESS".equals(currentStatus) && "READY".equals(newStatus)) return true;
+        } else if ("SHOP_OWNER".equalsIgnoreCase(actorRole)) {
+            if (("NEW".equals(currentStatus) || "PENDING".equals(currentStatus) || "ACCEPTED".equals(currentStatus)) && "CANCELLED".equals(newStatus)) return true;
+            if ("READY".equals(currentStatus) && "COMPLETED".equals(newStatus)) return true;
+        }
+        return false;
+    }
+
     // ---  GET PRODUCTS BY ARTISAN ID ---
 
     public List<Product> getProductsByArtisanId(int artisanId) {

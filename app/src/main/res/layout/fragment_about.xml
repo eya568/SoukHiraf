@@ -31,12 +31,12 @@
                     android:text="Story" />
 
                 <TextView
+                    android:id="@+id/tvStory"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:fontFamily="@font/dm_sans_light"
                     android:lineSpacingExtra="4dp"
-                    android:text="Home baker based in Sfax, hay ons started making cookies at home and fell in love with the process."
                     android:textColor="@color/sub_text"
                     android:textSize="14sp" />
 
