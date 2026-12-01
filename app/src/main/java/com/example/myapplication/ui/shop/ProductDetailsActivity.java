@@ -1,9 +1,10 @@
 package com.example.myapplication.ui.shop;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,6 +28,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class ProductDetailsActivity extends AppCompatActivity {
 
@@ -37,11 +39,23 @@ public class ProductDetailsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_product_details);
 
-        Product product = (Product) getIntent().getSerializableExtra(EXTRA_PRODUCT);
+        Product product = null;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                product = getIntent().getSerializableExtra(EXTRA_PRODUCT, Product.class);
+            } else {
+                product = (Product) getIntent().getSerializableExtra(EXTRA_PRODUCT);
+            }
+        } catch (Exception e) {
+            Log.e("ProductDetailsActivity", "Error getting product", e);
+        }
+
         if (product == null) {
             finish();
             return;
         }
+
+        final Product finalProduct = product;
 
         ViewPager2 vpImages = findViewById(R.id.vpImages);
         TabLayout tabIndicator = findViewById(R.id.tabIndicator);
@@ -53,28 +67,28 @@ public class ProductDetailsActivity extends AppCompatActivity {
         View btnViewArtisan = findViewById(R.id.btnViewArtisanProfile);
         MaterialButton btnContact = findViewById(R.id.btnContactArtisan);
 
-        tvName.setText(product.getName());
-        tvPrice.setText(product.getPrice());
+        if (tvName != null) tvName.setText(finalProduct.getName() != null ? finalProduct.getName() : "");
+        if (tvPrice != null) tvPrice.setText(finalProduct.getPrice() != null ? finalProduct.getPrice() : "");
 
-        if (btnContact != null) {
-            btnContact.setText("Place Order / Inquiry");
+        if (tvCategory != null) {
+            if (finalProduct.getCategory() != null && !finalProduct.getCategory().isEmpty()) {
+                tvCategory.setVisibility(View.VISIBLE);
+                tvCategory.setText(finalProduct.getCategory());
+            } else {
+                tvCategory.setVisibility(View.GONE);
+            }
         }
 
-        if (product.getCategory() != null && !product.getCategory().isEmpty()) {
-            tvCategory.setVisibility(View.VISIBLE);
-            tvCategory.setText(product.getCategory());
-        } else {
-            tvCategory.setVisibility(View.GONE);
+        if (tvDescription != null) {
+            tvDescription.setText(
+                    (finalProduct.getDescription() != null && !finalProduct.getDescription().isEmpty())
+                            ? finalProduct.getDescription()
+                            : "No description provided.");
         }
-
-        tvDescription.setText(
-                (product.getDescription() != null && !product.getDescription().isEmpty())
-                        ? product.getDescription()
-                        : "No description provided.");
 
         List<String> imageUris = new ArrayList<>();
-        if (product.getImageUri() != null && !product.getImageUri().isEmpty()) {
-            for (String u : product.getImageUri().split(",")) {
+        if (finalProduct.getImageUri() != null && !finalProduct.getImageUri().isEmpty()) {
+            for (String u : finalProduct.getImageUri().split(",")) {
                 if (!u.trim().isEmpty()) imageUris.add(u.trim());
             }
         }
@@ -82,22 +96,49 @@ public class ProductDetailsActivity extends AppCompatActivity {
             imageUris.add(String.valueOf(R.drawable.place_holder_artisan));
         }
 
-        vpImages.setAdapter(new ProductImagePagerAdapter(imageUris));
+        if (vpImages != null) {
+            vpImages.setAdapter(new ProductImagePagerAdapter(imageUris));
+        }
 
-        new TabLayoutMediator(tabIndicator, vpImages,
-                (tab, position) -> {}).attach();
+        if (tabIndicator != null && vpImages != null) {
+            new TabLayoutMediator(tabIndicator, vpImages,
+                    (tab, position) -> {}).attach();
+        }
 
-        btnBack.setOnClickListener(v -> finish());
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
 
-        btnViewArtisan.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ArtisanProfileActivity.class);
-            intent.putExtra("ARTISAN_ID", product.getArtisanId());
-            intent.putExtra("ARTISAN_NAME", product.getArtisanName());
-            startActivity(intent);
-        });
+        if (btnViewArtisan != null) {
+            btnViewArtisan.setOnClickListener(v -> {
+                Intent intent = new Intent(this, ArtisanProfileActivity.class);
+                intent.putExtra("ARTISAN_ID", finalProduct.getArtisanId());
+                intent.putExtra("ARTISAN_NAME", finalProduct.getArtisanName());
+                startActivity(intent);
+            });
+        }
 
-        if (btnContact != null) {
-            btnContact.setOnClickListener(v -> showPlaceOrderDialog(product));
+        // Role gating for Place Order button
+        try {
+            SessionManager sessionManager = new SessionManager(this);
+            String userRole = sessionManager.getUserRole();
+            DatabaseHelper db = DatabaseHelper.getInstance(this);
+
+            if ((userRole == null || userRole.trim().isEmpty()) && sessionManager.getUserEmail() != null) {
+                userRole = db.getUserRole(sessionManager.getUserEmail());
+            }
+
+            if (btnContact != null) {
+                if (userRole != null && userRole.toUpperCase(Locale.ROOT).contains("SHOP")) {
+                    btnContact.setVisibility(View.VISIBLE);
+                    btnContact.setText("Place Order / Inquiry");
+                    btnContact.setOnClickListener(v -> showPlaceOrderDialog(finalProduct));
+                } else {
+                    btnContact.setVisibility(View.GONE);
+                }
+            }
+        } catch (Exception e) {
+            if (btnContact != null) btnContact.setVisibility(View.GONE);
         }
     }
 
@@ -114,74 +155,83 @@ public class ProductDetailsActivity extends AppCompatActivity {
         View btnPlus = view.findViewById(R.id.btnQuantityPlus);
         TextView tvQty = view.findViewById(R.id.tvQuantity);
         ChipGroup chipGroupFreq = view.findViewById(R.id.chipGroupFrequency);
-        EditText etNotes = view.findViewById(R.id.etOrderNotes);
         MaterialButton btnConfirm = view.findViewById(R.id.btnConfirmOrder);
 
-        tvName.setText(product.getName());
-        tvPrice.setText(product.getPrice());
+        if (tvName != null) tvName.setText(product.getName());
+        if (tvPrice != null) tvPrice.setText(product.getPrice());
 
         String imageUri = product.getImageUri();
         if (imageUri != null && imageUri.contains(",")) {
             imageUri = imageUri.split(",")[0];
         }
 
-        Glide.with(this)
-                .load(imageUri)
-                .placeholder(R.drawable.place_holder_artisan)
-                .error(R.drawable.place_holder_artisan)
-                .into(ivImage);
+        if (ivImage != null) {
+            Glide.with(this)
+                    .load(imageUri)
+                    .placeholder(R.drawable.place_holder_artisan)
+                    .error(R.drawable.place_holder_artisan)
+                    .into(ivImage);
+        }
 
         final int[] quantity = {10};
-        tvQty.setText(String.valueOf(quantity[0]));
+        if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
 
-        btnMinus.setOnClickListener(v -> {
-            if (quantity[0] > 1) {
-                quantity[0]--;
-                tvQty.setText(String.valueOf(quantity[0]));
-            }
-        });
-
-        btnPlus.setOnClickListener(v -> {
-            quantity[0]++;
-            tvQty.setText(String.valueOf(quantity[0]));
-        });
-
-        btnConfirm.setOnClickListener(v -> {
-            String frequency = "One-time";
-            int checkedId = chipGroupFreq.getCheckedChipId();
-            if (checkedId != View.NO_ID) {
-                Chip chip = chipGroupFreq.findViewById(checkedId);
-                if (chip != null) {
-                    frequency = chip.getText().toString();
+        if (btnMinus != null) {
+            btnMinus.setOnClickListener(v -> {
+                if (quantity[0] > 1) {
+                    quantity[0]--;
+                    if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
                 }
-            }
+            });
+        }
 
-            SessionManager session = new SessionManager(this);
-            DatabaseHelper db = DatabaseHelper.getInstance(this);
+        if (btnPlus != null) {
+            btnPlus.setOnClickListener(v -> {
+                quantity[0]++;
+                if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
+            });
+        }
 
-            int userId = db.getUserId(session.getUserEmail());
-            String customerName = "Shop Customer";
-            if (userId != -1) {
-                DatabaseHelper.ArtisanProfileData ownerData = db.getArtisanById(userId);
-                if (ownerData != null && ownerData.shopName != null && !ownerData.shopName.isEmpty()) {
-                    customerName = ownerData.shopName;
-                    if (ownerData.location != null && !ownerData.location.isEmpty()) {
-                        customerName += " · " + ownerData.location;
+        if (btnConfirm != null) {
+            btnConfirm.setOnClickListener(v -> {
+                String frequency = "One-time";
+                if (chipGroupFreq != null) {
+                    int checkedId = chipGroupFreq.getCheckedChipId();
+                    if (checkedId != View.NO_ID) {
+                        Chip chip = chipGroupFreq.findViewById(checkedId);
+                        if (chip != null) {
+                            frequency = chip.getText().toString();
+                        }
                     }
-                } else if (ownerData != null && ownerData.firstName != null) {
-                    customerName = ownerData.firstName + "'s Shop";
                 }
-            }
 
-            String details = quantity[0] + "× " + product.getName() + " — " + frequency;
-            boolean inserted = db.insertOrder(product.getArtisanId(), customerName, details, "Just now", "New");
+                SessionManager session = new SessionManager(this);
+                DatabaseHelper db = DatabaseHelper.getInstance(this);
 
-            if (inserted) {
-                Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
-            } else {
-                Toast.makeText(this, "Error placing order.", Toast.LENGTH_SHORT).show();
-            }
-        });
+                int userId = db.getUserId(session.getUserEmail());
+                String customerName = "Shop Customer";
+                if (userId != -1) {
+                    DatabaseHelper.ArtisanProfileData ownerData = db.getArtisanById(userId);
+                    if (ownerData != null && ownerData.shopName != null && !ownerData.shopName.isEmpty()) {
+                        customerName = ownerData.shopName;
+                        if (ownerData.location != null && !ownerData.location.isEmpty()) {
+                            customerName += " · " + ownerData.location;
+                        }
+                    } else if (ownerData != null && ownerData.firstName != null) {
+                        customerName = ownerData.firstName + "'s Shop";
+                    }
+                }
+
+                String details = quantity[0] + "× " + product.getName() + " — " + frequency;
+                boolean inserted = db.insertOrder(product.getArtisanId(), customerName, details, "Just now", "New");
+
+                if (inserted) {
+                    Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                } else {
+                    Toast.makeText(this, "Error placing order.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 }
