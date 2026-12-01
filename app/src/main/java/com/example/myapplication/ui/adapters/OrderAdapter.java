@@ -91,10 +91,10 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             btnSecondary.setVisibility(View.GONE);
             tvSummary.append("\n\n[Order is finalized (" + currentStatus + ")]");
         } else if ("ARTISAN".equalsIgnoreCase(role)) {
-            if ("NEW".equals(currentStatus)) {
+            if ("NEW".equals(currentStatus) || "PENDING".equals(currentStatus)) {
                 btnPrimary.setText("Accept Order");
                 btnPrimary.setVisibility(View.VISIBLE);
-                btnSecondary.setText("Reject Order");
+                btnSecondary.setText("Decline / Cancel");
                 btnSecondary.setVisibility(View.VISIBLE);
 
                 btnPrimary.setOnClickListener(v -> {
@@ -107,43 +107,57 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 });
 
                 btnSecondary.setOnClickListener(v -> {
-                    boolean updated = db.updateOrderStatus(order.getId(), "REJECTED", role);
+                    boolean updated = db.updateOrderStatus(order.getId(), "CANCELLED", role);
                     if (updated) {
-                        Toast.makeText(context, "Order Rejected.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, "Order Declined.", Toast.LENGTH_SHORT).show();
                         dialog.dismiss();
                         if (listener != null) listener.onOrderStatusUpdated();
                     }
                 });
             } else if ("ACCEPTED".equals(currentStatus)) {
-                btnPrimary.setText("Start Production (In Progress)");
+                btnPrimary.setText("Start Production");
                 btnPrimary.setVisibility(View.VISIBLE);
-                btnSecondary.setVisibility(View.GONE);
+                btnSecondary.setText("Cancel Order");
+                btnSecondary.setVisibility(View.VISIBLE);
 
                 btnPrimary.setOnClickListener(v -> {
                     boolean updated = db.updateOrderStatus(order.getId(), "IN_PROGRESS", role);
                     if (updated) {
-                        Toast.makeText(context, "Order moved to In Progress", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, "Production Started (In Progress)", Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                        if (listener != null) listener.onOrderStatusUpdated();
+                    }
+                });
+
+                btnSecondary.setOnClickListener(v -> {
+                    boolean updated = db.updateOrderStatus(order.getId(), "CANCELLED", role);
+                    if (updated) {
+                        Toast.makeText(context, "Order Cancelled.", Toast.LENGTH_SHORT).show();
                         dialog.dismiss();
                         if (listener != null) listener.onOrderStatusUpdated();
                     }
                 });
             } else if ("IN_PROGRESS".equals(currentStatus)) {
-                btnPrimary.setText("Mark as Completed");
+                btnPrimary.setText("Mark as Ready (Shipped / Ready for Pickup)");
                 btnPrimary.setVisibility(View.VISIBLE);
                 btnSecondary.setVisibility(View.GONE);
 
                 btnPrimary.setOnClickListener(v -> {
-                    boolean updated = db.updateOrderStatus(order.getId(), "COMPLETED", role);
+                    boolean updated = db.updateOrderStatus(order.getId(), "READY", role);
                     if (updated) {
-                        Toast.makeText(context, "Order Completed!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, "Order marked as Ready!", Toast.LENGTH_SHORT).show();
                         dialog.dismiss();
                         if (listener != null) listener.onOrderStatusUpdated();
                     }
                 });
+            } else if ("READY".equals(currentStatus)) {
+                btnPrimary.setVisibility(View.GONE);
+                btnSecondary.setVisibility(View.GONE);
+                tvSummary.append("\n\n[Waiting for customer confirmation of receipt]");
             }
         } else {
             // Shop Owner view
-            if ("NEW".equals(currentStatus)) {
+            if ("NEW".equals(currentStatus) || "PENDING".equals(currentStatus) || "ACCEPTED".equals(currentStatus)) {
                 btnPrimary.setText("Cancel Order");
                 btnPrimary.setVisibility(View.VISIBLE);
                 btnSecondary.setVisibility(View.GONE);
@@ -152,6 +166,19 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                     boolean updated = db.updateOrderStatus(order.getId(), "CANCELLED", role);
                     if (updated) {
                         Toast.makeText(context, "Order Cancelled.", Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                        if (listener != null) listener.onOrderStatusUpdated();
+                    }
+                });
+            } else if ("READY".equals(currentStatus)) {
+                btnPrimary.setText("Confirm Received (Complete)");
+                btnPrimary.setVisibility(View.VISIBLE);
+                btnSecondary.setVisibility(View.GONE);
+
+                btnPrimary.setOnClickListener(v -> {
+                    boolean updated = db.updateOrderStatus(order.getId(), "COMPLETED", role);
+                    if (updated) {
+                        Toast.makeText(context, "Order Confirmed & Completed!", Toast.LENGTH_SHORT).show();
                         dialog.dismiss();
                         if (listener != null) listener.onOrderStatusUpdated();
                     }
@@ -199,6 +226,9 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 if ("COMPLETED".equalsIgnoreCase(status)) {
                     tvStatus.setTextColor(Color.parseColor("#2E7D32"));
                     tvStatus.setBackgroundResource(R.drawable.bg_tag_green);
+                } else if ("READY".equalsIgnoreCase(status)) {
+                    tvStatus.setTextColor(Color.parseColor("#673AB7"));
+                    tvStatus.setBackgroundResource(R.drawable.bg_search_bar);
                 } else if ("IN_PROGRESS".equalsIgnoreCase(status)) {
                     tvStatus.setTextColor(Color.parseColor("#D97706"));
                     tvStatus.setBackgroundResource(R.drawable.bg_search_bar);
@@ -208,7 +238,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 } else if ("REJECTED".equalsIgnoreCase(status) || "CANCELLED".equalsIgnoreCase(status)) {
                     tvStatus.setTextColor(Color.parseColor("#D32F2F"));
                     tvStatus.setBackgroundResource(R.drawable.bg_search_bar);
-                } else { // NEW
+                } else { // NEW / PENDING
                     tvStatus.setTextColor(Color.parseColor("#C05A38"));
                     tvStatus.setBackgroundResource(R.drawable.bg_tag_orange);
                 }

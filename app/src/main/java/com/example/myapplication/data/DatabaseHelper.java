@@ -661,17 +661,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         currentStatus = currentStatus.toUpperCase(Locale.ROOT);
         newStatus = newStatus.toUpperCase(Locale.ROOT);
 
-        // Terminal states cannot transition
+        // Terminal states cannot transition further
         if ("COMPLETED".equals(currentStatus) || "REJECTED".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
             return false;
         }
 
         if ("ARTISAN".equalsIgnoreCase(actorRole)) {
-            if ("NEW".equals(currentStatus) && ("ACCEPTED".equals(newStatus) || "REJECTED".equals(newStatus))) return true;
+            if (("NEW".equals(currentStatus) || "PENDING".equals(currentStatus)) && ("ACCEPTED".equals(newStatus) || "REJECTED".equals(newStatus) || "CANCELLED".equals(newStatus))) return true;
             if ("ACCEPTED".equals(currentStatus) && "IN_PROGRESS".equals(newStatus)) return true;
-            if ("IN_PROGRESS".equals(currentStatus) && "COMPLETED".equals(newStatus)) return true;
+            if ("IN_PROGRESS".equals(currentStatus) && "READY".equals(newStatus)) return true;
         } else if ("SHOP_OWNER".equalsIgnoreCase(actorRole)) {
-            if ("NEW".equals(currentStatus) && "CANCELLED".equals(newStatus)) return true;
+            if (("NEW".equals(currentStatus) || "PENDING".equals(currentStatus) || "ACCEPTED".equals(currentStatus)) && "CANCELLED".equals(newStatus)) return true;
+            if ("READY".equals(currentStatus) && "COMPLETED".equals(newStatus)) return true;
         }
         return false;
     }
