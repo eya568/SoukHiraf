@@ -110,6 +110,11 @@ public class ArtisanProfileActivity extends AppCompatActivity {
                     finish();
                 }
                 return true;
+            } else if (itemId == R.id.nav_orders) {
+                startActivity(new Intent(this, ArtisanOrdersActivity.class));
+                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+                finish();
+                return true;
             } else if (itemId == R.id.nav_home) {
                 Intent intent;
                 if ("ARTISAN".equalsIgnoreCase(userRole)) {

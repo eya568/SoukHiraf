@@ -11,7 +11,7 @@ import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityShopOwnerOrdersBinding;
 import com.example.myapplication.model.Order;
-import com.example.myapplication.ui.adapters.OrderAdapter;
+import com.example.myapplication.ui.adapters.ShopOwnerOrderAdapter;
 import com.example.myapplication.ui.common.SettingsActivity;
 
 import java.util.List;
@@ -19,7 +19,7 @@ import java.util.List;
 public class ShopOwnerOrdersActivity extends AppCompatActivity {
 
     private ActivityShopOwnerOrdersBinding binding;
-    private OrderAdapter orderAdapter;
+    private ShopOwnerOrderAdapter orderAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,7 +42,7 @@ public class ShopOwnerOrdersActivity extends AppCompatActivity {
 
         final String finalShopName = shopName;
         List<Order> orderList = db.getOrdersForCustomer(finalShopName);
-        orderAdapter = new OrderAdapter(orderList, () -> {
+        orderAdapter = new ShopOwnerOrderAdapter(orderList, () -> {
             List<Order> updated = db.getOrdersForCustomer(finalShopName);
             orderAdapter.updateList(updated);
         });
@@ -68,8 +68,10 @@ public class ShopOwnerOrdersActivity extends AppCompatActivity {
                 finish();
                 return true;
             } else if (itemId == R.id.nav_settings) {
-                startActivity(new Intent(this, SettingsActivity.class));
+                Intent intent = new Intent(this, SettingsActivity.class);
+                startActivity(intent);
                 overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+                finish();
                 return true;
             }
             return false;
