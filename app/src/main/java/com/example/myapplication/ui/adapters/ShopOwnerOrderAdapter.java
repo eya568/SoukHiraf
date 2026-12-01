@@ -239,7 +239,7 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
     }
 
     public static class OrderViewHolder extends RecyclerView.ViewHolder {
-        TextView tvArtisanName, tvPlacedInfo, tvOrderStatus, tvItemBreakdown, tvTotalPrice, tvLocationNote;
+        TextView tvArtisanName, tvPlacedInfo, tvOrderStatus, tvItemBreakdown, tvTotalPrice, tvLocationNote, tvReviewedBadge;
         ImageView ivArtisanAvatar, btnMessageArtisan;
         MaterialButton btnReview;
 
@@ -248,6 +248,7 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             tvArtisanName = itemView.findViewById(R.id.tvArtisanName);
             tvPlacedInfo = itemView.findViewById(R.id.tvPlacedInfo);
             tvOrderStatus = itemView.findViewById(R.id.tvOrderStatus);
+            tvReviewedBadge = itemView.findViewById(R.id.tvReviewedBadge);
             tvItemBreakdown = itemView.findViewById(R.id.tvItemBreakdown);
             tvTotalPrice = itemView.findViewById(R.id.tvTotalPrice);
             tvLocationNote = itemView.findViewById(R.id.tvLocationNote);
@@ -257,11 +258,41 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
         }
 
         public void bind(Order order) {
-            tvArtisanName.setText(order.getCustomerName());
-            tvPlacedInfo.setText("Placed recently · Delivery scheduled");
-            tvItemBreakdown.setText(order.getOrderDetails());
-            tvTotalPrice.setText("560 DT");
+            DatabaseHelper db = DatabaseHelper.getInstance(itemView.getContext());
 
+            // 1. Dynamic Artisan Name & Location
+            String artisanName = null;
+            String location = null;
+            DatabaseHelper.ArtisanProfileData artisan = db.getArtisanById(order.getArtisanId());
+            if (artisan != null) {
+                if (artisan.shopName != null && !artisan.shopName.isEmpty()) {
+                    artisanName = artisan.shopName;
+                } else if (artisan.firstName != null && !artisan.firstName.isEmpty()) {
+                    artisanName = artisan.firstName + "'s Shop";
+                }
+                location = artisan.location;
+            }
+            if (artisanName == null || artisanName.isEmpty()) {
+                artisanName = order.getCustomerName() != null ? order.getCustomerName() : "Artisan";
+            }
+            tvArtisanName.setText(artisanName);
+
+            // 2. Dynamic Time Info
+            String timeAgo = order.getTimeAgo() != null ? order.getTimeAgo() : "Placed recently";
+            tvPlacedInfo.setText(timeAgo);
+
+            // 3. Dynamic Order Breakdown
+            String details = order.getOrderDetails() != null ? order.getOrderDetails() : "";
+            tvItemBreakdown.setText(details);
+
+            // 4. Dynamic Location
+            if (location != null && !location.isEmpty()) {
+                tvLocationNote.setText("📍 " + location);
+            } else {
+                tvLocationNote.setText("📍 Tunis");
+            }
+
+            // 5. Status & Review Badge Handling (No duplicate status badges)
             String status = order.getStatus() != null ? order.getStatus().toUpperCase(Locale.ROOT) : "PENDING";
             tvOrderStatus.setText(status);
 
@@ -283,6 +314,25 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             } else { // PENDING / NEW
                 tvOrderStatus.setTextColor(Color.parseColor("#C05A38"));
                 tvOrderStatus.setBackgroundResource(R.drawable.bg_tag_orange);
+            }
+
+            Review review = db.getReviewForOrder(order.getId());
+            if (review != null) {
+                if (tvOrderStatus != null) tvOrderStatus.setVisibility(View.GONE);
+                if (tvReviewedBadge != null) {
+                    tvReviewedBadge.setVisibility(View.VISIBLE);
+                    int count = Math.max(0, Math.min(5, (int) review.getRating()));
+                    StringBuilder sb = new StringBuilder("Reviewed ");
+                    for (int i = 0; i < count; i++) {
+                        sb.append("⭐");
+                    }
+                    tvReviewedBadge.setText(sb.toString());
+                }
+            } else {
+                if (tvOrderStatus != null) tvOrderStatus.setVisibility(View.VISIBLE);
+                if (tvReviewedBadge != null) {
+                    tvReviewedBadge.setVisibility(View.GONE);
+                }
             }
 
             ivArtisanAvatar.setImageResource(R.drawable.ic_avatar_placeholder);

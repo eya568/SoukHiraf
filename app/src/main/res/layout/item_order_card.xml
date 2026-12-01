@@ -7,13 +7,15 @@
     android:layout_marginTop="8dp"
     android:layout_marginEnd="18dp"
     android:layout_marginBottom="8dp"
+    app:cardBackgroundColor="@color/white"
     app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:cardBackgroundColor="@color/white">
+    app:cardElevation="0dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:padding="12dp">
 
         <ImageView
@@ -21,64 +23,66 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@color/secondary_button"
+            android:contentDescription="@null"
             android:padding="8dp"
-            android:src="@drawable/place_holder_artisan"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:src="@drawable/place_holder_artisan" />
 
-        <TextView
-            android:id="@+id/tvOrderTitle"
-            style="@style/OrderTitle"
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="@string/order_placeholder_title"
-            app:layout_constraintEnd_toStartOf="@+id/tvOrderTime"
-            app:layout_constraintStart_toEndOf="@+id/ivOrderImage"
-            app:layout_constraintTop_toTopOf="@+id/ivOrderImage" />
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tvOrderDetails"
-            style="@style/OrderSubtitle"
-            android:layout_marginStart="12dp"
-            android:layout_marginBottom="12dp"
-            android:text="@string/order_placeholder_details"
-            app:layout_constraintBottom_toBottomOf="@+id/ivOrderImage"
-            app:layout_constraintEnd_toStartOf="@+id/tvOrderTime"
-            app:layout_constraintStart_toEndOf="@+id/ivOrderImage" />
+            <TextView
+                android:id="@+id/tvOrderTitle"
+                style="@style/OrderTitle"
+                android:layout_width="match_parent"
+                android:text="@string/order_placeholder_title" />
 
-        <TextView
-            android:id="@+id/tvOrderTime"
+            <TextView
+                android:id="@+id/tvOrderDetails"
+                style="@style/OrderSubtitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="3dp"
+                android:text="@string/order_placeholder_details" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/dm_sans_light"
-            android:text="@string/order_placeholder_time"
-            android:textColor="@color/order_accent_orange"
-            android:textSize="12sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/tvOrderTitle" />
+            android:gravity="end"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tvOrderStatus"
-            style="@style/OrderStatusBadge"
-            android:text="@string/order_status_new"
-            app:layout_constraintBottom_toBottomOf="@+id/tvOrderDetails"
-            app:layout_constraintEnd_toEndOf="parent" />
+            <TextView
+                android:id="@+id/tvOrderTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/dm_sans_light"
+                android:text="@string/order_placeholder_time"
+                android:textColor="@color/order_accent_orange"
+                android:textSize="11sp" />
 
-        <TextView
-            android:id="@+id/tvReviewedBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:background="@drawable/bg_tag_green"
-            android:fontFamily="@font/tajawal_bold"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
-            android:text="Reviewed ⭐⭐⭐⭐⭐"
-            android:textColor="@color/white"
-            android:textSize="10sp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toTopOf="@+id/tvOrderStatus"
-            app:layout_constraintEnd_toEndOf="parent" />
+            <TextView
+                android:id="@+id/tvOrderStatus"
+                style="@style/OrderStatusBadge"
+                android:layout_marginTop="5dp"
+                android:text="@string/order_status_new" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/tvReviewedBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_tag_green"
+                android:fontFamily="@font/tajawal_bold"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="Reviewed ⭐⭐⭐⭐⭐"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
 </androidx.cardview.widget.CardView>

@@ -251,20 +251,21 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             }
 
             DatabaseHelper db = DatabaseHelper.getInstance(itemView.getContext());
-            if ("COMPLETED".equalsIgnoreCase(order.getStatus()) && db.hasReviewedOrder(order.getId())) {
+            Review review = db.getReviewForOrder(order.getId());
+
+            if (review != null) {
+                if (tvStatus != null) tvStatus.setVisibility(View.GONE);
                 if (tvReviewedBadge != null) {
                     tvReviewedBadge.setVisibility(View.VISIBLE);
-                    Review rev = db.getReviewForOrder(order.getId());
-                    if (rev != null) {
-                        StringBuilder sb = new StringBuilder("Reviewed ");
-                        int rCount = (int) rev.getRating();
-                        for (int i = 0; i < rCount; i++) sb.append("⭐");
-                        tvReviewedBadge.setText(sb.toString());
-                    } else {
-                        tvReviewedBadge.setText("Reviewed ⭐⭐⭐⭐⭐");
+                    int rCount = Math.max(0, Math.min(5, (int) review.getRating()));
+                    StringBuilder sb = new StringBuilder("Reviewed ");
+                    for (int i = 0; i < rCount; i++) {
+                        sb.append("⭐");
                     }
+                    tvReviewedBadge.setText(sb.toString());
                 }
             } else {
+                if (tvStatus != null) tvStatus.setVisibility(View.VISIBLE);
                 if (tvReviewedBadge != null) {
                     tvReviewedBadge.setVisibility(View.GONE);
                 }

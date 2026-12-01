@@ -2,6 +2,7 @@ package com.example.myapplication.ui.artisan;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -13,6 +14,7 @@ import com.example.myapplication.databinding.ActivityArtisanOrdersBinding;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.ui.adapters.OrderAdapter;
 import com.example.myapplication.ui.common.SettingsActivity;
+import com.example.myapplication.util.NavigationUtils;
 
 import java.util.List;
 
@@ -35,50 +37,40 @@ public class ArtisanOrdersActivity extends AppCompatActivity {
         int artisanId = db.getUserId(email);
 
         List<Order> orderList = db.getOrdersByArtisanId(artisanId);
+
+        updateOrdersUI(orderList);
+
         orderAdapter = new OrderAdapter(orderList, () -> {
             List<Order> updated = db.getOrdersByArtisanId(artisanId);
-            orderAdapter.updateList(updated);
+            updateOrdersUI(updated);
         });
 
         binding.rvArtisanOrders.setAdapter(orderAdapter);
         binding.rvArtisanOrders.setLayoutManager(new LinearLayoutManager(this));
 
-        binding.bottomNavigation.setSelectedItemId(R.id.nav_orders);
-        binding.bottomNavigation.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_home) {
-                startActivity(new Intent(this, ArtisanHomeActivity.class));
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_orders) {
-                return true;
-            } else if (itemId == R.id.nav_messages) {
-                return true;
-            } else if (itemId == R.id.nav_my_shop) {
-                startActivity(new Intent(this, ArtisanProfileActivity.class));
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_settings) {
-                startActivity(new Intent(this, SettingsActivity.class));
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                finish();
-                return true;
-            }
-            return false;
-        });
+        NavigationUtils.setupBottomNavigation(this, binding.bottomNavigation, R.id.nav_orders);
+    }
+
+    private void updateOrdersUI(List<Order> orders) {
+        if (orderAdapter != null) {
+            orderAdapter.updateList(orders);
+        }
+        if (orders == null || orders.isEmpty()) {
+            binding.rvArtisanOrders.setVisibility(View.GONE);
+            binding.tvEmptyOrders.setVisibility(View.VISIBLE);
+        } else {
+            binding.rvArtisanOrders.setVisibility(View.VISIBLE);
+            binding.tvEmptyOrders.setVisibility(View.GONE);
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (orderAdapter != null) {
-            SessionManager session = new SessionManager(this);
-            DatabaseHelper db = DatabaseHelper.getInstance(this);
-            int artisanId = db.getUserId(session.getUserEmail());
-            List<Order> updated = db.getOrdersByArtisanId(artisanId);
-            orderAdapter.updateList(updated);
-        }
+        SessionManager session = new SessionManager(this);
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        int artisanId = db.getUserId(session.getUserEmail());
+        List<Order> updated = db.getOrdersByArtisanId(artisanId);
+        updateOrdersUI(updated);
     }
 }

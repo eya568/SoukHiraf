@@ -1,7 +1,6 @@
 package com.example.myapplication.ui.artisan;
 
 import android.os.Bundle;
-import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -54,8 +53,7 @@ public class AboutFragment extends Fragment {
                 chipGroupZones.removeAllViews();
                 String[] zones = artisanData.location.split(",");
                 for (String zone : zones) {
-                    ContextThemeWrapper contextThemeWrapper = new ContextThemeWrapper(requireContext(), R.style.SoukChipStyle_Tunis);
-                    Chip chip = new Chip(contextThemeWrapper);
+                    Chip chip = (Chip) inflater.inflate(R.layout.item_chip, chipGroupZones, false);
                     chip.setText(zone.trim());
                     chip.setCheckable(false);
                     chip.setClickable(false);
@@ -68,8 +66,7 @@ public class AboutFragment extends Fragment {
                 chipGroupSpecialities.removeAllViews();
                 String[] specialities = artisanData.sourcing.split(",");
                 for (String spec : specialities) {
-                    ContextThemeWrapper contextThemeWrapper = new ContextThemeWrapper(requireContext(), R.style.SoukChipStyle_Tunis);
-                    Chip chip = new Chip(contextThemeWrapper);
+                    Chip chip = (Chip) inflater.inflate(R.layout.item_chip, chipGroupSpecialities, false);
                     chip.setText(spec.trim());
                     chip.setCheckable(false);
                     chip.setClickable(false);

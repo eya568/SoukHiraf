@@ -11,6 +11,7 @@ import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityShopOwnerProfileBinding;
 import com.example.myapplication.ui.artisan.ArtisanHomeActivity;
 import com.example.myapplication.ui.common.SettingsActivity;
+import com.example.myapplication.util.NavigationUtils;
 
 public class ShopOwnerProfileActivity extends AppCompatActivity {
 
@@ -68,28 +69,6 @@ public class ShopOwnerProfileActivity extends AppCompatActivity {
             binding.tvEmail.setText("✉️ Email: " + email);
         }
 
-        binding.bottomNavigation.setSelectedItemId(R.id.nav_my_shop);
-        binding.bottomNavigation.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_my_shop) {
-                return true;
-            } else if (itemId == R.id.nav_home) {
-                String role = session.getUserRole();
-                Intent intent;
-                if ("ARTISAN".equalsIgnoreCase(role)) {
-                    intent = new Intent(this, ArtisanHomeActivity.class);
-                } else {
-                    intent = new Intent(this, HomeActivity.class);
-                }
-                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(intent);
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_settings) {
-                startActivity(new Intent(this, SettingsActivity.class));
-                return true;
-            }
-            return false;
-        });
+        NavigationUtils.setupBottomNavigation(this, binding.bottomNavigation, R.id.nav_my_shop);
     }
 }

@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
+import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.model.Product;
 import com.example.myapplication.ui.shop.ProductDetailsActivity;
 
@@ -45,8 +46,22 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         Product product = productList.get(position);
         holder.tvName.setText(product.getName());
-        holder.tvCraft.setText(product.getArtisanName() != null ? product.getArtisanName() : product.getRating());
-        holder.tvPrice.setText(product.getPrice());
+
+        DatabaseHelper db = DatabaseHelper.getInstance(holder.itemView.getContext());
+        DatabaseHelper.ArtisanProfileData artisan = db.getArtisanById(product.getArtisanId());
+        String artisanName = null;
+        if (artisan != null) {
+            if (artisan.shopName != null && !artisan.shopName.isEmpty()) {
+                artisanName = artisan.shopName;
+            } else if (artisan.firstName != null && !artisan.firstName.isEmpty()) {
+                artisanName = artisan.firstName + "'s Shop";
+            }
+        }
+        if (artisanName == null || artisanName.isEmpty()) {
+            artisanName = product.getArtisanName() != null ? product.getArtisanName() : "Artisan Craft";
+        }
+        holder.tvCraft.setText(artisanName);
+        holder.tvPrice.setText(product.getPrice() != null ? product.getPrice() : "");
 
         String imageUri = product.getImageUri();
         if (imageUri != null && imageUri.contains(",")) {
