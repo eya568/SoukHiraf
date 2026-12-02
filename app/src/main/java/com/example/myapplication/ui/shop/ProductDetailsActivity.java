@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,6 +30,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -71,6 +74,12 @@ public class ProductDetailsActivity extends AppCompatActivity {
         TextView tvCategory = findViewById(R.id.tvDetailCategory);
         TextView tvPrice = findViewById(R.id.tvDetailPrice);
         TextView tvDescription = findViewById(R.id.tvDetailDescription);
+        TextView tvMinOrder = findViewById(R.id.tvDetailMinOrder);
+        TextView tvLeadTime = findViewById(R.id.tvDetailLeadTime);
+        TextView tvAvailability = findViewById(R.id.tvDetailAvailability);
+        TextView tvDeliveryInfo = findViewById(R.id.tvDetailDeliveryInfo);
+        TextView tvMaterials = findViewById(R.id.tvDetailMaterials);
+
         View btnBack = findViewById(R.id.btnBack);
         View btnViewArtisan = findViewById(R.id.btnViewArtisanProfile);
         MaterialButton btnContact = findViewById(R.id.btnContactArtisan);
@@ -94,13 +103,52 @@ public class ProductDetailsActivity extends AppCompatActivity {
                             : "No description provided.");
         }
 
+        if (tvMinOrder != null) {
+            tvMinOrder.setText(String.format(Locale.getDefault(), "Min Order: %d %s",
+                    finalProduct.getMinOrderQuantity(), finalProduct.getUnit()));
+        }
+
+        if (tvLeadTime != null) {
+            if (finalProduct.getLeadTimeDays() <= 0) {
+                tvLeadTime.setText(String.format(Locale.getDefault(), "Lead Time: %s", getString(R.string.unspecified)));
+            } else {
+                tvLeadTime.setText(String.format(Locale.getDefault(), "Lead Time: %d days", finalProduct.getLeadTimeDays()));
+            }
+        }
+
+        if (tvAvailability != null) {
+            String avail = finalProduct.getAvailability();
+            if ("LIMITED".equalsIgnoreCase(avail)) {
+                tvAvailability.setText(String.format(Locale.getDefault(), "Availability: Limited Capacity (Weekly: %d)",
+                        finalProduct.getWeeklyCapacity()));
+            } else {
+                tvAvailability.setText(String.format(Locale.getDefault(), "Availability: %s", avail));
+            }
+        }
+
+        if (tvDeliveryInfo != null) {
+            String zones = finalProduct.getDeliveryZones() != null && !finalProduct.getDeliveryZones().trim().isEmpty()
+                    ? finalProduct.getDeliveryZones() : getString(R.string.unspecified);
+            tvDeliveryInfo.setText(String.format(Locale.getDefault(), "Delivery: %s (Zones: %s) · Fee: %.2f DT",
+                    finalProduct.getDeliveryOptions(), zones, finalProduct.getDeliveryFee()));
+        }
+
+        if (tvMaterials != null) {
+            if (finalProduct.getMaterialsOrIngredients() != null && !finalProduct.getMaterialsOrIngredients().trim().isEmpty()) {
+                tvMaterials.setVisibility(View.VISIBLE);
+                tvMaterials.setText(String.format(Locale.getDefault(), "Materials / Ingredients: %s",
+                        finalProduct.getMaterialsOrIngredients()));
+            } else {
+                tvMaterials.setVisibility(View.GONE);
+            }
+        }
+
         List<String> imageUris = new ArrayList<>();
         if (finalProduct.getImageUri() != null && !finalProduct.getImageUri().isEmpty()) {
             for (String u : finalProduct.getImageUri().split(",")) {
                 if (!u.trim().isEmpty()) imageUris.add(u.trim());
             }
         }
-
 
         if (vpImages != null) {
             vpImages.setAdapter(new ProductImagePagerAdapter(imageUris));
@@ -166,6 +214,11 @@ public class ProductDetailsActivity extends AppCompatActivity {
         View btnPlus = view.findViewById(R.id.btnQuantityPlus);
         TextView tvQty = view.findViewById(R.id.tvQuantity);
         ChipGroup chipGroupFreq = view.findViewById(R.id.chipGroupFrequency);
+        RadioGroup radioGroupDelivery = view.findViewById(R.id.radioGroupDelivery);
+        RadioButton radioPickup = view.findViewById(R.id.radioPickup);
+        RadioButton radioDelivery = view.findViewById(R.id.radioDelivery);
+        TextView tvDeliveryFee = view.findViewById(R.id.tvOrderDeliveryFee);
+        TextView tvEstimatedReady = view.findViewById(R.id.tvEstimatedReadyDate);
         MaterialButton btnConfirm = view.findViewById(R.id.btnConfirmOrder);
 
         if (tvName != null) tvName.setText(product.getName());
@@ -188,16 +241,54 @@ public class ProductDetailsActivity extends AppCompatActivity {
                     .into(ivImage);
         }
 
-        final int[] quantity = {10};
+        // Delivery options setup
+        String deliveryOpts = product.getDeliveryOptions();
+        if ("PICKUP".equalsIgnoreCase(deliveryOpts)) {
+            if (radioDelivery != null) radioDelivery.setVisibility(View.GONE);
+            if (radioPickup != null) radioPickup.setChecked(true);
+        } else if ("DELIVERY".equalsIgnoreCase(deliveryOpts)) {
+            if (radioPickup != null) radioPickup.setVisibility(View.GONE);
+            if (radioDelivery != null) radioDelivery.setChecked(true);
+        }
+
+        if (tvDeliveryFee != null) {
+            tvDeliveryFee.setText(String.format(Locale.getDefault(), "Delivery Fee: %.2f DT", product.getDeliveryFee()));
+        }
+
+        // Estimated ready date
+        if (tvEstimatedReady != null) {
+            if (product.getLeadTimeDays() <= 0) {
+                tvEstimatedReady.setText(String.format(Locale.getDefault(), "Estimated Ready Date: %s", getString(R.string.unspecified)));
+            } else {
+                Calendar calendar = Calendar.getInstance();
+                calendar.add(Calendar.DAY_OF_YEAR, product.getLeadTimeDays());
+                String readyDateStr = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(calendar.getTime());
+                tvEstimatedReady.setText(String.format(Locale.getDefault(), "Estimated Ready Date: %s", readyDateStr));
+            }
+        }
+
+        final int[] quantity = {Math.max(product.getMinOrderQuantity(), 1)};
         if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
-        updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0]);
+
+        boolean isDeliverySelected = radioDelivery != null && radioDelivery.isChecked();
+        updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0], product.getDeliveryFee(), isDeliverySelected);
+
+        if (radioGroupDelivery != null) {
+            radioGroupDelivery.setOnCheckedChangeListener((group, checkedId) -> {
+                boolean deliverySel = (checkedId == R.id.radioDelivery);
+                updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0], product.getDeliveryFee(), deliverySel);
+            });
+        }
 
         if (btnMinus != null) {
             btnMinus.setOnClickListener(v -> {
-                if (quantity[0] > 1) {
+                if (quantity[0] > product.getMinOrderQuantity()) {
                     quantity[0]--;
                     if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
-                    updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0]);
+                    boolean deliverySel = radioDelivery != null && radioDelivery.isChecked();
+                    updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0], product.getDeliveryFee(), deliverySel);
+                } else {
+                    Toast.makeText(this, String.format(Locale.getDefault(), "Minimum order quantity is %d", product.getMinOrderQuantity()), Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -206,7 +297,8 @@ public class ProductDetailsActivity extends AppCompatActivity {
             btnPlus.setOnClickListener(v -> {
                 quantity[0]++;
                 if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
-                updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0]);
+                boolean deliverySel = radioDelivery != null && radioDelivery.isChecked();
+                updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0], product.getDeliveryFee(), deliverySel);
             });
         }
 
@@ -219,6 +311,22 @@ public class ProductDetailsActivity extends AppCompatActivity {
                     return;
                 }
 
+                // Minimum order validation
+                if (quantity[0] < product.getMinOrderQuantity()) {
+                    Toast.makeText(this, String.format(Locale.getDefault(), "Minimum order quantity is %d", product.getMinOrderQuantity()), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                // Weekly capacity validation for LIMITED availability
+                if ("LIMITED".equalsIgnoreCase(product.getAvailability()) && product.getWeeklyCapacity() > 0) {
+                    int currentWeekly = db.getWeeklyOrderedQuantity(product.getId());
+                    if (currentWeekly + quantity[0] > product.getWeeklyCapacity()) {
+                        int available = Math.max(0, product.getWeeklyCapacity() - currentWeekly);
+                        Toast.makeText(this, String.format(Locale.getDefault(), "Weekly capacity exceeded. Available: %d", available), Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                }
+
                 // --- LOGIC: Order Frequency Extraction ---
                 String frequency = "One-time";
                 if (chipGroupFreq != null) {
@@ -229,6 +337,13 @@ public class ProductDetailsActivity extends AppCompatActivity {
                             frequency = chip.getText().toString();
                         }
                     }
+                }
+
+                boolean deliveryChosen = radioDelivery != null && radioDelivery.isChecked();
+                if (deliveryChosen) {
+                    frequency += " (Delivery)";
+                } else {
+                    frequency += " (Pickup)";
                 }
 
                 SessionManager session = new SessionManager(this);
@@ -254,22 +369,22 @@ public class ProductDetailsActivity extends AppCompatActivity {
                 boolean inserted = db.insertOrder(product.getId(), product.getArtisanId(), customerName, details, timeAgo, "New");
 
                 if (inserted) {
-                    Toast.makeText(this, "@string/order_placed_successfully", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
                     dialog.dismiss();
                 } else {
-                    Toast.makeText(this, "@string/error_placing_order", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Error placing order.", Toast.LENGTH_SHORT).show();
                 }
             });
         }
     }
 
-    private void updateTotalPrice(TextView tvTotalPrice, String priceStr, int qty) {
+    private void updateTotalPrice(TextView tvTotalPrice, String priceStr, int qty, double deliveryFee, boolean isDelivery) {
         if (tvTotalPrice == null || priceStr == null) return;
         try {
             String cleaned = priceStr.replaceAll("[^0-9.]", "").trim();
             if (!cleaned.isEmpty()) {
                 float unitPrice = Float.parseFloat(cleaned);
-                float total = unitPrice * qty;
+                float total = (unitPrice * qty) + (isDelivery ? (float) deliveryFee : 0f);
                 boolean hasPlus = priceStr.contains("+");
                 String suffix = hasPlus ? " DT+" : " DT";
                 tvTotalPrice.setText(String.format(Locale.getDefault(), "Total: %.2f%s", total, suffix));

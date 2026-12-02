@@ -130,6 +130,100 @@
                 android:text="@string/source_textiles" />
         </com.google.android.material.chip.ChipGroup>
 
+        <!-- Wholesale & Production Parameters -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="12dp">
+
+            <EditText
+                android:id="@+id/etMinOrderQty"
+                style="@style/FieldInput"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:hint="@string/min_order_quantity"
+                android:inputType="number"
+                android:text="1" />
+
+            <Spinner
+                android:id="@+id/spinnerUnit"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/etLeadTime"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:hint="@string/lead_time_days"
+            android:inputType="number"
+            android:text="0" />
+
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="12dp"
+            android:text="@string/availability" />
+
+        <Spinner
+            android:id="@+id/spinnerAvailability"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp" />
+
+        <EditText
+            android:id="@+id/etWeeklyCapacity"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:hint="@string/weekly_capacity"
+            android:inputType="number"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="12dp"
+            android:text="@string/delivery_options" />
+
+        <Spinner
+            android:id="@+id/spinnerDeliveryOptions"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp" />
+
+        <EditText
+            android:id="@+id/etDeliveryZones"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:hint="@string/delivery_zones_label"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/etDeliveryFee"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:hint="@string/delivery_fee"
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/etMaterials"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:hint="@string/materials_ingredients"
+            android:inputType="text" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveProduct"
             android:layout_width="match_parent"
