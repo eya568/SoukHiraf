@@ -79,8 +79,8 @@
                 android:fontFamily="@font/tajawal_bold"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
-                android:text="Reviewed ⭐⭐⭐⭐⭐"
-                android:textColor="@color/white"
+                android:text="@string/reviewed"
+                android:textColor="@color/primary"
                 android:textSize="10sp"
                 android:visibility="gone" />
         </LinearLayout>

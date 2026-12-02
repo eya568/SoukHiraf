@@ -14,6 +14,10 @@ import com.example.myapplication.model.Review;
 
 import java.util.List;
 
+/**
+ * Adapter responsible for displaying customer reviews and star rating breakdowns for artisans.
+ * Formats numerical ratings into visual star strings (★/☆) and binds review comments, user names, and dates.
+ */
 public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewViewHolder> {
 
     private final List<Review> reviewList;
@@ -37,6 +41,7 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
         holder.tvComment.setText(review.getComment());
         holder.ivAvatar.setImageResource(review.getUserImageResId());
 
+        // Convert numerical rating (1-5) into visual star representation
         float rating = review.getRating();
         StringBuilder stars = new StringBuilder();
         for (int i = 0; i < (int) rating; i++) {

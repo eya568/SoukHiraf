@@ -161,41 +161,41 @@ public class ProductsFragment extends Fragment {
 
         // Freshness check against DB
         if (db.isProductDeleted(product.getId())) {
-            Toast.makeText(getContext(), "Product has already been deleted.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), R.string.product_already_deleted, Toast.LENGTH_SHORT).show();
             loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
             return;
         }
 
         new AlertDialog.Builder(requireContext())
                 .setTitle(product.getName())
-                .setItems(new CharSequence[]{"Edit Product", "Delete Product"}, (dialog, which) -> {
+                .setItems(new CharSequence[]{getString(R.string.edit_product), getString(R.string.delete_product)}, (dialog, which) -> {
                     if (which == 0) {
                         if (db.isProductDeleted(product.getId())) {
-                            Toast.makeText(getContext(), "Cannot edit an archived product.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), R.string.cannot_edit_archived_product, Toast.LENGTH_SHORT).show();
                             loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
                             return;
                         }
                         showEditProductDialog(product, artisanId, recyclerView, tvEmpty, db, isOwnProfile);
                     } else if (which == 1) {
                         if (db.isProductDeleted(product.getId())) {
-                            Toast.makeText(getContext(), "Product has already been deleted.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), R.string.product_already_deleted, Toast.LENGTH_SHORT).show();
                             loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
                             return;
                         }
                         new AlertDialog.Builder(requireContext())
-                                .setTitle("Delete Product")
-                                .setMessage("Are you sure you want to delete this product? It will be moved to Archived Products.")
-                                .setPositiveButton("Delete", (d, w) -> {
+                                .setTitle(R.string.delete_product_confirm_title)
+                                .setMessage(R.string.delete_product_confirm_message)
+                                .setPositiveButton(R.string.delete_product, (d, w) -> {
                                     boolean success = db.softDeleteProduct(product.getId(), artisanId);
                                     if (success) {
-                                        Toast.makeText(getContext(), "Product deleted successfully.", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(getContext(), R.string.product_deleted_successfully, Toast.LENGTH_SHORT).show();
                                         loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
                                     } else {
-                                        Toast.makeText(getContext(), "Product has already been deleted.", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(getContext(), R.string.product_already_deleted, Toast.LENGTH_SHORT).show();
                                         loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
                                     }
                                 })
-                                .setNegativeButton("Cancel", null)
+                                .setNegativeButton(R.string.cancel, null)
                                 .show();
                     }
                 })
@@ -206,23 +206,23 @@ public class ProductsFragment extends Fragment {
         if (getContext() == null) return;
 
         new AlertDialog.Builder(requireContext())
-                .setTitle(product.getName() + " (Archived)")
-                .setItems(new CharSequence[]{"Restore Product"}, (dialog, which) -> {
+                .setTitle(product.getName() + " (" + getString(R.string.archived_products) + ")")
+                .setItems(new CharSequence[]{getString(R.string.restore_product)}, (dialog, which) -> {
                     if (which == 0) {
                         new AlertDialog.Builder(requireContext())
-                                .setTitle("Restore Product")
-                                .setMessage("Are you sure you want to restore this product? It will become visible in your shop again.")
-                                .setPositiveButton("Restore", (d, w) -> {
+                                .setTitle(R.string.restore_product_confirm_title)
+                                .setMessage(R.string.restore_product_confirm_message)
+                                .setPositiveButton(R.string.restore_product, (d, w) -> {
                                     boolean success = db.restoreProduct(product.getId(), artisanId);
                                     if (success) {
-                                        Toast.makeText(getContext(), "Product restored successfully.", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(getContext(), R.string.product_restored_successfully, Toast.LENGTH_SHORT).show();
                                         loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
                                     } else {
-                                        Toast.makeText(getContext(), "Could not restore product.", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(getContext(), R.string.could_not_restore_product, Toast.LENGTH_SHORT).show();
                                         loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
                                     }
                                 })
-                                .setNegativeButton("Cancel", null)
+                                .setNegativeButton(R.string.cancel, null)
                                 .show();
                     }
                 })
@@ -284,14 +284,14 @@ public class ProductsFragment extends Fragment {
             String rawPrice = etPrice.getText().toString().trim();
 
             boolean isNameValid = ValidationUtils.checkField(
-                    etName, ValidationUtils.isValidText(name), "Product name is required");
+                    etName, ValidationUtils.isValidText(name), getString(R.string.brand_name_required));
             boolean isPriceValid = ValidationUtils.checkField(
-                    etPrice, ValidationUtils.isValidText(rawPrice), "Price is required");
+                    etPrice, ValidationUtils.isValidText(rawPrice), getString(R.string.price_dt));
 
             if (!isNameValid || !isPriceValid) return;
 
             if (selectedImageUris.isEmpty()) {
-                Toast.makeText(getContext(), "At least one product image is required",
+                Toast.makeText(getContext(), R.string.at_least_one_image_required,
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -321,13 +321,13 @@ public class ProductsFragment extends Fragment {
                     category, price, "New", uriString.toString());
 
             if (success) {
-                Toast.makeText(getContext(), "Product Added!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), R.string.product_added_success, Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
                 SessionManager session = new SessionManager(requireContext());
                 boolean isOwn = (artisanId == db.getUserId(session.getUserEmail()));
                 loadProducts(db, artisanId, isOwn, recyclerView, tvEmpty);
             } else {
-                Toast.makeText(getContext(), "Error adding product", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), R.string.error_adding_product, Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -355,7 +355,7 @@ public class ProductsFragment extends Fragment {
             String p = product.getPrice().replace("DT+", "").replace("DT", "").trim();
             etPrice.setText(p);
         }
-        btnSave.setText("Save Changes");
+        btnSave.setText(R.string.save_changes);
 
         llImagePreviewsRef = llPreviews;
 
@@ -371,9 +371,9 @@ public class ProductsFragment extends Fragment {
             String rawPrice = etPrice.getText().toString().trim();
 
             boolean isNameValid = ValidationUtils.checkField(
-                    etName, ValidationUtils.isValidText(name), "Product name is required");
+                    etName, ValidationUtils.isValidText(name), getString(R.string.brand_name_required));
             boolean isPriceValid = ValidationUtils.checkField(
-                    etPrice, ValidationUtils.isValidText(rawPrice), "Price is required");
+                    etPrice, ValidationUtils.isValidText(rawPrice), getString(R.string.price_dt));
 
             if (!isNameValid || !isPriceValid) return;
 
@@ -406,11 +406,11 @@ public class ProductsFragment extends Fragment {
                     category, price, product.getRating(), imageUri);
 
             if (success) {
-                Toast.makeText(getContext(), "Product Updated!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), R.string.product_updated_success, Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
                 loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
             } else {
-                Toast.makeText(getContext(), "Error updating product", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), R.string.error_updating_product, Toast.LENGTH_SHORT).show();
             }
         });
     }

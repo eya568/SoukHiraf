@@ -55,7 +55,7 @@
         android:layout_height="wrap_content"
         android:layout_margin="20dp"
         android:backgroundTint="@color/white"
-        android:contentDescription="Add product"
+        android:contentDescription="@string/add_product"
         android:elevation="10dp"
         app:fabSize="normal"
         app:srcCompat="@drawable/ic_add"

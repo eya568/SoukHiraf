@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
@@ -36,7 +37,7 @@
                 android:fontFamily="@font/tajawal_bold"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
-                android:text="NEW"
+                tools:text="NEW"
                 android:textColor="@color/white"
                 android:textSize="9sp"
                 android:visibility="visible" />
@@ -65,7 +66,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/cormorant_garamond_bold"
-                android:text="Amira's Kitchen"
+                tools:text="Amira's Kitchen"
                 android:textColor="@color/secondary"
                 android:textSize="16sp" />
 
@@ -75,7 +76,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:fontFamily="@font/tajawal_regular"
-                android:text="🧁 Home Baker"
+                tools:text="🧁 Home Baker"
                 android:textColor="@color/sub_text"
                 android:textSize="11sp" />
 
@@ -101,7 +102,7 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/tajawal_bold"
                     android:gravity="end"
-                    android:text="35 DT+"
+                    tools:text="35 DT+"
                     android:textColor="@color/primary"
                     android:textSize="13sp" />
             </LinearLayout>

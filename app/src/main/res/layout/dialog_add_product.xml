@@ -13,10 +13,11 @@
         android:padding="24dp">
 
         <TextView
+            android:id="@+id/tvDialogTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/cormorant_garamond_bold"
-            android:text="Add New Product"
+            android:text="@string/add_a_new_product"
             android:textColor="@color/secondary"
             android:textSize="24sp" />
 
@@ -46,7 +47,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:fontFamily="@font/tajawal_bold"
-                android:text="Select Images (max 4)"
+                android:text="@string/select_images"
                 android:textAllCaps="false"
                 android:textColor="@color/secondary"
                 app:cornerRadius="12dp"
@@ -59,7 +60,8 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="16dp"
-            android:hint="Product Name (e.g. Macarons)"
+            android:autofillHints="@null"
+            android:hint="@string/product_name"
             android:inputType="text" />
 
         <EditText
@@ -68,8 +70,9 @@
             android:layout_width="match_parent"
             android:layout_height="90dp"
             android:layout_marginTop="12dp"
+            android:autofillHints="@null"
             android:gravity="top|start"
-            android:hint="Product description (ingredients, handmade details...)"
+            android:hint="@string/description"
             android:inputType="textMultiLine"
             android:padding="12dp" />
 
@@ -79,13 +82,14 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="12dp"
-            android:hint="Price (e.g. 35 DT+)"
-            android:inputType="text" />
+            android:autofillHints="@null"
+            android:hint="@string/price_dt"
+            android:inputType="numberDecimal" />
 
         <TextView
             style="@style/FieldLabel"
             android:layout_marginTop="16dp"
-            android:text="CATEGORY" />
+            android:text="@string/product_category" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupCategory"
@@ -99,31 +103,31 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Baking" />
+                android:text="@string/source_baking_goods" />
 
             <com.google.android.material.chip.Chip
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Candles" />
+                android:text="@string/source_candles" />
 
             <com.google.android.material.chip.Chip
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Art" />
+                android:text="@string/source_art" />
 
             <com.google.android.material.chip.Chip
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ceramics" />
+                android:text="@string/source_ceramic" />
 
             <com.google.android.material.chip.Chip
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Textiles" />
+                android:text="@string/source_textiles" />
         </com.google.android.material.chip.ChipGroup>
 
         <com.google.android.material.button.MaterialButton
@@ -133,7 +137,7 @@
             android:layout_marginTop="24dp"
             android:backgroundTint="@color/primary"
             android:fontFamily="@font/tajawal_bold"
-            android:text="Save Product"
+            android:text="@string/save_product"
             android:textAllCaps="false"
             app:cornerRadius="12dp" />
 

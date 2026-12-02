@@ -13,6 +13,10 @@ import com.example.myapplication.R;
 
 import java.util.List;
 
+/**
+ * ViewPager2 adapter for displaying full-screen product image galleries in ProductDetailsActivity.
+ * Loads product images asynchronously via Glide with placeholder fallbacks.
+ */
 public class ProductImagePagerAdapter extends RecyclerView.Adapter<ProductImagePagerAdapter.ImageViewHolder> {
 
     private final List<String> imageUris;

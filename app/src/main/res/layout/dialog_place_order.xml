@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_form_sheet"
@@ -16,7 +17,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/cormorant_garamond_bold"
-            android:text="Place Order / Inquiry"
+            android:text="@string/place_order_inquiry"
             android:textColor="@color/secondary"
             android:textSize="24sp" />
 
@@ -50,6 +51,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/cormorant_garamond_bold"
+                    tools:text="Macarons"
                     android:textColor="@color/secondary"
                     android:textSize="18sp" />
 
@@ -59,7 +61,18 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:fontFamily="@font/tajawal_bold"
+                    tools:text="35.00 DT+"
                     android:textColor="@color/primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvOrderTotalPrice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/tajawal_bold"
+                    tools:text="Total: 350.00 DT+"
+                    android:textColor="@color/secondary"
                     android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
@@ -68,7 +81,7 @@
         <TextView
             style="@style/FieldLabel"
             android:layout_marginTop="20dp"
-            android:text="QUANTITY" />
+            android:text="@string/quantity" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -99,7 +112,7 @@
                 android:layout_height="48dp"
                 android:fontFamily="@font/tajawal_bold"
                 android:gravity="center"
-                android:text="10"
+                tools:text="10"
                 android:textColor="@color/secondary"
                 android:textSize="18sp" />
 
@@ -124,7 +137,7 @@
         <TextView
             style="@style/FieldLabel"
             android:layout_marginTop="20dp"
-            android:text="DELIVERY FREQUENCY" />
+            android:text="@string/delivery_frequency" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupFrequency"
@@ -163,7 +176,7 @@
         <TextView
             style="@style/FieldLabel"
             android:layout_marginTop="20dp"
-            android:text="SPECIAL NOTES / INSTRUCTIONS" />
+            android:text="@string/special_notes" />
 
         <EditText
             android:id="@+id/etOrderNotes"
@@ -171,8 +184,9 @@
             android:layout_width="match_parent"
             android:layout_height="80dp"
             android:layout_marginTop="8dp"
+            android:autofillHints="@null"
             android:gravity="top|start"
-            android:hint="e.g. Eco-friendly packaging, specific delivery days..."
+            android:hint="@string/e_g_we_prefer_weekly_deliveries_eco_friendly_packaging"
             android:inputType="textMultiLine"
             android:padding="12dp" />
 
@@ -184,7 +198,7 @@
             android:layout_marginTop="24dp"
             android:backgroundTint="@color/primary"
             android:fontFamily="@font/tajawal_bold"
-            android:text="Confirm &amp; Send Order"
+            android:text="@string/confirm_send_order"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="16sp"

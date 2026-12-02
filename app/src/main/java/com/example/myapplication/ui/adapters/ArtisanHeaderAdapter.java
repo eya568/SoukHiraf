@@ -22,17 +22,18 @@ public class ArtisanHeaderAdapter extends RecyclerView.Adapter<ArtisanHeaderAdap
 
     @Override
     public void onBindViewHolder(@NonNull HeaderViewHolder holder, int position) {
-        // Static content
+        // Static header layout; no dynamic data binding needed at this position.
     }
 
     @Override
     public int getItemCount() {
-        return 1;
+        return 1; // Single header view item
     }
 
     public static class HeaderViewHolder extends RecyclerView.ViewHolder {
         public HeaderViewHolder(@NonNull View itemView) {
             super(itemView);
+            // Wire profile button click listener to launch artisan profile activity
             View btnProfile = itemView.findViewById(R.id.btnProfile);
             if (btnProfile != null) {
                 btnProfile.setOnClickListener(v -> {

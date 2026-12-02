@@ -1,19 +1,19 @@
 <resources>
-    <string name="app_name">My Application</string>
+    <string name="app_name">Souk Hirfa</string>
     <string name="loadingbackground">loadingBackground</string>
     <string name="souk">Souk</string>
     <string name="soukHiraf">سوق . الحرف</string>
     <string name="hiraf">Hiraf</string>
     <string name="tunisia_s_artisan_marketplace">Tunisia\'s Artisan Marketplace</string>
     <string name="welcome_desc">a welcome screen</string>
-    <string name="where_local_shops_meet">Where local      shops meet</string>
+    <string name="where_local_shops_meet">Where local shops meet</string>
     <string name="artisans">artisans</string>
     <string name="welcome_parag">A marketplace connecting cafes, boutiques stores with neighbor makers.</string>
     <string name="welcome_stat">+200 makers across Tunisia</string>
     <string name="sign_in_to_your_account">Sign in to your account</string>
     <string name="already_a_member">already a member?</string>
     <string name="join_the_community">Join the community</string>
-    <string name="continue_google">continue wih Google</string>
+    <string name="continue_google">continue with Google</string>
     <string name="no_account">don\'t have an account?</string>
     <string name="create_account">Create an account</string>
     <string name="or_continue_with">or continue with</string>
@@ -85,12 +85,11 @@
     <string name="eid_collection_10_now_live">Eid Collection\nNow Live</string>
     <string name="this_week">THIS WEEK</string>
     <string name="_2">2</string>
-    <!-- Order Card Strings -->
     <string name="order_placeholder_title">Café Bloom · La Marsa</string>
     <string name="order_placeholder_details">20× Macaron box — weekly</string>
     <string name="order_placeholder_time">2h ago</string>
     <string name="order_status_new">new</string>
-    <!-- Artisan Home Screen -->
+
     <string name="good_morning_star">Good morning ✨</string>
     <string name="amiras_kitchen">Amira\'s Kitchen</string>
     <string name="search_requests">Search requests</string>
@@ -100,13 +99,11 @@
 
     <string name="new_orders">New orders</string>
 
-    <!-- Order Card -->
     <string name="order_title_sample">Café Bloom · La Marsa</string>
     <string name="order_details_sample">20× Macaron box — weekly</string>
     <string name="time_ago_sample">2h ago</string>
     <string name="status_new">new</string>
 
-    <!-- Settings Screen -->
     <string name="settings">Settings</string>
     <string name="logout">Logout</string>
     <string name="logout_subtitle">Sign out of your account</string>
@@ -144,4 +141,117 @@
     <string name="contact">Contact</string>
     <string name="view_profile">View Profile</string>
     <string name="statistics">Statistics</string>
+
+    <!-- Review Dialog & Actions -->
+    <string name="leave_a_review">Leave a Review</string>
+    <string name="edit_review">Edit Review</string>
+    <string name="update_review">Update Review</string>
+    <string name="save_review">Save Review</string>
+    <string name="rating_stars">Rating (1 - 5 stars)</string>
+    <string name="comment">Comment</string>
+    <string name="review_comment_hint">Write your review about the order...</string>
+
+    <!-- Product Management & Dialogs -->
+    <string name="add_a_new_product">Add a New Product</string>
+    <string name="edit_product">Edit Product</string>
+    <string name="product_name">PRODUCT NAME</string>
+    <string name="price_dt">PRICE (DT)</string>
+    <string name="product_category">CATEGORY</string>
+    <string name="product_images">PRODUCT IMAGES</string>
+    <string name="select_images">Select Images</string>
+    <string name="save_product">Save Product</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="delete_product">Delete Product</string>
+    <string name="restore_product">Restore Product</string>
+    <string name="active_products">Active Products</string>
+    <string name="archived_products">Archived</string>
+    <string name="no_products_found">No products found.</string>
+
+    <!-- Empty States & Messages -->
+    <string name="no_orders_yet">No orders yet</string>
+    <string name="no_active_products">No active products.</string>
+    <string name="no_archived_products">No archived products.</string>
+
+    <!-- Order Actions & Badges -->
+    <string name="leave_review_button">Leave a Review ⭐</string>
+    <string name="edit_review_button">Edit Review ⭐</string>
+    <string name="reviewed_badge">Reviewed</string>
+    <string name="placed_recently">Placed recently</string>
+    <string name="accept_order">Accept Order</string>
+    <string name="decline_cancel">Decline / Cancel</string>
+    <string name="start_production">Start Production</string>
+    <string name="cancel_order">Cancel Order</string>
+    <string name="mark_as_ready">Mark as Ready (Shipped / Ready for Pickup)</string>
+    <string name="confirm_received">Confirm Received (Complete)</string>
+
+    <!-- Order Status & Action Messages -->
+    <string name="order_accepted">Order Accepted!</string>
+    <string name="cannot_accept_order_unavailable">Cannot accept order: Product is no longer available or order was cancelled.</string>
+    <string name="order_declined">Order Declined.</string>
+    <string name="production_started">Production Started (In Progress)</string>
+    <string name="order_cancelled">Order Cancelled.</string>
+    <string name="order_marked_ready">Order marked as Ready!</string>
+    <string name="order_confirmed_completed">Order Confirmed &amp; Completed!</string>
+    <string name="opening_chat">Opening chat with artisan...</string>
+    <string name="error_write_comment">Please write a comment</string>
+    <string name="review_updated">Review updated!</string>
+    <string name="review_submitted">Review submitted!</string>
+    <string name="cannot_save_review_completed">Could not save review. Order must be COMPLETED.</string>
+    <string name="unable_to_cancel">Unable to cancel order.</string>
+    <string name="unable_to_complete">Unable to complete order.</string>
+
+    <!-- Product Management Messages -->
+    <string name="product_already_deleted">Product has already been deleted.</string>
+    <string name="cannot_edit_archived_product">Cannot edit an archived product.</string>
+    <string name="delete_product_confirm_title">Delete Product</string>
+    <string name="delete_product_confirm_message">Are you sure you want to delete this product? It will be moved to Archived Products.</string>
+    <string name="product_deleted_successfully">Product deleted successfully.</string>
+    <string name="restore_product_confirm_title">Restore Product</string>
+    <string name="restore_product_confirm_message">Are you sure you want to restore this product? It will become visible in your shop again.</string>
+    <string name="product_restored_successfully">Product restored successfully.</string>
+    <string name="could_not_restore_product">Could not restore product.</string>
+    <string name="at_least_one_image_required">At least one product image is required</string>
+    <string name="product_added_success">Product Added!</string>
+    <string name="error_adding_product">Error adding product</string>
+    <string name="product_updated_success">Product Updated!</string>
+    <string name="error_updating_product">Error updating product</string>
+    <string name="product_archived_unavailable">This product has been archived and is no longer available.</string>
+    <string name="product_no_longer_available_ordering">This product is no longer available for ordering.</string>
+    <string name="order_placed_successfully">Order placed successfully!</string>
+    <string name="error_placing_order">Error placing order.</string>
+    <string name="messages_coming_soon">Messages feature coming soon!</string>
+    <string name="please_choose_rating">Please choose a rating</string>
+    <string name="review_saved">Review saved</string>
+    <string name="cannot_save_review">Cannot save review</string>
+
+    <!-- Auth & Validation Errors -->
+    <string name="invalid_email">Enter a valid email</string>
+    <string name="password_required">Password is required</string>
+    <string name="invalid_email_password">Invalid email or password</string>
+    <string name="valid_first_name">Enter a valid first name</string>
+    <string name="valid_last_name">Enter a valid last name</string>
+    <string name="email_already_registered">This email is already registered</string>
+    <string name="valid_phone_number">Enter a valid 8-digit phone number</string>
+    <string name="location_required">Location is required</string>
+    <string name="password_min_length">Password must be at least 8 characters</string>
+    <string name="passwords_do_not_match">Passwords do not match</string>
+    <string name="brand_name_required">Brand name is required</string>
+    <string name="business_type_required">Business type is required</string>
+    <string name="please_write_bio">Please write a short bio</string>
+    <string name="select_at_least_one_category">Please select at least one category</string>
+    <string name="account_created_success">Account created successfully!</string>
+    <string name="error_creating_account">Error creating account.</string>
+    <string name="shop_name_required">Shop name is required</string>
+    <string name="select_at_least_one_sourcing">Please select at least one sourcing category</string>
+    <string name="no_story_bio_provided">No story or bio provided yet.</string>
+    <string name="orders">Orders</string>
+    <string name="view_artisan">View Artisan</string>
+    <string name="advance_status">Advance Status</string>
+    <string name="story">Story</string>
+    <string name="delivery_zones">Delivery zones</string>
+    <string name="specialities">Specialities</string>
+    <string name="archived">Archived</string>
+    <string name="reviewed">Reviewed ⭐⭐⭐⭐⭐</string>
+    <string name="stars">⭐⭐⭐⭐⭐</string>
+    <string name="no_story_or_bio_provided_yet">No story or bio provided yet.</string>
 </resources>

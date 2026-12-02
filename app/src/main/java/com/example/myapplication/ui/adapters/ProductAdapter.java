@@ -19,6 +19,11 @@ import com.example.myapplication.ui.shop.ProductDetailsActivity;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Adapter responsible for rendering marketplace product cards in grids/lists.
+ * Resolves artisan shop ownership names, loads product preview images via Glide,
+ * manages status/new badges, and handles click navigation to ProductDetailsActivity.
+ */
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductViewHolder> {
 
     public interface OnProductClickListener {
@@ -57,6 +62,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         Product product = productList.get(position);
         holder.tvName.setText(product.getName());
 
+        // Resolve artisan shop name dynamically from database
         DatabaseHelper db = DatabaseHelper.getInstance(holder.itemView.getContext());
         DatabaseHelper.ArtisanProfileData artisan = db.getArtisanById(product.getArtisanId());
         String artisanName = null;
@@ -73,17 +79,36 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         holder.tvCraft.setText(artisanName);
         holder.tvPrice.setText(product.getPrice() != null ? product.getPrice() : "");
 
+        // Extract primary image URI if multiple comma-separated URIs exist
         String imageUri = product.getImageUri();
         if (imageUri != null && imageUri.contains(",")) {
             imageUri = imageUri.split(",")[0];
         }
 
+        // Load product thumbnail using Glide image loading library
         Glide.with(holder.itemView.getContext())
                 .load(imageUri)
                 .placeholder(R.drawable.place_holder_artisan)
                 .error(R.drawable.place_holder_artisan)
                 .into(holder.ivImage);
 
+        // Bind badge state (NEW / rating)
+        if (holder.tvCardBadge != null) {
+            String ratingOrStatus = product.getRating();
+            if (ratingOrStatus != null && !ratingOrStatus.trim().isEmpty()) {
+                if ("New".equalsIgnoreCase(ratingOrStatus)) {
+                    holder.tvCardBadge.setText(R.string.status_new);
+                    holder.tvCardBadge.setVisibility(View.VISIBLE);
+                } else {
+                    holder.tvCardBadge.setText(ratingOrStatus);
+                    holder.tvCardBadge.setVisibility(View.VISIBLE);
+                }
+            } else {
+                holder.tvCardBadge.setVisibility(View.GONE);
+            }
+        }
+
+        // Handle item click navigation to product details
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onProductClick(product);
@@ -101,7 +126,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     }
 
     public static class ProductViewHolder extends RecyclerView.ViewHolder {
-        TextView tvName, tvCraft, tvPrice;
+        TextView tvName, tvCraft, tvPrice, tvCardBadge;
         ImageView ivImage;
 
         public ProductViewHolder(@NonNull View itemView) {
@@ -109,6 +134,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             tvName = itemView.findViewById(R.id.tvArtisanName);
             tvCraft = itemView.findViewById(R.id.tvArtisanCraft);
             tvPrice = itemView.findViewById(R.id.tvArtisanPrice);
+            tvCardBadge = itemView.findViewById(R.id.tvCardBadge);
             ivImage = itemView.findViewById(R.id.ivArtisanImage);
         }
     }

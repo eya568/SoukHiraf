@@ -28,7 +28,7 @@
                     android:textSize="18sp"
                     android:fontFamily="@font/dm_sans_semi_bold"
                     android:textColor="@color/black"
-                    android:text="Story" />
+                    android:text="@string/story" />
 
                 <TextView
                     android:id="@+id/tvStory"
@@ -57,7 +57,7 @@
                     android:textSize="18sp"
                     android:fontFamily="@font/dm_sans_semi_bold"
                     android:textColor="@color/black"
-                    android:text="Delivery zones" />
+                    android:text="@string/delivery_zones" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupZones"
@@ -83,7 +83,7 @@
                     android:textSize="18sp"
                     android:fontFamily="@font/dm_sans_semi_bold"
                     android:textColor="@color/black"
-                    android:text="Specialities" />
+                    android:text="@string/specialities" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupSpecialities"

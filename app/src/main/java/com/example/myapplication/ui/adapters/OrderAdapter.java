@@ -19,6 +19,7 @@ import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.model.Review;
+import com.example.myapplication.util.TimeUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
@@ -28,6 +29,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Adapter responsible for managing artisan order pipeline cards and state transition workflows.
+ * Handles dynamic status badge styling, review badge replacement, and bottom sheet action dialogs
+ * enforcing order state machine rules (New -> Accepted -> In Progress -> Ready -> Completed).
+ */
 public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHolder> {
 
     public interface OnOrderStatusUpdatedListener {
@@ -66,6 +72,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         Order order = orderList.get(position);
         holder.bind(order);
 
+        // Open status update action sheet when clicking order card
         holder.itemView.setOnClickListener(v -> showUpdateStatusDialog(v.getContext(), order));
     }
 
@@ -74,6 +81,10 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         return orderList.size();
     }
 
+    /**
+     * Displays a role-aware bottom sheet dialog for advancing or cancelling order lifecycle states.
+     * Validates database product availability before allowing artisans to accept orders.
+     */
     private void showUpdateStatusDialog(Context context, Order order) {
         BottomSheetDialog dialog = new BottomSheetDialog(context);
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_update_order_status, null);
@@ -221,7 +232,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         public void bind(Order order) {
             tvTitle.setText(order.getCustomerName());
             tvDetails.setText(order.getOrderDetails());
-            tvTime.setText(order.getTimeAgo());
+            // Format order timestamp dynamically using TimeUtils relative formatting
+            tvTime.setText(TimeUtils.getFormattedTimeAgo(order.getTimeAgo()));
 
             if (tvStatus != null) {
                 String status = order.getStatus() != null ? order.getStatus() : "NEW";
@@ -248,12 +260,13 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                     tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_cancelled));
                     tvStatus.setBackgroundResource(R.drawable.bg_search_bar);
                 } else {
-                    tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_new));
+                    tvStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.white));
                     tvStatus.setBackgroundResource(R.drawable.bg_tag_orange);
                 }
                 tvStatus.setPadding(pL > 0 ? pL : 24, pT > 0 ? pT : 8, pR > 0 ? pR : 24, pB > 0 ? pB : 8);
             }
 
+            // Check if order has been reviewed; if so, replace status tag with review star badge
             DatabaseHelper db = DatabaseHelper.getInstance(itemView.getContext());
             Review review = db.getReviewForOrder(order.getId());
 

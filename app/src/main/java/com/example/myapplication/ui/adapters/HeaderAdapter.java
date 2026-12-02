@@ -19,6 +19,11 @@ import com.example.myapplication.ui.shop.ShopOwnerProfileActivity;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
+/**
+ * Adapter managing the customer marketplace home header.
+ * Handles dynamic shop name display, category filter chip selection, real-time search filtering,
+ * and role-aware profile button navigation (Shop Owner vs. Artisan profile).
+ */
 public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderViewHolder> {
 
     public interface OnHeaderActionListener {
@@ -62,6 +67,7 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
             chipGroupMaking = itemView.findViewById(R.id.chipGroupMaking);
             etSearch = itemView.findViewById(R.id.etSearch);
 
+            // Role-aware profile button navigation
             View btnProfile = itemView.findViewById(R.id.btnProfile);
             if (btnProfile != null) {
                 btnProfile.setOnClickListener(v -> {
@@ -88,6 +94,7 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
                 });
             }
 
+            // Real-time search query text watcher callback
             if (etSearch != null && listener != null) {
                 etSearch.addTextChangedListener(new TextWatcher() {
                     @Override

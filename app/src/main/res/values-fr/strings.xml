@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Souk Hirfa</string>
+    <string name="loadingbackground">loadingBackground</string>
+    <string name="souk">Souk</string>
+    <string name="soukHiraf">سوق . الحرف</string>
+    <string name="hiraf">Hiraf</string>
+    <string name="tunisia_s_artisan_marketplace">Le marché de l\'artisanat tunisien</string>
+    <string name="welcome_desc">un écran d\'accueil</string>
+    <string name="where_local_shops_meet">L\'endroit où les commerces locaux rencontrent</string>
+    <string name="artisans">les artisans</string>
+    <string name="welcome_parag">Une plateforme reliant les cafés et boutiques aux créateurs de proximité.</string>
+    <string name="welcome_stat">+200 créateurs à travers la Tunisie</string>
+    <string name="sign_in_to_your_account">Connectez-vous à votre compte</string>
+    <string name="already_a_member">déjà membre?</string>
+    <string name="join_the_community">Rejoignez la communauté</string>
+    <string name="continue_google">Continuer avec Google</string>
+    <string name="no_account">vous n\'avez pas de compte?</string>
+    <string name="create_account">Créer un compte</string>
+    <string name="or_continue_with">ou continuer avec</string>
+    <string name="tagline">Le marché de l\'artisanat tunisien</string>
+    <string name="email_label">ADRESSE EMAIL\n</string>
+    <string name="email_hint">✉️ email@example.com</string>
+    <string name="password_label">MOT DE PASSE</string>
+    <string name="password_hint">🔐 •••••••••</string>
+    <string name="forgot_password">Mot de passe oublié?</string>
+    <string name="sign_in">Se connecter</string>
+    <string name="create_account_title">Créez votre compte</string>
+    <string name="step_1_subtitle">Étape 1 sur 3 - Vos informations de base</string>
+    <string name="signup_as_owner">S\'inscrire en tant que commerçant</string>
+    <string name="tell_us_shop">Parlez-nous de votre commerce</string>
+    <string name="first_name_label">PRÉNOM</string>
+    <string name="first_name_hint">Amira</string>
+    <string name="last_name_label">NOM</string>
+    <string name="last_name_hint">Ben Salaha</string>
+    <string name="phone_label">NUMÉRO DE TÉLÉPHONE</string>
+    <string name="phone_hint">📱 Numéro de téléphone</string>
+    <string name="location_label">LOCALISATION / VILLE</string>
+    <string name="location_hint">📍 ex. La Marsa, Tunis</string>
+    <string name="confirm_password_label">CONFIRMER LE MOT DE PASSE</string>
+    <string name="confirm_password_hint">🔐 Confirmez votre mot de passe</string>
+    <string name="continue_arrow">Continuer</string>
+    <string name="have_account">Vous avez déjà un compte?</string>
+    <string name="sign_in_link">Se connecter</string>
+    <string name="step_2_subtitle">Étape 2 sur 3 - Quel est votre profil?</string>
+    <string name="step_3_subtitle">Étape 3 sur 3 - Quel est votre profil?</string>
+
+    <string name="role_owner_title">Commerçant</string>
+    <string name="role_owner_desc">Boutique, café, concept store ou détaillant</string>
+    <string name="role_artisan_title">Artisan</string>
+    <string name="role_artisan_desc">Pâtissier, artiste, créateur de bougies &amp; plus</string>
+    <string name="go_back">Retour</string>
+    <string name="name_of_shop">Nom du commerce</string>
+    <string name="shop_business_name">NOM DU COMMERCE / ENTREPRISE</string>
+    <string name="type_of_business">Type d\'activité</string>
+    <string name="select_type">Sélectionner le type</string>
+    <string name="what_are_you_looking_to_source">Que cherchez-vous à approvisionner?</string>
+
+    <string name="source_baking_goods">Pâtisserie</string>
+    <string name="source_art">Art</string>
+    <string name="source_textiles">Textiles</string>
+    <string name="source_candles">Bougies</string>
+    <string name="source_ceramic">Céramique</string>
+    <string name="brand_name">NOM DE LA MARQUE</string>
+    <string name="name_of_brand">Nom de la marque</string>
+    <string name="what_are_you_making">QUE FABRIQUEZ-VOUS?</string>
+    <string name="short_bio">COURTE BIOGRAPHIE</string>
+    <string name="anything_else_you_d_like_artisans_to_know">Autre chose que vous aimeriez faire savoir aux artisans?</string>
+    <string name="e_g_we_prefer_weekly_deliveries_eco_friendly_packaging">ex. nous préférons des livraisons hebdomadaires, un emballage écologique...</string>
+    <string name="e_g_tell_us_about_your_craft_your_story_and_your_workshop">ex. Parlez-nous de votre artisanat, de votre histoire et de votre atelier...</string>
+    <string name="source_woodwork">Ébénisterie</string>
+    <string name="source_jewelry">Bijouterie</string>
+    <string name="welcome_to_souk_hirfa_nyour_account_has_been_created_ndiscover_artisans_near_you">Bienvenue sur Souk Hirfa.\nVotre compte a été créé.\nDécouvrez les artisans près de chez vous.</string>
+    <string name="you_re_in">Vous êtes inscrit!</string>
+    <string name="success_celebration">Célébration de réussite</string>
+    <string name="bloom_boutique">Boutique Bloom</string>
+    <string name="good_morning">Bonjour</string>
+    <string name="bloom">Bloom</string>
+    <string name="boutique">Boutique</string>
+    <string name="search_hint">Rechercher pâtissiers, artistes, bougies…</string>
+    <string name="near_you_tunis">Près de chez vous · Tunis</string>
+    <string name="see_all">Voir tout</string>
+    <string name="all">Tout</string>
+    <string name="browse_by_craft">Parcourir par artisanat</string>
+    <string name="explore">Explorer</string>
+    <string name="eid_collection_10_now_live">Collection de l\'Aïd\nEn ligne</string>
+    <string name="this_week">CETTE SEMAINE</string>
+    <string name="_2">2</string>
+    <string name="order_placeholder_title">Café Bloom · La Marsa</string>
+    <string name="order_placeholder_details">20× Boîte de macarons — hebdomadaire</string>
+    <string name="order_placeholder_time">Il y a 2h</string>
+    <string name="order_status_new">nouveau</string>
+
+    <string name="good_morning_star">Bonjour ✨</string>
+    <string name="amiras_kitchen">La cuisine d\'Amira</string>
+    <string name="search_requests">Rechercher des demandes</string>
+    <string name="featured">En vedette</string>
+    <string name="add_product">Ajouter un produit</string>
+    <string name="eid_collection_popular">Collection de l\'Aïd\nArticles populaires</string>
+
+    <string name="new_orders">Nouvelles commandes</string>
+
+    <string name="order_title_sample">Café Bloom · La Marsa</string>
+    <string name="order_details_sample">20× Boîte de macarons — hebdomadaire</string>
+    <string name="time_ago_sample">Il y a 2h</string>
+    <string name="status_new">nouveau</string>
+
+    <string name="settings">Paramètres</string>
+    <string name="logout">Déconnexion</string>
+    <string name="logout_subtitle">Se déconnecter de votre compte</string>
+    <string name="logout_dialog_title">Déconnexion</string>
+    <string name="logout_dialog_message">Êtes-vous sûr de vouloir vous déconnecter?</string>
+    <string name="yes">Oui</string>
+    <string name="cancel">Annuler</string>
+    <string name="sign_out_of_your_account">Se déconnecter de votre compte</string>
+    <string name="account_actions">Actions du compte</string>
+    <string name="support">Assistance</string>
+    <string name="update_your_shop_information">Mettre à jour les informations de votre commerce</string>
+    <string name="edit_profile">Modifier le profil</string>
+    <string name="notifications">Notifications</string>
+    <string name="manage_notification_preferences">Gérer les préférences de notification</string>
+    <string name="payments">Paiements</string>
+    <string name="manage_your_payment_methods">Gérer vos moyens de paiement</string>
+    <string name="help_center">Centre d\'aide</string>
+    <string name="get_help_and_support">Obtenir de l\'aide et de l\'assistance</string>
+    <string name="terms_amp_privacy"><![CDATA[Conditions & Confidentialité]]></string>
+    <string name="read_our_policies">Lire nos règles</string>
+
+    <string name="place_order_inquiry">Passer commande / Demande</string>
+    <string name="quantity">QUANTITÉ</string>
+    <string name="delivery_frequency">FRÉQUENCE DE LIVRAISON</string>
+    <string name="special_notes">REMARQUES SPÉCIALES / INSTRUCTIONS</string>
+    <string name="confirm_send_order">Confirmer &amp; Envoyer la commande</string>
+    <string name="order_management">Gestion des commandes</string>
+    <string name="current_status">STATUT ACTUEL</string>
+    <string name="update_status">Mettre à jour le statut</string>
+    <string name="reject_cancel_order">Rejeter / Annuler la commande</string>
+    <string name="no_reviews_yet">Aucun avis pour le moment.</string>
+    <string name="my_placed_orders">Mes commandes passées</string>
+    <string name="product_details">Détails du produit</string>
+    <string name="description">Description</string>
+    <string name="contact">Contacter</string>
+    <string name="view_profile">Voir le profil</string>
+    <string name="statistics">Statistiques</string>
+
+    <!-- Review Dialog & Actions -->
+    <string name="leave_a_review">Laisser un avis</string>
+    <string name="edit_review">Modifier l\'avis</string>
+    <string name="update_review">Mettre à jour l\'avis</string>
+    <string name="save_review">Enregistrer l\'avis</string>
+    <string name="rating_stars">Note (1 - 5 étoiles)</string>
+    <string name="comment">Commentaire</string>
+    <string name="review_comment_hint">Écrivez votre avis sur la commande...</string>
+
+    <!-- Product Management & Dialogs -->
+    <string name="add_a_new_product">Ajouter un nouveau produit</string>
+    <string name="edit_product">Modifier le produit</string>
+    <string name="product_name">NOM DU PRODUIT</string>
+    <string name="price_dt">PRIX (DT)</string>
+    <string name="product_category">CATÉGORIE</string>
+    <string name="product_images">IMAGES DU PRODUIT</string>
+    <string name="select_images">Sélectionner des images</string>
+    <string name="save_product">Enregistrer le produit</string>
+    <string name="save_changes">Enregistrer les modifications</string>
+    <string name="delete_product">Supprimer le produit</string>
+    <string name="restore_product">Restaurer le produit</string>
+    <string name="active_products">Produits actifs</string>
+    <string name="archived_products">Archivés</string>
+    <string name="no_products_found">Aucun produit trouvé.</string>
+
+    <!-- Empty States & Messages -->
+    <string name="no_orders_yet">Aucune commande pour le moment</string>
+    <string name="no_active_products">Aucun produit actif.</string>
+    <string name="no_archived_products">Aucun produit archivé.</string>
+
+    <!-- Order Actions & Badges -->
+    <string name="leave_review_button">Laisser un avis ⭐</string>
+    <string name="edit_review_button">Modifier l\'avis ⭐</string>
+    <string name="reviewed_badge">Evalué</string>
+    <string name="placed_recently">Commandé récemment</string>
+    <string name="accept_order">Accepter la commande</string>
+    <string name="decline_cancel">Décliner / Annuler</string>
+    <string name="start_production">Lancer la production</string>
+    <string name="cancel_order">Annuler la commande</string>
+    <string name="mark_as_ready">Marquer comme prêt (Expédié / Prêt au retrait)</string>
+    <string name="confirm_received">Confirmer la réception (Terminé)</string>
+
+    <!-- Order Status & Action Messages -->
+    <string name="order_accepted">Commande acceptée!</string>
+    <string name="cannot_accept_order_unavailable">Impossible d\'accepter la commande: Le produit n\'est plus disponible ou la commande a été annulée.</string>
+    <string name="order_declined">Commande déclinée.</string>
+    <string name="production_started">Production lancée (En cours)</string>
+    <string name="order_cancelled">Commande annulée.</string>
+    <string name="order_marked_ready">Commande marquée comme Prête!</string>
+    <string name="order_confirmed_completed">Commande confirmée et terminée!</string>
+    <string name="opening_chat">Ouverture du chat avec l\'artisan...</string>
+    <string name="error_write_comment">Veuillez écrire un commentaire</string>
+    <string name="review_updated">Avis mis à jour!</string>
+    <string name="review_submitted">Avis envoyé!</string>
+    <string name="cannot_save_review_completed">Impossible d\'enregistrer l\'avis. La commande doit être TERMINÉE.</string>
+    <string name="unable_to_cancel">Impossible d\'annuler la commande.</string>
+    <string name="unable_to_complete">Impossible de terminer la commande.</string>
+
+    <!-- Product Management Messages -->
+    <string name="product_already_deleted">Le produit a déjà été supprimé.</string>
+    <string name="cannot_edit_archived_product">Impossible de modifier un produit archivé.</string>
+    <string name="delete_product_confirm_title">Supprimer le produit</string>
+    <string name="delete_product_confirm_message">Êtes-vous sûr de vouloir supprimer ce produit? Il sera le déplacé vers les produits archivés.</string>
+    <string name="product_deleted_successfully">Produit supprimé avec succès.</string>
+    <string name="restore_product_confirm_title">Restaurer le produit</string>
+    <string name="restore_product_confirm_message">Êtes-vous sûr de vouloir restaurer ce produit? Il sera de nouveau visible dans votre boutique.</string>
+    <string name="product_restored_successfully">Produit restauré avec succès.</string>
+    <string name="could_not_restore_product">Impossible de restaurer le produit.</string>
+    <string name="at_least_one_image_required">Au moins une image de produit est requise</string>
+    <string name="product_added_success">Produit ajouté!</string>
+    <string name="error_adding_product">Erreur lors de l\'ajout du produit</string>
+    <string name="product_updated_success">Produit mis à jour!</string>
+    <string name="error_updating_product">Erreur lors de la mise à jour du produit</string>
+    <string name="product_archived_unavailable">Ce produit a été archivé et n\'est plus disponible.</string>
+    <string name="product_no_longer_available_ordering">Ce produit n\'est plus disponible à la commande.</string>
+    <string name="order_placed_successfully">Commande passée avec succès!</string>
+    <string name="error_placing_order">Erreur lors de la commande.</string>
+    <string name="messages_coming_soon">La fonctionnalité de messagerie sera bientôt disponible!</string>
+    <string name="please_choose_rating">Veuillez choisir une note</string>
+    <string name="review_saved">Avis enregistré</string>
+    <string name="cannot_save_review">Impossible d\'enregistrer l\'avis</string>
+
+    <!-- Auth & Validation Errors -->
+    <string name="invalid_email">Entrez un email valide</string>
+    <string name="password_required">Le mot de passe est requis</string>
+    <string name="invalid_email_password">Email ou mot de passe invalide</string>
+    <string name="valid_first_name">Entrez un prénom valide</string>
+    <string name="valid_last_name">Entrez un nom valide</string>
+    <string name="email_already_registered">Cet email est déjà enregistré</string>
+    <string name="valid_phone_number">Entrez un numéro de téléphone valide à 8 chiffres</string>
+    <string name="location_required">La localisation est requise</string>
+    <string name="password_min_length">Le mot de passe doit contenir au moins 8 caractères</string>
+    <string name="passwords_do_not_match">Les mots de passe ne correspondent pas</string>
+    <string name="brand_name_required">Le nom de la marque est requis</string>
+    <string name="business_type_required">Le type d\'entreprise est requis</string>
+    <string name="please_write_bio">Veuillez écrire une courte biographie</string>
+    <string name="select_at_least_one_category">Veuillez sélectionner au moins une catégorie</string>
+    <string name="account_created_success">Compte créé avec succès!</string>
+    <string name="error_creating_account">Erreur lors de la création du compte.</string>
+    <string name="shop_name_required">Le nom de la boutique est requis</string>
+    <string name="select_at_least_one_sourcing">Veuillez sélectionner au moins une catégorie d\'approvisionnement</string>
+    <string name="no_story_bio_provided">Aucune histoire ou biographie fournie pour le moment.</string>
+</resources>

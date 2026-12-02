@@ -7,7 +7,7 @@
     android:background="@drawable/default_background"
     android:fillViewport="true"
     android:id="@+id/main"
-    tools:context=".SignInActivity">
+    tools:context="com.example.myapplication.ui.auth.SignInActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
