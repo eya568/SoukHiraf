@@ -521,11 +521,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // --- UNIFIED FILTERED PRODUCTS QUERY WITH PAGINATION & SORTING ---
 
+    // --- UNIFIED FILTERED PRODUCTS QUERY WITH PAGINATION & SORTING ---
+
     public List<Product> getFilteredProducts(
             String searchQuery,
             String category,
             String zone,
             String sortBy,
+            double minPrice,
+            double maxPrice,
+            float minRating,
+            List<String> options,
             int limit,
             int offset
     ) {
@@ -538,7 +544,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         " INNER JOIN " + TABLE_USERS + " u ON p." + COL_PRODUCT_ARTISAN_ID + " = u." + COLUMN_ID
         );
 
-        if ("TOP_RATED".equalsIgnoreCase(sortBy)) {
+        if ("TOP_RATED".equalsIgnoreCase(sortBy) || minRating > 0.0f) {
             query.append(" LEFT JOIN ").append(TABLE_REVIEWS).append(" r ON p.").append(COL_PRODUCT_ID).append(" = r.").append(COL_REVIEW_ORDER_ID);
         }
 
@@ -556,7 +562,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             argsList.add(filter);
         }
 
-        if (category != null && !category.trim().isEmpty() && !"All".equalsIgnoreCase(category)) {
+        if (category != null && !category.trim().isEmpty() && !"All".equalsIgnoreCase(category) && !"ALL".equalsIgnoreCase(category)) {
             String catFilter = category.trim().toLowerCase(Locale.ROOT);
             if (catFilter.contains("baking")) catFilter = "baking";
             else if (catFilter.contains("wood")) catFilter = "wood";
@@ -578,7 +584,38 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             argsList.add("%" + zone.trim().toLowerCase(Locale.ROOT) + "%");
         }
 
-        if ("TOP_RATED".equalsIgnoreCase(sortBy)) {
+        if (maxPrice > 0.0 && maxPrice < 150.0) {
+            query.append(" AND CAST(REPLACE(REPLACE(p.").append(COL_PRODUCT_PRICE).append(", 'DT+', ''), 'DT', '') AS REAL) BETWEEN ? AND ?");
+            argsList.add(String.valueOf(minPrice));
+            argsList.add(String.valueOf(maxPrice));
+        } else if (minPrice > 0.0) {
+            query.append(" AND CAST(REPLACE(REPLACE(p.").append(COL_PRODUCT_PRICE).append(", 'DT+', ''), 'DT', '') AS REAL) >= ?");
+            argsList.add(String.valueOf(minPrice));
+        }
+
+        if (minRating > 0.0f) {
+            query.append(" AND (CAST(p.").append(COL_PRODUCT_RATING).append(" AS REAL) >= ? OR AVG(CAST(r.").append(COL_REVIEW_RATING).append(" AS REAL)) >= ?)");
+            argsList.add(String.valueOf(minRating));
+            argsList.add(String.valueOf(minRating));
+        }
+
+        if (options != null) {
+            for (String opt : options) {
+                if ("IN_STOCK".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_AVAILABILITY).append(" = 'IN_STOCK'");
+                } else if ("MADE_TO_ORDER".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_AVAILABILITY).append(" = 'MADE_TO_ORDER'");
+                } else if ("LIMITED".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_AVAILABILITY).append(" = 'LIMITED'");
+                } else if ("DELIVERY".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_DELIVERY_OPTIONS).append(" IN ('DELIVERY', 'BOTH')");
+                } else if ("PICKUP".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_DELIVERY_OPTIONS).append(" IN ('PICKUP', 'BOTH')");
+                }
+            }
+        }
+
+        if ("TOP_RATED".equalsIgnoreCase(sortBy) || minRating > 0.0f) {
             query.append(" GROUP BY p.").append(COL_PRODUCT_ID);
         }
 
@@ -592,7 +629,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 orderClause = " ORDER BY CAST(REPLACE(REPLACE(p." + COL_PRODUCT_PRICE + ", 'DT+', ''), 'DT', '') AS REAL) DESC, p." + COL_PRODUCT_ID + " DESC";
                 break;
             case "TOP_RATED":
-                orderClause = " ORDER BY AVG(CAST(r." + COL_REVIEW_RATING + " AS REAL)) DESC, CAST(p." + COL_PRODUCT_RATING + " AS REAL) DESC, p." + COL_PRODUCT_ID + " DESC";
+                orderClause = " ORDER BY COALESCE(AVG(CAST(r." + COL_REVIEW_RATING + " AS REAL)), CAST(p." + COL_PRODUCT_RATING + " AS REAL), 0) DESC, p." + COL_PRODUCT_ID + " DESC";
                 break;
             case "LATEST":
             default:
@@ -618,6 +655,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if (cursor != null) cursor.close();
         }
         return productList;
+    }
+
+    public List<Product> getFilteredProducts(
+            String searchQuery,
+            String category,
+            String zone,
+            String sortBy,
+            int limit,
+            int offset
+    ) {
+        return getFilteredProducts(searchQuery, category, zone, sortBy, 0.0, 150.0, 0.0f, null, limit, offset);
     }
 
     public List<String> getDistinctArtisanLocations() {

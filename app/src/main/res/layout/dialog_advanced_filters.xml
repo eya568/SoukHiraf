@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_form_sheet"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/cormorant_garamond_bold"
+            android:text="Filter Products"
+            android:textColor="@color/secondary"
+            android:textSize="22sp" />
+
+        <!-- Category -->
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="16dp"
+            android:text="CATEGORY" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupCategory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:singleSelection="true" />
+
+        <!-- Price Range -->
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="20dp"
+            android:text="PRICE RANGE" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etMinPrice"
+                style="@style/FieldInput"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:hint="Min DT"
+                android:inputType="numberDecimal"
+                android:text="0" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:fontFamily="@font/tajawal_bold"
+                android:text="—"
+                android:textColor="@color/secondary" />
+
+            <EditText
+                android:id="@+id/etMaxPrice"
+                style="@style/FieldInput"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:hint="Max DT"
+                android:inputType="numberDecimal"
+                android:text="150" />
+        </LinearLayout>
+
+        <!-- Minimum Rating -->
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="16dp"
+            android:text="MINIMUM RATING" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupRating"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="4.5"
+                android:text="⭐ 4.5 &amp; above" />
+
+            <com.google.android.material.chip.Chip
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="4.0"
+                android:text="⭐ 4.0 &amp; above" />
+
+            <com.google.android.material.chip.Chip
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="3.0"
+                android:text="⭐ 3.0 &amp; above" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- City / Zone -->
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="16dp"
+            android:text="CITY" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupCity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:singleSelection="true" />
+
+        <!-- Options (Based on actual product data: Availability & Delivery Options) -->
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="16dp"
+            android:text="OPTIONS" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp">
+
+            <com.google.android.material.chip.Chip
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="IN_STOCK"
+                android:text="In Stock" />
+
+            <com.google.android.material.chip.Chip
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="MADE_TO_ORDER"
+                android:text="Made to Order" />
+
+            <com.google.android.material.chip.Chip
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="LIMITED"
+                android:text="Limited Capacity" />
+
+            <com.google.android.material.chip.Chip
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="DELIVERY"
+                android:text="Delivery Available" />
+
+            <com.google.android.material.chip.Chip
+                style="@style/SoukChipStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="PICKUP"
+                android:text="Pickup Available" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Action Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnResetFilterDialog"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:fontFamily="@font/tajawal_bold"
+                android:text="Reset"
+                android:textAllCaps="false"
+                android:textColor="@color/secondary"
+                app:cornerRadius="14dp"
+                app:strokeColor="@color/input_border" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnApplyFilterDialog"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/primary"
+                android:fontFamily="@font/tajawal_bold"
+                android:text="Apply Filters"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                app:cornerRadius="14dp" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
