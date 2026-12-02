@@ -118,7 +118,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
             });
         }
 
-        // Role gating for Place Order button
+        // Role gating and archival check for Place Order button
         try {
             SessionManager sessionManager = new SessionManager(this);
             String userRole = sessionManager.getUserRole();
@@ -128,8 +128,13 @@ public class ProductDetailsActivity extends AppCompatActivity {
                 userRole = db.getUserRole(sessionManager.getUserEmail());
             }
 
+            boolean isDeleted = db.isProductDeleted(finalProduct.getId());
+
             if (btnContact != null) {
-                if (userRole != null && userRole.toUpperCase(Locale.ROOT).contains("SHOP")) {
+                if (isDeleted) {
+                    btnContact.setVisibility(View.GONE);
+                    Toast.makeText(this, "This product has been archived and is no longer available.", Toast.LENGTH_LONG).show();
+                } else if (userRole != null && userRole.toUpperCase(Locale.ROOT).contains("SHOP")) {
                     btnContact.setVisibility(View.VISIBLE);
                     btnContact.setText("Place Order / Inquiry");
                     btnContact.setOnClickListener(v -> showPlaceOrderDialog(finalProduct));
@@ -194,6 +199,13 @@ public class ProductDetailsActivity extends AppCompatActivity {
 
         if (btnConfirm != null) {
             btnConfirm.setOnClickListener(v -> {
+                DatabaseHelper db = DatabaseHelper.getInstance(this);
+                if (db.isProductDeleted(product.getId())) {
+                    Toast.makeText(this, "This product is no longer available for ordering.", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                    return;
+                }
+
                 String frequency = "One-time";
                 if (chipGroupFreq != null) {
                     int checkedId = chipGroupFreq.getCheckedChipId();
@@ -206,7 +218,6 @@ public class ProductDetailsActivity extends AppCompatActivity {
                 }
 
                 SessionManager session = new SessionManager(this);
-                DatabaseHelper db = DatabaseHelper.getInstance(this);
 
                 int userId = db.getUserId(session.getUserEmail());
                 String customerName = "Shop Customer";
@@ -223,7 +234,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
                 }
 
                 String details = quantity[0] + "× " + product.getName() + " — " + frequency;
-                boolean inserted = db.insertOrder(product.getArtisanId(), customerName, details, "Just now", "New");
+                boolean inserted = db.insertOrder(product.getId(), product.getArtisanId(), customerName, details, "Just now", "New");
 
                 if (inserted) {
                     Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
