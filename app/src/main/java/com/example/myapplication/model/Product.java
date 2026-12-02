@@ -12,8 +12,9 @@ public class Product implements Serializable {
     private String rating;
     private String imageUri;
     private String artisanName;
+    private boolean isDeleted;
 
-    public Product(int id, int artisanId, String name, String description, String category, String price, String rating, String imageUri, String artisanName) {
+    public Product(int id, int artisanId, String name, String description, String category, String price, String rating, String imageUri, String artisanName, boolean isDeleted) {
         this.id = id;
         this.artisanId = artisanId;
         this.name = name;
@@ -23,6 +24,11 @@ public class Product implements Serializable {
         this.rating = rating;
         this.imageUri = imageUri;
         this.artisanName = artisanName;
+        this.isDeleted = isDeleted;
+    }
+
+    public Product(int id, int artisanId, String name, String description, String category, String price, String rating, String imageUri, String artisanName) {
+        this(id, artisanId, name, description, category, price, rating, imageUri, artisanName, false);
     }
 
     public int getId() { return id; }
@@ -34,4 +40,5 @@ public class Product implements Serializable {
     public String getRating() { return rating; }
     public String getImageUri() { return imageUri; }
     public String getArtisanName() { return artisanName; }
+    public boolean isDeleted() { return isDeleted; }
 }

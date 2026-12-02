@@ -21,10 +21,20 @@ import java.util.List;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductViewHolder> {
 
+    public interface OnProductClickListener {
+        void onProductClick(Product product);
+    }
+
     private final List<Product> productList;
+    private final OnProductClickListener listener;
+
+    public ProductAdapter(List<Product> productList, OnProductClickListener listener) {
+        this.productList = new ArrayList<>(productList != null ? productList : new ArrayList<>());
+        this.listener = listener;
+    }
 
     public ProductAdapter(List<Product> productList) {
-        this.productList = new ArrayList<>(productList != null ? productList : new ArrayList<>());
+        this(productList, null);
     }
 
     public void updateList(List<Product> newProducts) {
@@ -75,9 +85,13 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
                 .into(holder.ivImage);
 
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(v.getContext(), ProductDetailsActivity.class);
-            intent.putExtra(ProductDetailsActivity.EXTRA_PRODUCT, product);
-            v.getContext().startActivity(intent);
+            if (listener != null) {
+                listener.onProductClick(product);
+            } else {
+                Intent intent = new Intent(v.getContext(), ProductDetailsActivity.class);
+                intent.putExtra(ProductDetailsActivity.EXTRA_PRODUCT, product);
+                v.getContext().startActivity(intent);
+            }
         });
     }
 

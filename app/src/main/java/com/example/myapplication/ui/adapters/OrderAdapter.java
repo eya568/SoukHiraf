@@ -113,6 +113,10 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                         Toast.makeText(context, "Order Accepted!", Toast.LENGTH_SHORT).show();
                         dialog.dismiss();
                         if (listener != null) listener.onOrderStatusUpdated();
+                    } else {
+                        Toast.makeText(context, "Cannot accept order: Product is no longer available or order was cancelled.", Toast.LENGTH_LONG).show();
+                        dialog.dismiss();
+                        if (listener != null) listener.onOrderStatusUpdated();
                     }
                 });
 
