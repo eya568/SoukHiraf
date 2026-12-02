@@ -18,6 +18,9 @@
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
         <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/secondary</item>
+        <item name="android:textColorHint">@color/sub_text</item>
+        <item name="android:fontFamily">@font/tajawal_regular</item>
     </style>
 
     <style name="SoukChipStyle" parent="Widget.Material3.Chip.Filter">

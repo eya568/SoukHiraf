@@ -23,7 +23,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "mydatabase.db";
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 7;
 
     private static final String TABLE_USERS = "users";
     private static final String TABLE_PRODUCTS = "products";
@@ -64,6 +64,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COL_PRODUCT_PRICE = "price";
     private static final String COL_PRODUCT_RATING = "rating";
     private static final String COL_PRODUCT_IMAGE_URI = "image_uri";
+    private static final String COL_PRODUCT_MIN_ORDER_QTY = "min_order_quantity";
+    private static final String COL_PRODUCT_UNIT = "unit";
+    private static final String COL_PRODUCT_LEAD_TIME = "lead_time_days";
+    private static final String COL_PRODUCT_AVAILABILITY = "availability";
+    private static final String COL_PRODUCT_WEEKLY_CAPACITY = "weekly_capacity";
+    private static final String COL_PRODUCT_DELIVERY_OPTIONS = "delivery_options";
+    private static final String COL_PRODUCT_DELIVERY_ZONES = "delivery_zones";
+    private static final String COL_PRODUCT_DELIVERY_FEE = "delivery_fee";
+    private static final String COL_PRODUCT_MATERIALS = "materials_or_ingredients";
 
 
     // ---  ORDERS COLUMNS ---
@@ -139,6 +148,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         COL_PRODUCT_PRICE + " TEXT, " +
                         COL_PRODUCT_RATING + " TEXT, " +
                         COL_PRODUCT_IMAGE_URI + " TEXT, " +
+                        COL_PRODUCT_MIN_ORDER_QTY + " INTEGER DEFAULT 1, " +
+                        COL_PRODUCT_UNIT + " TEXT DEFAULT 'piece', " +
+                        COL_PRODUCT_LEAD_TIME + " INTEGER DEFAULT 0, " +
+                        COL_PRODUCT_AVAILABILITY + " TEXT DEFAULT 'IN_STOCK', " +
+                        COL_PRODUCT_WEEKLY_CAPACITY + " INTEGER DEFAULT 0, " +
+                        COL_PRODUCT_DELIVERY_OPTIONS + " TEXT DEFAULT 'BOTH', " +
+                        COL_PRODUCT_DELIVERY_ZONES + " TEXT, " +
+                        COL_PRODUCT_DELIVERY_FEE + " REAL DEFAULT 0.0, " +
+                        COL_PRODUCT_MATERIALS + " TEXT, " +
                         "is_deleted INTEGER DEFAULT 0, " +
                         "deleted_at TEXT)"
         );
@@ -195,6 +213,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < 5) {
             try { db.execSQL("ALTER TABLE " + TABLE_ORDERS + " ADD COLUMN " + COL_ORDER_PRODUCT_ID + " INTEGER"); } catch (Exception ignored) {}
+        }
+        if (oldVersion < 7) {
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_MIN_ORDER_QTY + " INTEGER DEFAULT 1"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_UNIT + " TEXT DEFAULT 'piece'"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_LEAD_TIME + " INTEGER DEFAULT 0"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_AVAILABILITY + " TEXT DEFAULT 'IN_STOCK'"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_WEEKLY_CAPACITY + " INTEGER DEFAULT 0"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_DELIVERY_OPTIONS + " TEXT DEFAULT 'BOTH'"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_DELIVERY_ZONES + " TEXT"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_DELIVERY_FEE + " REAL DEFAULT 0.0"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_MATERIALS + " TEXT"); } catch (Exception ignored) {}
         }
 
         DatabaseSeeder.seedDatabase(db);
@@ -414,7 +443,128 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    private Product mapCursorToProduct(Cursor cursor) {
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
+        int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
+        String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
+        String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
+        String category = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
+        String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
+        String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
+        String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
+
+        int isDeletedIdx = cursor.getColumnIndex("is_deleted");
+        boolean isDeleted = isDeletedIdx != -1 && cursor.getInt(isDeletedIdx) == 1;
+
+        int artisanNameIdx = cursor.getColumnIndex(COLUMN_SHOP_NAME);
+        String artisanName = artisanNameIdx != -1 ? cursor.getString(artisanNameIdx) : null;
+
+        int minQtyIdx = cursor.getColumnIndex(COL_PRODUCT_MIN_ORDER_QTY);
+        int minOrderQuantity = minQtyIdx != -1 ? cursor.getInt(minQtyIdx) : 1;
+
+        int unitIdx = cursor.getColumnIndex(COL_PRODUCT_UNIT);
+        String unit = unitIdx != -1 ? cursor.getString(unitIdx) : "piece";
+
+        int leadTimeIdx = cursor.getColumnIndex(COL_PRODUCT_LEAD_TIME);
+        int leadTimeDays = leadTimeIdx != -1 ? cursor.getInt(leadTimeIdx) : 0;
+
+        int availabilityIdx = cursor.getColumnIndex(COL_PRODUCT_AVAILABILITY);
+        String availability = availabilityIdx != -1 ? cursor.getString(availabilityIdx) : "IN_STOCK";
+
+        int capIdx = cursor.getColumnIndex(COL_PRODUCT_WEEKLY_CAPACITY);
+        int weeklyCapacity = capIdx != -1 ? cursor.getInt(capIdx) : 0;
+
+        int delOptIdx = cursor.getColumnIndex(COL_PRODUCT_DELIVERY_OPTIONS);
+        String deliveryOptions = delOptIdx != -1 ? cursor.getString(delOptIdx) : "BOTH";
+
+        int zonesIdx = cursor.getColumnIndex(COL_PRODUCT_DELIVERY_ZONES);
+        String deliveryZones = zonesIdx != -1 ? cursor.getString(zonesIdx) : "";
+
+        int feeIdx = cursor.getColumnIndex(COL_PRODUCT_DELIVERY_FEE);
+        double deliveryFee = feeIdx != -1 ? cursor.getDouble(feeIdx) : 0.0;
+
+        int matIdx = cursor.getColumnIndex(COL_PRODUCT_MATERIALS);
+        String materials = matIdx != -1 ? cursor.getString(matIdx) : "";
+
+        return new Product(id, artisanId, name, description, category, price, rating, imageUri, artisanName, isDeleted,
+                minOrderQuantity, unit, leadTimeDays, availability, weeklyCapacity, deliveryOptions, deliveryZones, deliveryFee, materials);
+    }
+
+    public int getWeeklyOrderedQuantity(int productId) {
+        int totalQty = 0;
+        Cursor cursor = database.rawQuery(
+                "SELECT " + COL_ORDER_DETAILS + " FROM " + TABLE_ORDERS +
+                        " WHERE " + COL_ORDER_PRODUCT_ID + " = ?" +
+                        " AND UPPER(" + COL_ORDER_STATUS + ") NOT IN ('CANCELLED', 'REJECTED')",
+                new String[]{String.valueOf(productId)}
+        );
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    String details = cursor.getString(0);
+                    if (details != null && !details.isEmpty()) {
+                        int xIndex = details.indexOf("×");
+                        if (xIndex == -1) xIndex = details.indexOf("x");
+                        if (xIndex > 0) {
+                            try {
+                                totalQty += Integer.parseInt(details.substring(0, xIndex).trim());
+                            } catch (NumberFormatException ignored) {}
+                        }
+                    }
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return totalQty;
+    }
+
     // ---  INSERT PRODUCT ---
+
+    public boolean insertProduct(
+            int artisanId, String name, String description, String category,
+            String price, String rating, String imageUri,
+            int minOrderQuantity, String unit, int leadTimeDays, String availability,
+            int weeklyCapacity, String deliveryOptions, String deliveryZones, double deliveryFee,
+            String materialsOrIngredients
+    ) {
+        Cursor cursor = database.rawQuery(
+                "SELECT 1 FROM " + TABLE_USERS +
+                        " WHERE " + COLUMN_ID + " = ?" +
+                        " AND LOWER(" + COLUMN_ROLE + ") = ?",
+                new String[]{String.valueOf(artisanId), ROLE_ARTISAN}
+        );
+        boolean isArtisan;
+        try {
+            isArtisan = cursor.moveToFirst();
+        } finally {
+            cursor.close();
+        }
+        if (!isArtisan) {
+            return false;
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(COL_PRODUCT_ARTISAN_ID, artisanId);
+        values.put(COL_PRODUCT_NAME, name);
+        values.put(COL_PRODUCT_DESCRIPTION, description);
+        values.put(COL_PRODUCT_CATEGORY, category);
+        values.put(COL_PRODUCT_PRICE, price);
+        values.put(COL_PRODUCT_RATING, rating);
+        values.put(COL_PRODUCT_IMAGE_URI, imageUri);
+        values.put(COL_PRODUCT_MIN_ORDER_QTY, minOrderQuantity);
+        values.put(COL_PRODUCT_UNIT, unit);
+        values.put(COL_PRODUCT_LEAD_TIME, leadTimeDays);
+        values.put(COL_PRODUCT_AVAILABILITY, availability);
+        values.put(COL_PRODUCT_WEEKLY_CAPACITY, weeklyCapacity);
+        values.put(COL_PRODUCT_DELIVERY_OPTIONS, deliveryOptions);
+        values.put(COL_PRODUCT_DELIVERY_ZONES, deliveryZones);
+        values.put(COL_PRODUCT_DELIVERY_FEE, deliveryFee);
+        values.put(COL_PRODUCT_MATERIALS, materialsOrIngredients);
+
+        long result = database.insert(TABLE_PRODUCTS, null, values);
+        return result != -1;
+    }
 
     public boolean insertProduct(
             int artisanId,
@@ -425,118 +575,32 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             String rating,
             String imageUri
     ) {
-
-        // Verify that the ID belongs to an artisan.
-        Cursor cursor = database.rawQuery(
-                "SELECT 1 FROM " + TABLE_USERS +
-                        " WHERE " + COLUMN_ID + " = ?" +
-                        " AND LOWER(" + COLUMN_ROLE + ") = ?",
-                new String[]{
-                        String.valueOf(artisanId),
-                        ROLE_ARTISAN
-                }
-        );
-
-        boolean isArtisan;
-
-        try {
-            isArtisan = cursor.moveToFirst();
-
-        } finally {
-            cursor.close();
-        }
-
-        if (!isArtisan) {
-            return false;
-        }
-
-        ContentValues values = new ContentValues();
-
-        values.put(COL_PRODUCT_ARTISAN_ID, artisanId);
-        values.put(COL_PRODUCT_NAME, name);
-        values.put(COL_PRODUCT_DESCRIPTION, description);
-        values.put(COL_PRODUCT_CATEGORY, category);
-        values.put(COL_PRODUCT_PRICE, price);
-        values.put(COL_PRODUCT_RATING, rating);
-        values.put(COL_PRODUCT_IMAGE_URI, imageUri);
-
-        long result = database.insert(TABLE_PRODUCTS, null, values);
-
-        return result != -1;
+        return insertProduct(artisanId, name, description, category, price, rating, imageUri,
+                1, "piece", 0, "IN_STOCK", 0, "BOTH", "", 0.0, "");
     }
 
     // ---  GET ALL PRODUCTS ---
 
     public List<Product> getAllProducts() {
-
         List<Product> productList = new ArrayList<>();
-
         String query =
                 "SELECT p.*, u." + COLUMN_SHOP_NAME +
                         " FROM " + TABLE_PRODUCTS + " p" +
                         " INNER JOIN " + TABLE_USERS + " u" +
-                        " ON p." + COL_PRODUCT_ARTISAN_ID +
-                        " = u." + COLUMN_ID +
+                        " ON p." + COL_PRODUCT_ARTISAN_ID + " = u." + COLUMN_ID +
                         " WHERE LOWER(u." + COLUMN_ROLE + ") = ?" +
                         " AND (p.is_deleted = 0 OR p.is_deleted IS NULL)";
 
-        Cursor cursor = database.rawQuery(
-                query,
-                new String[]{ROLE_ARTISAN}
-        );
-
+        Cursor cursor = database.rawQuery(query, new String[]{ROLE_ARTISAN});
         try {
             if (cursor.moveToFirst()) {
-
                 do {
-                    int id = cursor.getInt(
-                            cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
-
-                    int artisanId = cursor.getInt(
-                            cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
-
-                    String name = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
-
-                    String description = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
-
-                    String category = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
-
-                    String price = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
-
-                    String rating = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
-
-                    String imageUri = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
-
-                    String artisanName = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
-
-                    Product product = new Product(
-                            id,
-                            artisanId,
-                            name,
-                            description,
-                            category,
-                            price,
-                            rating,
-                            imageUri,
-                            artisanName
-                    );
-
-                    productList.add(product);
-
+                    productList.add(mapCursorToProduct(cursor));
                 } while (cursor.moveToNext());
             }
-
         } finally {
-            cursor.close();
+            if (cursor != null) cursor.close();
         }
-
         return productList;
     }
 
@@ -548,59 +612,36 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         String searchTag = category.trim().toLowerCase(Locale.ROOT);
-        if (searchTag.contains("baking")) {
-            searchTag = "baking";
-        } else if (searchTag.contains("wood")) {
-            searchTag = "wood";
-        } else if (searchTag.contains("art")) {
-            searchTag = "art";
-        } else if (searchTag.contains("candle")) {
-            searchTag = "candle";
-        } else if (searchTag.contains("ceramic")) {
-            searchTag = "ceramic";
-        } else if (searchTag.contains("textile")) {
-            searchTag = "textile";
-        } else if (searchTag.contains("jewel")) {
-            searchTag = "jewel";
-        }
+        if (searchTag.contains("baking")) searchTag = "baking";
+        else if (searchTag.contains("wood")) searchTag = "wood";
+        else if (searchTag.contains("art")) searchTag = "art";
+        else if (searchTag.contains("candle")) searchTag = "candle";
+        else if (searchTag.contains("ceramic")) searchTag = "ceramic";
+        else if (searchTag.contains("textile")) searchTag = "textile";
+        else if (searchTag.contains("jewel")) searchTag = "jewel";
 
         List<Product> productList = new ArrayList<>();
         String query =
                 "SELECT p.*, u." + COLUMN_SHOP_NAME +
                         " FROM " + TABLE_PRODUCTS + " p" +
                         " INNER JOIN " + TABLE_USERS + " u" +
-                        " ON p." + COL_PRODUCT_ARTISAN_ID +
-                        " = u." + COLUMN_ID +
+                        " ON p." + COL_PRODUCT_ARTISAN_ID + " = u." + COLUMN_ID +
                         " WHERE LOWER(u." + COLUMN_ROLE + ") = ?" +
                         " AND (p.is_deleted = 0 OR p.is_deleted IS NULL)" +
                         " AND (LOWER(p." + COL_PRODUCT_CATEGORY + ") LIKE ?" +
                         " OR LOWER(p." + COL_PRODUCT_NAME + ") LIKE ?)";
 
         String filterParam = "%" + searchTag + "%";
-        Cursor cursor = database.rawQuery(
-                query,
-                new String[]{ROLE_ARTISAN, filterParam, filterParam}
-        );
+        Cursor cursor = database.rawQuery(query, new String[]{ROLE_ARTISAN, filterParam, filterParam});
 
         try {
             if (cursor.moveToFirst()) {
                 do {
-                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
-                    int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
-                    String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
-                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
-                    String cat = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
-                    String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
-                    String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
-                    String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
-                    String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
-
-                    Product product = new Product(id, artisanId, name, description, cat, price, rating, imageUri, artisanName);
-                    productList.add(product);
+                    productList.add(mapCursorToProduct(cursor));
                 } while (cursor.moveToNext());
             }
         } finally {
-            cursor.close();
+            if (cursor != null) cursor.close();
         }
         return productList;
     }
@@ -625,22 +666,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try {
             if (cursor.moveToFirst()) {
                 do {
-                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
-                    int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
-                    String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
-                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
-                    String cat = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
-                    String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
-                    String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
-                    String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
-                    String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
-
-                    Product product = new Product(id, artisanId, name, description, cat, price, rating, imageUri, artisanName);
-                    productList.add(product);
+                    productList.add(mapCursorToProduct(cursor));
                 } while (cursor.moveToNext());
             }
         } finally {
-            cursor.close();
+            if (cursor != null) cursor.close();
         }
         return productList;
     }
@@ -658,17 +688,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         Cursor cursor = database.rawQuery(query, new String[]{String.valueOf(productId)});
         try {
             if (cursor.moveToFirst()) {
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
-                int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
-                String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
-                String category = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
-                String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
-                String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
-                String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
-                String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
-
-                return new Product(id, artisanId, name, description, category, price, rating, imageUri, artisanName);
+                return mapCursorToProduct(cursor);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -697,10 +717,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    public boolean updateProduct(int productId, int artisanId, String name, String description, String category, String price, String rating, String imageUri) {
+    public boolean updateProduct(
+            int productId, int artisanId, String name, String description, String category,
+            String price, String rating, String imageUri,
+            int minOrderQuantity, String unit, int leadTimeDays, String availability,
+            int weeklyCapacity, String deliveryOptions, String deliveryZones, double deliveryFee,
+            String materialsOrIngredients
+    ) {
         if (isProductDeleted(productId)) {
             return false;
         }
+
         ContentValues values = new ContentValues();
         values.put(COL_PRODUCT_NAME, name);
         values.put(COL_PRODUCT_DESCRIPTION, description);
@@ -708,9 +735,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_PRODUCT_PRICE, price);
         if (rating != null) values.put(COL_PRODUCT_RATING, rating);
         if (imageUri != null) values.put(COL_PRODUCT_IMAGE_URI, imageUri);
+        values.put(COL_PRODUCT_MIN_ORDER_QTY, minOrderQuantity);
+        values.put(COL_PRODUCT_UNIT, unit);
+        values.put(COL_PRODUCT_LEAD_TIME, leadTimeDays);
+        values.put(COL_PRODUCT_AVAILABILITY, availability);
+        values.put(COL_PRODUCT_WEEKLY_CAPACITY, weeklyCapacity);
+        values.put(COL_PRODUCT_DELIVERY_OPTIONS, deliveryOptions);
+        values.put(COL_PRODUCT_DELIVERY_ZONES, deliveryZones);
+        values.put(COL_PRODUCT_DELIVERY_FEE, deliveryFee);
+        values.put(COL_PRODUCT_MATERIALS, materialsOrIngredients);
 
         int rows = database.update(TABLE_PRODUCTS, values, COL_PRODUCT_ID + " = ? AND " + COL_PRODUCT_ARTISAN_ID + " = ?", new String[]{String.valueOf(productId), String.valueOf(artisanId)});
         return rows > 0;
+    }
+
+    public boolean updateProduct(int productId, int artisanId, String name, String description, String category, String price, String rating, String imageUri) {
+        return updateProduct(productId, artisanId, name, description, category, price, rating, imageUri,
+                1, "piece", 0, "IN_STOCK", 0, "BOTH", "", 0.0, "");
     }
 
     public boolean softDeleteProduct(int productId, int artisanId) {
@@ -1096,25 +1137,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try {
             if (cursor.moveToFirst()) {
                 do {
-                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
-                    int artId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
-                    String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
-                    String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
-                    String category = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
-                    String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
-                    String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
-                    String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
-                    boolean isDel = false;
-                    try {
-                        isDel = cursor.getInt(cursor.getColumnIndexOrThrow("is_deleted")) == 1;
-                    } catch (Exception ignored) {}
-
-                    Product product = new Product(id, artId, name, description, category, price, rating, imageUri, null, isDel);
-                    productList.add(product);
+                    productList.add(mapCursorToProduct(cursor));
                 } while (cursor.moveToNext());
             }
         } finally {
-            cursor.close();
+            if (cursor != null) cursor.close();
         }
 
         return productList;

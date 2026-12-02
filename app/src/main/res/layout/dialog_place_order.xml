@@ -172,6 +172,54 @@
                 android:text="Monthly" />
         </com.google.android.material.chip.ChipGroup>
 
+        <!-- Delivery Option Selection -->
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_marginTop="20dp"
+            android:text="@string/delivery_options" />
+
+        <RadioGroup
+            android:id="@+id/radioGroupDelivery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <RadioButton
+                android:id="@+id/radioPickup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/delivery_pickup" />
+
+            <RadioButton
+                android:id="@+id/radioDelivery"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:text="@string/delivery_delivery" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/tvOrderDeliveryFee"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/tajawal_regular"
+            tools:text="Delivery Fee: 5.00 DT"
+            android:textColor="@color/sub_text"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvEstimatedReadyDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/tajawal_bold"
+            tools:text="Estimated Ready Date: 20 May 2024"
+            android:textColor="@color/primary"
+            android:textSize="14sp" />
+
         <!-- Special Notes / Instructions -->
         <TextView
             style="@style/FieldLabel"

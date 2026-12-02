@@ -6,9 +6,12 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,6 +25,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
@@ -49,9 +53,7 @@ public class ProductsFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        
-        // --- LOGIC: Image Picker Result Handling ---
-        // Registers activity result launcher to receive selected image URIs and grant read permissions.
+
         pickMultipleImagesLauncher = registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(), uris -> {
             if (uris != null && !uris.isEmpty()) {
                 for (Uri uri : uris) {
@@ -79,12 +81,10 @@ public class ProductsFragment extends Fragment {
         recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
 
         DatabaseHelper db = DatabaseHelper.getInstance(requireContext());
-        
-        // --- LOGIC: Resolve Artisan ID and Ownership ---
+
         int artisanId = resolveArtisanId(db);
         boolean isOwnProfile = isOwnProfile(db, artisanId);
 
-        // --- LOGIC: Setup Status Chip Group for Owner ---
         if (isOwnProfile && chipGroupStatus != null) {
             chipGroupStatus.setVisibility(View.VISIBLE);
             chipGroupStatus.setOnCheckedChangeListener((group, checkedId) -> {
@@ -95,15 +95,11 @@ public class ProductsFragment extends Fragment {
             chipGroupStatus.setVisibility(View.GONE);
         }
 
-        // --- LOGIC: Initial Product Loading ---
         loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
 
         return view;
     }
 
-    /**
-     * Helper to resolve the target Artisan ID from Intent or active Session.
-     */
     private int resolveArtisanId(DatabaseHelper db) {
         int artisanId = 0;
         if (getActivity() != null && getActivity().getIntent() != null) {
@@ -116,19 +112,12 @@ public class ProductsFragment extends Fragment {
         return artisanId;
     }
 
-    /**
-     * Helper to check if the logged-in user owns this profile.
-     */
     private boolean isOwnProfile(DatabaseHelper db, int artisanId) {
         SessionManager session = new SessionManager(requireContext());
         int currentUserId = db.getUserId(session.getUserEmail());
         return (artisanId == currentUserId);
     }
 
-    /**
-     * --- LOGIC: Load and Display Products ---
-     * Queries SQLite DB for active or archived products and configures the adapter accordingly.
-     */
     private void loadProducts(DatabaseHelper db, int artisanId, boolean isOwnProfile, RecyclerView recyclerView, TextView tvEmpty) {
         List<Product> products = db.getProductsByArtisanId(artisanId, showingArchived);
 
@@ -144,7 +133,6 @@ public class ProductsFragment extends Fragment {
 
             ProductAdapter adapter;
             if (isOwnProfile) {
-                // Owner click listener: opens edit/delete options dialog
                 adapter = new ProductAdapter(products, product -> {
                     if (showingArchived) {
                         showArchivedProductDialog(product, artisanId, recyclerView, tvEmpty, db, isOwnProfile);
@@ -153,7 +141,6 @@ public class ProductsFragment extends Fragment {
                     }
                 });
             } else {
-                // Customer click listener: navigates to product details
                 adapter = new ProductAdapter(products, product -> {
                     Intent intent = new Intent(getContext(), ProductDetailsActivity.class);
                     intent.putExtra(ProductDetailsActivity.EXTRA_PRODUCT, product);
@@ -174,14 +161,9 @@ public class ProductsFragment extends Fragment {
         }
     }
 
-    /**
-     * --- LOGIC: Active Product Management Dialog ---
-     * Allows owner to choose between Editing or Soft Deleting an active product.
-     */
     private void showActiveProductDialog(Product product, int artisanId, RecyclerView recyclerView, TextView tvEmpty, DatabaseHelper db, boolean isOwnProfile) {
         if (getContext() == null) return;
 
-        // Freshness check against DB
         if (db.isProductDeleted(product.getId())) {
             Toast.makeText(getContext(), R.string.product_already_deleted, Toast.LENGTH_SHORT).show();
             loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
@@ -204,12 +186,10 @@ public class ProductsFragment extends Fragment {
                             loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
                             return;
                         }
-                        // Confirmation dialog for soft deletion
                         new AlertDialog.Builder(requireContext())
                                 .setTitle(R.string.delete_product_confirm_title)
                                 .setMessage(R.string.delete_product_confirm_message)
                                 .setPositiveButton(R.string.delete_product, (d, w) -> {
-                                    // --- LOGIC: DB Soft Delete execution ---
                                     boolean success = db.softDeleteProduct(product.getId(), artisanId);
                                     if (success) {
                                         Toast.makeText(getContext(), R.string.product_deleted_successfully, Toast.LENGTH_SHORT).show();
@@ -226,22 +206,17 @@ public class ProductsFragment extends Fragment {
                 .show();
     }
 
-    /**
-     * --- LOGIC: Archived Product Management Dialog ---
-     * Allows owner to restore an archived product.
-     */
     private void showArchivedProductDialog(Product product, int artisanId, RecyclerView recyclerView, TextView tvEmpty, DatabaseHelper db, boolean isOwnProfile) {
         if (getContext() == null) return;
 
         new AlertDialog.Builder(requireContext())
-                .setTitle(product.getName() + " (" + getString(R.string.archived_products) + ")")
+                .setTitle(product.getName() + " (" + getString(R.string.archived) + ")")
                 .setItems(new CharSequence[]{getString(R.string.restore_product)}, (dialog, which) -> {
                     if (which == 0) {
                         new AlertDialog.Builder(requireContext())
                                 .setTitle(R.string.restore_product_confirm_title)
                                 .setMessage(R.string.restore_product_confirm_message)
                                 .setPositiveButton(R.string.restore_product, (d, w) -> {
-                                    // --- LOGIC: DB Restore execution ---
                                     boolean success = db.restoreProduct(product.getId(), artisanId);
                                     if (success) {
                                         Toast.makeText(getContext(), R.string.product_restored_successfully, Toast.LENGTH_SHORT).show();
@@ -258,9 +233,6 @@ public class ProductsFragment extends Fragment {
                 .show();
     }
 
-    /**
-     * Renders selected image thumbnails dynamically inside the image preview container.
-     */
     private void renderImagePreviews() {
         if (llImagePreviewsRef == null) return;
 
@@ -274,7 +246,11 @@ public class ProductsFragment extends Fragment {
             ImageView ivThumb = thumbView.findViewById(R.id.ivThumb);
             ImageView btnRemove = thumbView.findViewById(R.id.btnRemoveThumb);
 
-            ivThumb.setImageURI(selectedImageUris.get(index));
+            Glide.with(this)
+                    .load(selectedImageUris.get(index))
+                    .placeholder(R.drawable.placeholder_image)
+                    .error(R.drawable.placeholder_image)
+                    .into(ivThumb);
 
             btnRemove.setOnClickListener(v -> {
                 selectedImageUris.remove(index);
@@ -285,11 +261,6 @@ public class ProductsFragment extends Fragment {
         }
     }
 
-    /**
-     * --- LOGIC: Add Product Bottom Sheet ---
-     * Captures user input, validates fields, formats price, constructs image URI list,
-     * and executes DB insertion.
-     */
     private void showAddProductDialog(int artisanId, RecyclerView recyclerView, TextView tvEmpty, DatabaseHelper db) {
         if (getContext() == null) return;
         selectedImageUris.clear();
@@ -305,24 +276,60 @@ public class ProductsFragment extends Fragment {
         LinearLayout llPreviews = view.findViewById(R.id.llImagePreviews);
         MaterialButton btnSelectImage = view.findViewById(R.id.btnSelectImage);
         ChipGroup chipGroupCategory = view.findViewById(R.id.chipGroupCategory);
+
+        EditText etMinOrderQty = view.findViewById(R.id.etMinOrderQty);
+        Spinner spinnerUnit = view.findViewById(R.id.spinnerUnit);
+        EditText etLeadTime = view.findViewById(R.id.etLeadTime);
+        Spinner spinnerAvailability = view.findViewById(R.id.spinnerAvailability);
+        EditText etWeeklyCapacity = view.findViewById(R.id.etWeeklyCapacity);
+        Spinner spinnerDeliveryOptions = view.findViewById(R.id.spinnerDeliveryOptions);
+        EditText etDeliveryZones = view.findViewById(R.id.etDeliveryZones);
+        EditText etDeliveryFee = view.findViewById(R.id.etDeliveryFee);
+        EditText etMaterials = view.findViewById(R.id.etMaterials);
+
         MaterialButton btnSave = view.findViewById(R.id.btnSaveProduct);
+
+        String[] units = {"piece", "dozen", "kg", "box"};
+        ArrayAdapter<String> unitAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, units);
+        unitAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        if (spinnerUnit != null) spinnerUnit.setAdapter(unitAdapter);
+
+        String[] availabilities = {"IN_STOCK", "MADE_TO_ORDER", "LIMITED"};
+        ArrayAdapter<String> availAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, availabilities);
+        availAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        if (spinnerAvailability != null) {
+            spinnerAvailability.setAdapter(availAdapter);
+            spinnerAvailability.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                    if ("LIMITED".equalsIgnoreCase(availabilities[position]) && etWeeklyCapacity != null) {
+                        etWeeklyCapacity.setVisibility(View.VISIBLE);
+                    } else if (etWeeklyCapacity != null) {
+                        etWeeklyCapacity.setVisibility(View.GONE);
+                    }
+                }
+                @Override public void onNothingSelected(AdapterView<?> parent) {}
+            });
+        }
+
+        String[] deliveryOpts = {"BOTH", "PICKUP", "DELIVERY"};
+        ArrayAdapter<String> delAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, deliveryOpts);
+        delAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        if (spinnerDeliveryOptions != null) spinnerDeliveryOptions.setAdapter(delAdapter);
 
         llImagePreviewsRef = llPreviews;
 
-        // Trigger image selection launcher
         btnSelectImage.setOnClickListener(v -> pickMultipleImagesLauncher.launch(
                 new PickVisualMediaRequest.Builder()
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                         .build()
         ));
 
-        // Save button action logic
         btnSave.setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
             String description = etDescription.getText().toString().trim();
             String rawPrice = etPrice.getText().toString().trim();
 
-            // --- LOGIC: Input Validation ---
             boolean isNameValid = ValidationUtils.checkField(
                     etName, ValidationUtils.isValidText(name), getString(R.string.brand_name_required));
             boolean isPriceValid = ValidationUtils.checkField(
@@ -336,7 +343,59 @@ public class ProductsFragment extends Fragment {
                 return;
             }
 
-            // --- LOGIC: Format Price ---
+            int minOrderQty = 1;
+            try {
+                if (etMinOrderQty != null && !etMinOrderQty.getText().toString().trim().isEmpty()) {
+                    minOrderQty = Integer.parseInt(etMinOrderQty.getText().toString().trim());
+                }
+            } catch (Exception ignored) {}
+            if (minOrderQty < 1) {
+                if (etMinOrderQty != null) etMinOrderQty.setError(getString(R.string.error_invalid_number));
+                return;
+            }
+
+            int leadTime = 0;
+            try {
+                if (etLeadTime != null && !etLeadTime.getText().toString().trim().isEmpty()) {
+                    leadTime = Integer.parseInt(etLeadTime.getText().toString().trim());
+                }
+            } catch (Exception ignored) {}
+            if (leadTime < 0) {
+                if (etLeadTime != null) etLeadTime.setError(getString(R.string.error_invalid_number));
+                return;
+            }
+
+            String unit = spinnerUnit != null ? units[spinnerUnit.getSelectedItemPosition()] : "piece";
+            String availability = spinnerAvailability != null ? availabilities[spinnerAvailability.getSelectedItemPosition()] : "IN_STOCK";
+            String deliveryOption = spinnerDeliveryOptions != null ? deliveryOpts[spinnerDeliveryOptions.getSelectedItemPosition()] : "BOTH";
+
+            int weeklyCap = 0;
+            if ("LIMITED".equalsIgnoreCase(availability)) {
+                try {
+                    if (etWeeklyCapacity != null && !etWeeklyCapacity.getText().toString().trim().isEmpty()) {
+                        weeklyCap = Integer.parseInt(etWeeklyCapacity.getText().toString().trim());
+                    }
+                } catch (Exception ignored) {}
+                if (weeklyCap <= 0) {
+                    if (etWeeklyCapacity != null) etWeeklyCapacity.setError(getString(R.string.error_invalid_number));
+                    return;
+                }
+            }
+
+            double deliveryFee = 0.0;
+            try {
+                if (etDeliveryFee != null && !etDeliveryFee.getText().toString().trim().isEmpty()) {
+                    deliveryFee = Double.parseDouble(etDeliveryFee.getText().toString().trim());
+                }
+            } catch (Exception ignored) {}
+            if (deliveryFee < 0.0) {
+                if (etDeliveryFee != null) etDeliveryFee.setError(getString(R.string.error_invalid_number));
+                return;
+            }
+
+            String deliveryZones = etDeliveryZones != null ? etDeliveryZones.getText().toString().trim() : "";
+            String materials = etMaterials != null ? etMaterials.getText().toString().trim() : "";
+
             String price;
             try {
                 float floatPrice = Float.parseFloat(rawPrice);
@@ -345,7 +404,6 @@ public class ProductsFragment extends Fragment {
                 price = rawPrice + " DT+";
             }
 
-            // --- LOGIC: Get Category ---
             String category = "Baking";
             int checkedChipId = chipGroupCategory.getCheckedChipId();
             if (checkedChipId != View.NO_ID) {
@@ -353,16 +411,16 @@ public class ProductsFragment extends Fragment {
                 if (chip != null) category = chip.getText().toString();
             }
 
-            // --- LOGIC: Build Comma-separated Image URIs ---
             StringBuilder uriString = new StringBuilder();
             for (Uri uri : selectedImageUris) {
                 if (uriString.length() > 0) uriString.append(",");
                 uriString.append(uri.toString());
             }
 
-            // --- LOGIC: Database Insertion Execution ---
             boolean success = db.insertProduct(artisanId, name, description,
-                    category, price, "New", uriString.toString());
+                    category, price, "New", uriString.toString(),
+                    minOrderQty, unit, leadTime, availability,
+                    weeklyCap, deliveryOption, deliveryZones, deliveryFee, materials);
 
             if (success) {
                 Toast.makeText(getContext(), R.string.product_added_success, Toast.LENGTH_SHORT).show();
@@ -375,18 +433,19 @@ public class ProductsFragment extends Fragment {
         });
     }
 
-    /**
-     * --- LOGIC: Edit Product Bottom Sheet ---
-     * Pre-populates existing product details, validates changes, and executes DB update.
-     */
     private void showEditProductDialog(Product product, int artisanId, RecyclerView recyclerView, TextView tvEmpty, DatabaseHelper db, boolean isOwnProfile) {
         if (getContext() == null) return;
-        selectedImageUris.clear();
+
+        Product dbProd = db.getProductById(product.getId());
+        final Product targetProduct = (dbProd != null) ? dbProd : product;
 
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
         View view = getLayoutInflater().inflate(R.layout.dialog_add_product, null);
         dialog.setContentView(view);
         dialog.show();
+
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        if (tvTitle != null) tvTitle.setText(R.string.edit_product);
 
         EditText etName = view.findViewById(R.id.etProductName);
         EditText etDescription = view.findViewById(R.id.etProductDescription);
@@ -394,15 +453,118 @@ public class ProductsFragment extends Fragment {
         LinearLayout llPreviews = view.findViewById(R.id.llImagePreviews);
         MaterialButton btnSelectImage = view.findViewById(R.id.btnSelectImage);
         ChipGroup chipGroupCategory = view.findViewById(R.id.chipGroupCategory);
+
+        EditText etMinOrderQty = view.findViewById(R.id.etMinOrderQty);
+        Spinner spinnerUnit = view.findViewById(R.id.spinnerUnit);
+        EditText etLeadTime = view.findViewById(R.id.etLeadTime);
+        Spinner spinnerAvailability = view.findViewById(R.id.spinnerAvailability);
+        EditText etWeeklyCapacity = view.findViewById(R.id.etWeeklyCapacity);
+        Spinner spinnerDeliveryOptions = view.findViewById(R.id.spinnerDeliveryOptions);
+        EditText etDeliveryZones = view.findViewById(R.id.etDeliveryZones);
+        EditText etDeliveryFee = view.findViewById(R.id.etDeliveryFee);
+        EditText etMaterials = view.findViewById(R.id.etMaterials);
+
         MaterialButton btnSave = view.findViewById(R.id.btnSaveProduct);
 
+        String[] units = {"piece", "dozen", "kg", "box"};
+        ArrayAdapter<String> unitAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, units);
+        unitAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        if (spinnerUnit != null) spinnerUnit.setAdapter(unitAdapter);
+
+        String[] availabilities = {"IN_STOCK", "MADE_TO_ORDER", "LIMITED"};
+        ArrayAdapter<String> availAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, availabilities);
+        availAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        if (spinnerAvailability != null) {
+            spinnerAvailability.setAdapter(availAdapter);
+            spinnerAvailability.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                    if ("LIMITED".equalsIgnoreCase(availabilities[position]) && etWeeklyCapacity != null) {
+                        etWeeklyCapacity.setVisibility(View.VISIBLE);
+                    } else if (etWeeklyCapacity != null) {
+                        etWeeklyCapacity.setVisibility(View.GONE);
+                    }
+                }
+                @Override public void onNothingSelected(AdapterView<?> parent) {}
+            });
+        }
+
+        String[] deliveryOpts = {"BOTH", "PICKUP", "DELIVERY"};
+        ArrayAdapter<String> delAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, deliveryOpts);
+        delAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        if (spinnerDeliveryOptions != null) spinnerDeliveryOptions.setAdapter(delAdapter);
+
         // Pre-populate fields
-        etName.setText(product.getName());
-        etDescription.setText(product.getDescription());
-        if (product.getPrice() != null) {
-            String p = product.getPrice().replace("DT+", "").replace("DT", "").trim();
+        etName.setText(targetProduct.getName());
+        etDescription.setText(targetProduct.getDescription());
+        if (targetProduct.getPrice() != null) {
+            String p = targetProduct.getPrice().replace("DT+", "").replace("DT", "").trim();
             etPrice.setText(p);
         }
+        if (etMinOrderQty != null) etMinOrderQty.setText(String.valueOf(targetProduct.getMinOrderQuantity()));
+        if (etLeadTime != null) etLeadTime.setText(String.valueOf(targetProduct.getLeadTimeDays()));
+        if (etWeeklyCapacity != null) etWeeklyCapacity.setText(String.valueOf(targetProduct.getWeeklyCapacity()));
+        if (etDeliveryZones != null) etDeliveryZones.setText(targetProduct.getDeliveryZones());
+        if (etDeliveryFee != null) etDeliveryFee.setText(String.valueOf(targetProduct.getDeliveryFee()));
+        if (etMaterials != null) etMaterials.setText(targetProduct.getMaterialsOrIngredients());
+
+        // Pre-select Category Chip
+        if (chipGroupCategory != null && targetProduct.getCategory() != null) {
+            for (int i = 0; i < chipGroupCategory.getChildCount(); i++) {
+                View child = chipGroupCategory.getChildAt(i);
+                if (child instanceof Chip) {
+                    Chip chip = (Chip) child;
+                    if (chip.getText().toString().equalsIgnoreCase(targetProduct.getCategory())) {
+                        chip.setChecked(true);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Pre-select Spinners
+        if (spinnerUnit != null) {
+            for (int i = 0; i < units.length; i++) {
+                if (units[i].equalsIgnoreCase(targetProduct.getUnit())) {
+                    spinnerUnit.setSelection(i);
+                    break;
+                }
+            }
+        }
+        if (spinnerAvailability != null) {
+            for (int i = 0; i < availabilities.length; i++) {
+                if (availabilities[i].equalsIgnoreCase(targetProduct.getAvailability())) {
+                    spinnerAvailability.setSelection(i);
+                    if ("LIMITED".equalsIgnoreCase(targetProduct.getAvailability()) && etWeeklyCapacity != null) {
+                        etWeeklyCapacity.setVisibility(View.VISIBLE);
+                    }
+                    break;
+                }
+            }
+        }
+        if (spinnerDeliveryOptions != null) {
+            for (int i = 0; i < deliveryOpts.length; i++) {
+                if (deliveryOpts[i].equalsIgnoreCase(targetProduct.getDeliveryOptions())) {
+                    spinnerDeliveryOptions.setSelection(i);
+                    break;
+                }
+            }
+        }
+
+        // Pre-populate Image Previews
+        llImagePreviewsRef = llPreviews;
+        selectedImageUris.clear();
+        if (targetProduct.getImageUri() != null && !targetProduct.getImageUri().trim().isEmpty()) {
+            for (String u : targetProduct.getImageUri().split(",")) {
+                if (!u.trim().isEmpty()) {
+                    try {
+                        selectedImageUris.add(Uri.parse(u.trim()));
+                    } catch (Exception ignored) {}
+                }
+            }
+        }
+        renderImagePreviews();
+
         btnSave.setText(R.string.save_changes);
 
         llImagePreviewsRef = llPreviews;
@@ -418,13 +580,65 @@ public class ProductsFragment extends Fragment {
             String description = etDescription.getText().toString().trim();
             String rawPrice = etPrice.getText().toString().trim();
 
-            // --- LOGIC: Input Validation ---
             boolean isNameValid = ValidationUtils.checkField(
                     etName, ValidationUtils.isValidText(name), getString(R.string.brand_name_required));
             boolean isPriceValid = ValidationUtils.checkField(
                     etPrice, ValidationUtils.isValidText(rawPrice), getString(R.string.price_dt));
 
             if (!isNameValid || !isPriceValid) return;
+
+            int minOrderQty = 1;
+            try {
+                if (etMinOrderQty != null && !etMinOrderQty.getText().toString().trim().isEmpty()) {
+                    minOrderQty = Integer.parseInt(etMinOrderQty.getText().toString().trim());
+                }
+            } catch (Exception ignored) {}
+            if (minOrderQty < 1) {
+                if (etMinOrderQty != null) etMinOrderQty.setError(getString(R.string.error_invalid_number));
+                return;
+            }
+
+            int leadTime = 0;
+            try {
+                if (etLeadTime != null && !etLeadTime.getText().toString().trim().isEmpty()) {
+                    leadTime = Integer.parseInt(etLeadTime.getText().toString().trim());
+                }
+            } catch (Exception ignored) {}
+            if (leadTime < 0) {
+                if (etLeadTime != null) etLeadTime.setError(getString(R.string.error_invalid_number));
+                return;
+            }
+
+            String unit = spinnerUnit != null ? units[spinnerUnit.getSelectedItemPosition()] : "piece";
+            String availability = spinnerAvailability != null ? availabilities[spinnerAvailability.getSelectedItemPosition()] : "IN_STOCK";
+            String deliveryOption = spinnerDeliveryOptions != null ? deliveryOpts[spinnerDeliveryOptions.getSelectedItemPosition()] : "BOTH";
+
+            int weeklyCap = 0;
+            if ("LIMITED".equalsIgnoreCase(availability)) {
+                try {
+                    if (etWeeklyCapacity != null && !etWeeklyCapacity.getText().toString().trim().isEmpty()) {
+                        weeklyCap = Integer.parseInt(etWeeklyCapacity.getText().toString().trim());
+                    }
+                } catch (Exception ignored) {}
+                if (weeklyCap <= 0) {
+                    if (etWeeklyCapacity != null) etWeeklyCapacity.setError(getString(R.string.error_invalid_number));
+                    return;
+                }
+            }
+
+            double deliveryFee = 0.0;
+            try {
+                if (etDeliveryFee != null && !etDeliveryFee.getText().toString().trim().isEmpty()) {
+                    deliveryFee = Double.parseDouble(etDeliveryFee.getText().toString().trim());
+                }
+            } catch (Exception ignored) {}
+            if (deliveryFee < 0.0) {
+                if (etDeliveryFee != null) etDeliveryFee.setError(getString(R.string.error_invalid_number));
+                return;
+            }
+
+            String deliveryZones = etDeliveryZones != null ? etDeliveryZones.getText().toString().trim() : "";
+            String materials = etMaterials != null ? etMaterials.getText().toString().trim() : "";
 
             String price;
             try {
@@ -434,14 +648,16 @@ public class ProductsFragment extends Fragment {
                 price = rawPrice + " DT+";
             }
 
-            String category = product.getCategory() != null ? product.getCategory() : "Baking";
-            int checkedChipId = chipGroupCategory.getCheckedChipId();
-            if (checkedChipId != View.NO_ID) {
-                Chip chip = chipGroupCategory.findViewById(checkedChipId);
-                if (chip != null) category = chip.getText().toString();
+            String category = targetProduct.getCategory() != null ? targetProduct.getCategory() : "Baking";
+            if (chipGroupCategory != null) {
+                int checkedChipId = chipGroupCategory.getCheckedChipId();
+                if (checkedChipId != View.NO_ID) {
+                    Chip chip = chipGroupCategory.findViewById(checkedChipId);
+                    if (chip != null) category = chip.getText().toString();
+                }
             }
 
-            String imageUri = product.getImageUri();
+            String imageUri = targetProduct.getImageUri();
             if (!selectedImageUris.isEmpty()) {
                 StringBuilder uriString = new StringBuilder();
                 for (Uri uri : selectedImageUris) {
@@ -451,9 +667,10 @@ public class ProductsFragment extends Fragment {
                 imageUri = uriString.toString();
             }
 
-            // --- LOGIC: Database Update Execution ---
-            boolean success = db.updateProduct(product.getId(), artisanId, name, description,
-                    category, price, product.getRating(), imageUri);
+            boolean success = db.updateProduct(targetProduct.getId(), artisanId, name, description,
+                    category, price, targetProduct.getRating(), imageUri,
+                    minOrderQty, unit, leadTime, availability,
+                    weeklyCap, deliveryOption, deliveryZones, deliveryFee, materials);
 
             if (success) {
                 Toast.makeText(getContext(), R.string.product_updated_success, Toast.LENGTH_SHORT).show();
