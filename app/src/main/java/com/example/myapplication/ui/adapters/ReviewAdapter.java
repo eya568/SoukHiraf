@@ -12,6 +12,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.myapplication.R;
 import com.example.myapplication.model.Review;
 
+import com.example.myapplication.util.TimeUtils;
+
 import java.util.List;
 
 /**
@@ -37,7 +39,7 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
     public void onBindViewHolder(@NonNull ReviewViewHolder holder, int position) {
         Review review = reviewList.get(position);
         holder.tvUserName.setText(review.getUserName());
-        holder.tvReviewDate.setText(review.getDate());
+        holder.tvReviewDate.setText(TimeUtils.getFormattedTimeAgo(review.getDate()));
         holder.tvComment.setText(review.getComment());
         holder.ivAvatar.setImageResource(review.getUserImageResId());
 

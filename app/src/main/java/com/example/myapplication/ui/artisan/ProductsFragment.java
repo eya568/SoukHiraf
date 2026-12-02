@@ -49,6 +49,9 @@ public class ProductsFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
+        // --- LOGIC: Image Picker Result Handling ---
+        // Registers activity result launcher to receive selected image URIs and grant read permissions.
         pickMultipleImagesLauncher = registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(), uris -> {
             if (uris != null && !uris.isEmpty()) {
                 for (Uri uri : uris) {
@@ -75,37 +78,57 @@ public class ProductsFragment extends Fragment {
         ChipGroup chipGroupStatus = view.findViewById(R.id.chipGroupProductStatus);
         recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
 
-        int artisanId = 0;
-        if (getActivity() != null && getActivity().getIntent() != null) {
-            artisanId = getActivity().getIntent().getIntExtra("ARTISAN_ID", 0);
-        }
-
         DatabaseHelper db = DatabaseHelper.getInstance(requireContext());
-        if (artisanId == 0) {
-            SessionManager session = new SessionManager(requireContext());
-            artisanId = db.getUserId(session.getUserEmail());
-        }
+        
+        // --- LOGIC: Resolve Artisan ID and Ownership ---
+        int artisanId = resolveArtisanId(db);
+        boolean isOwnProfile = isOwnProfile(db, artisanId);
 
-        final int finalArtisanId = artisanId;
-        SessionManager session = new SessionManager(requireContext());
-        int currentUserId = db.getUserId(session.getUserEmail());
-        boolean isOwnProfile = (finalArtisanId == currentUserId);
-
+        // --- LOGIC: Setup Status Chip Group for Owner ---
         if (isOwnProfile && chipGroupStatus != null) {
             chipGroupStatus.setVisibility(View.VISIBLE);
             chipGroupStatus.setOnCheckedChangeListener((group, checkedId) -> {
                 showingArchived = (checkedId == R.id.chipArchivedProducts);
-                loadProducts(db, finalArtisanId, isOwnProfile, recyclerView, tvEmpty);
+                loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
             });
         } else if (chipGroupStatus != null) {
             chipGroupStatus.setVisibility(View.GONE);
         }
 
-        loadProducts(db, finalArtisanId, isOwnProfile, recyclerView, tvEmpty);
+        // --- LOGIC: Initial Product Loading ---
+        loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
 
         return view;
     }
 
+    /**
+     * Helper to resolve the target Artisan ID from Intent or active Session.
+     */
+    private int resolveArtisanId(DatabaseHelper db) {
+        int artisanId = 0;
+        if (getActivity() != null && getActivity().getIntent() != null) {
+            artisanId = getActivity().getIntent().getIntExtra("ARTISAN_ID", 0);
+        }
+        if (artisanId == 0) {
+            SessionManager session = new SessionManager(requireContext());
+            artisanId = db.getUserId(session.getUserEmail());
+        }
+        return artisanId;
+    }
+
+    /**
+     * Helper to check if the logged-in user owns this profile.
+     */
+    private boolean isOwnProfile(DatabaseHelper db, int artisanId) {
+        SessionManager session = new SessionManager(requireContext());
+        int currentUserId = db.getUserId(session.getUserEmail());
+        return (artisanId == currentUserId);
+    }
+
+    /**
+     * --- LOGIC: Load and Display Products ---
+     * Queries SQLite DB for active or archived products and configures the adapter accordingly.
+     */
     private void loadProducts(DatabaseHelper db, int artisanId, boolean isOwnProfile, RecyclerView recyclerView, TextView tvEmpty) {
         List<Product> products = db.getProductsByArtisanId(artisanId, showingArchived);
 
@@ -121,6 +144,7 @@ public class ProductsFragment extends Fragment {
 
             ProductAdapter adapter;
             if (isOwnProfile) {
+                // Owner click listener: opens edit/delete options dialog
                 adapter = new ProductAdapter(products, product -> {
                     if (showingArchived) {
                         showArchivedProductDialog(product, artisanId, recyclerView, tvEmpty, db, isOwnProfile);
@@ -129,6 +153,7 @@ public class ProductsFragment extends Fragment {
                     }
                 });
             } else {
+                // Customer click listener: navigates to product details
                 adapter = new ProductAdapter(products, product -> {
                     Intent intent = new Intent(getContext(), ProductDetailsActivity.class);
                     intent.putExtra(ProductDetailsActivity.EXTRA_PRODUCT, product);
@@ -140,15 +165,8 @@ public class ProductsFragment extends Fragment {
     }
 
     public void openAddProductDialog() {
-        int artisanId = 0;
-        if (getActivity() != null && getActivity().getIntent() != null) {
-            artisanId = getActivity().getIntent().getIntExtra("ARTISAN_ID", 0);
-        }
         DatabaseHelper db = DatabaseHelper.getInstance(requireContext());
-        if (artisanId == 0) {
-            SessionManager session = new SessionManager(requireContext());
-            artisanId = db.getUserId(session.getUserEmail());
-        }
+        int artisanId = resolveArtisanId(db);
         RecyclerView recyclerView = getView() != null ? getView().findViewById(R.id.rvProducts) : null;
         TextView tvEmpty = getView() != null ? getView().findViewById(R.id.tvEmptyProducts) : null;
         if (recyclerView != null) {
@@ -156,6 +174,10 @@ public class ProductsFragment extends Fragment {
         }
     }
 
+    /**
+     * --- LOGIC: Active Product Management Dialog ---
+     * Allows owner to choose between Editing or Soft Deleting an active product.
+     */
     private void showActiveProductDialog(Product product, int artisanId, RecyclerView recyclerView, TextView tvEmpty, DatabaseHelper db, boolean isOwnProfile) {
         if (getContext() == null) return;
 
@@ -182,10 +204,12 @@ public class ProductsFragment extends Fragment {
                             loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
                             return;
                         }
+                        // Confirmation dialog for soft deletion
                         new AlertDialog.Builder(requireContext())
                                 .setTitle(R.string.delete_product_confirm_title)
                                 .setMessage(R.string.delete_product_confirm_message)
                                 .setPositiveButton(R.string.delete_product, (d, w) -> {
+                                    // --- LOGIC: DB Soft Delete execution ---
                                     boolean success = db.softDeleteProduct(product.getId(), artisanId);
                                     if (success) {
                                         Toast.makeText(getContext(), R.string.product_deleted_successfully, Toast.LENGTH_SHORT).show();
@@ -202,6 +226,10 @@ public class ProductsFragment extends Fragment {
                 .show();
     }
 
+    /**
+     * --- LOGIC: Archived Product Management Dialog ---
+     * Allows owner to restore an archived product.
+     */
     private void showArchivedProductDialog(Product product, int artisanId, RecyclerView recyclerView, TextView tvEmpty, DatabaseHelper db, boolean isOwnProfile) {
         if (getContext() == null) return;
 
@@ -213,6 +241,7 @@ public class ProductsFragment extends Fragment {
                                 .setTitle(R.string.restore_product_confirm_title)
                                 .setMessage(R.string.restore_product_confirm_message)
                                 .setPositiveButton(R.string.restore_product, (d, w) -> {
+                                    // --- LOGIC: DB Restore execution ---
                                     boolean success = db.restoreProduct(product.getId(), artisanId);
                                     if (success) {
                                         Toast.makeText(getContext(), R.string.product_restored_successfully, Toast.LENGTH_SHORT).show();
@@ -229,6 +258,9 @@ public class ProductsFragment extends Fragment {
                 .show();
     }
 
+    /**
+     * Renders selected image thumbnails dynamically inside the image preview container.
+     */
     private void renderImagePreviews() {
         if (llImagePreviewsRef == null) return;
 
@@ -253,6 +285,11 @@ public class ProductsFragment extends Fragment {
         }
     }
 
+    /**
+     * --- LOGIC: Add Product Bottom Sheet ---
+     * Captures user input, validates fields, formats price, constructs image URI list,
+     * and executes DB insertion.
+     */
     private void showAddProductDialog(int artisanId, RecyclerView recyclerView, TextView tvEmpty, DatabaseHelper db) {
         if (getContext() == null) return;
         selectedImageUris.clear();
@@ -272,17 +309,20 @@ public class ProductsFragment extends Fragment {
 
         llImagePreviewsRef = llPreviews;
 
+        // Trigger image selection launcher
         btnSelectImage.setOnClickListener(v -> pickMultipleImagesLauncher.launch(
                 new PickVisualMediaRequest.Builder()
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                         .build()
         ));
 
+        // Save button action logic
         btnSave.setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
             String description = etDescription.getText().toString().trim();
             String rawPrice = etPrice.getText().toString().trim();
 
+            // --- LOGIC: Input Validation ---
             boolean isNameValid = ValidationUtils.checkField(
                     etName, ValidationUtils.isValidText(name), getString(R.string.brand_name_required));
             boolean isPriceValid = ValidationUtils.checkField(
@@ -296,6 +336,7 @@ public class ProductsFragment extends Fragment {
                 return;
             }
 
+            // --- LOGIC: Format Price ---
             String price;
             try {
                 float floatPrice = Float.parseFloat(rawPrice);
@@ -304,6 +345,7 @@ public class ProductsFragment extends Fragment {
                 price = rawPrice + " DT+";
             }
 
+            // --- LOGIC: Get Category ---
             String category = "Baking";
             int checkedChipId = chipGroupCategory.getCheckedChipId();
             if (checkedChipId != View.NO_ID) {
@@ -311,20 +353,21 @@ public class ProductsFragment extends Fragment {
                 if (chip != null) category = chip.getText().toString();
             }
 
+            // --- LOGIC: Build Comma-separated Image URIs ---
             StringBuilder uriString = new StringBuilder();
             for (Uri uri : selectedImageUris) {
                 if (uriString.length() > 0) uriString.append(",");
                 uriString.append(uri.toString());
             }
 
+            // --- LOGIC: Database Insertion Execution ---
             boolean success = db.insertProduct(artisanId, name, description,
                     category, price, "New", uriString.toString());
 
             if (success) {
                 Toast.makeText(getContext(), R.string.product_added_success, Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
-                SessionManager session = new SessionManager(requireContext());
-                boolean isOwn = (artisanId == db.getUserId(session.getUserEmail()));
+                boolean isOwn = isOwnProfile(db, artisanId);
                 loadProducts(db, artisanId, isOwn, recyclerView, tvEmpty);
             } else {
                 Toast.makeText(getContext(), R.string.error_adding_product, Toast.LENGTH_SHORT).show();
@@ -332,6 +375,10 @@ public class ProductsFragment extends Fragment {
         });
     }
 
+    /**
+     * --- LOGIC: Edit Product Bottom Sheet ---
+     * Pre-populates existing product details, validates changes, and executes DB update.
+     */
     private void showEditProductDialog(Product product, int artisanId, RecyclerView recyclerView, TextView tvEmpty, DatabaseHelper db, boolean isOwnProfile) {
         if (getContext() == null) return;
         selectedImageUris.clear();
@@ -349,6 +396,7 @@ public class ProductsFragment extends Fragment {
         ChipGroup chipGroupCategory = view.findViewById(R.id.chipGroupCategory);
         MaterialButton btnSave = view.findViewById(R.id.btnSaveProduct);
 
+        // Pre-populate fields
         etName.setText(product.getName());
         etDescription.setText(product.getDescription());
         if (product.getPrice() != null) {
@@ -370,6 +418,7 @@ public class ProductsFragment extends Fragment {
             String description = etDescription.getText().toString().trim();
             String rawPrice = etPrice.getText().toString().trim();
 
+            // --- LOGIC: Input Validation ---
             boolean isNameValid = ValidationUtils.checkField(
                     etName, ValidationUtils.isValidText(name), getString(R.string.brand_name_required));
             boolean isPriceValid = ValidationUtils.checkField(
@@ -402,6 +451,7 @@ public class ProductsFragment extends Fragment {
                 imageUri = uriString.toString();
             }
 
+            // --- LOGIC: Database Update Execution ---
             boolean success = db.updateProduct(product.getId(), artisanId, name, description,
                     category, price, product.getRating(), imageUri);
 

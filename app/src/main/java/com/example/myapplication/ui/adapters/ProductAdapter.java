@@ -88,8 +88,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         // Load product thumbnail using Glide image loading library
         Glide.with(holder.itemView.getContext())
                 .load(imageUri)
-                .placeholder(R.drawable.place_holder_artisan)
-                .error(R.drawable.place_holder_artisan)
+
                 .into(holder.ivImage);
 
         // Bind badge state (NEW / rating)

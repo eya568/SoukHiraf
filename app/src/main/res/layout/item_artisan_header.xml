@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -30,11 +31,12 @@
                 android:textSize="12sp" />
 
             <TextView
+                android:id="@+id/tvShopName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:fontFamily="@font/cormorant_garamond_bold"
-                android:text="@string/amiras_kitchen"
+                tools:text="Amira's Kitchen"
                 android:textColor="@color/secondary"
                 android:textSize="24sp" />
         </LinearLayout>

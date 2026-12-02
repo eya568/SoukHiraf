@@ -37,8 +37,7 @@ public class ProductImageAdapter extends RecyclerView.Adapter<ProductImageAdapte
         String uri = imageUris.get(position);
         Glide.with(holder.itemView.getContext())
                 .load(uri)
-                .placeholder(R.drawable.place_holder_artisan)
-                .error(R.drawable.place_holder_artisan)
+
                 .into(holder.ivThumb);
 
         if (holder.btnRemoveThumb != null) {

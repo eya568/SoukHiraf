@@ -172,7 +172,7 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             if (alreadyReviewed) {
                 success = db.updateReviewForOrder(order.getId(), selectedRating[0], comment);
             } else {
-                String currentDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+                String currentDate = String.valueOf(System.currentTimeMillis());
                 success = db.insertReview(order.getId(), order.getArtisanId(), finalShopOwnerName, selectedRating[0], comment, currentDate);
             }
 

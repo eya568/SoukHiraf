@@ -112,12 +112,14 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             btnSecondary.setVisibility(View.GONE);
             tvSummary.append("\n\n[Order is finalized (" + currentStatus + ")]");
         } else if ("ARTISAN".equalsIgnoreCase(role)) {
+            // --- LOGIC: Artisan Order Status Management ---
             if ("NEW".equals(currentStatus) || "PENDING".equals(currentStatus)) {
                 btnPrimary.setText("Accept Order");
                 btnPrimary.setVisibility(View.VISIBLE);
                 btnSecondary.setText("Decline / Cancel");
                 btnSecondary.setVisibility(View.VISIBLE);
 
+                // Accept Order action
                 btnPrimary.setOnClickListener(v -> {
                     boolean updated = db.updateOrderStatus(order.getId(), "ACCEPTED", role);
                     if (updated) {
@@ -131,6 +133,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                     }
                 });
 
+                // Decline / Cancel Order action
                 btnSecondary.setOnClickListener(v -> {
                     boolean updated = db.updateOrderStatus(order.getId(), "CANCELLED", role);
                     if (updated) {
@@ -145,6 +148,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 btnSecondary.setText("Cancel Order");
                 btnSecondary.setVisibility(View.VISIBLE);
 
+                // Start Production action
                 btnPrimary.setOnClickListener(v -> {
                     boolean updated = db.updateOrderStatus(order.getId(), "IN_PROGRESS", role);
                     if (updated) {
@@ -167,6 +171,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 btnPrimary.setVisibility(View.VISIBLE);
                 btnSecondary.setVisibility(View.GONE);
 
+                // Mark as Ready action
                 btnPrimary.setOnClickListener(v -> {
                     boolean updated = db.updateOrderStatus(order.getId(), "READY", role);
                     if (updated) {
@@ -181,6 +186,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 tvSummary.append("\n\n[Waiting for customer confirmation of receipt]");
             }
         } else {
+            // --- LOGIC: Customer Order Actions & Confirm Receipt ---
             if ("NEW".equals(currentStatus) || "PENDING".equals(currentStatus) || "ACCEPTED".equals(currentStatus)) {
                 btnPrimary.setText("Cancel Order");
                 btnPrimary.setVisibility(View.VISIBLE);
@@ -199,6 +205,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 btnPrimary.setVisibility(View.VISIBLE);
                 btnSecondary.setVisibility(View.GONE);
 
+                // Confirm Received / Mark Completed action
                 btnPrimary.setOnClickListener(v -> {
                     boolean updated = db.updateOrderStatus(order.getId(), "COMPLETED", role);
                     if (updated) {

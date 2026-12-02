@@ -37,8 +37,7 @@ public class ProductImagePagerAdapter extends RecyclerView.Adapter<ProductImageP
     public void onBindViewHolder(@NonNull ImageViewHolder holder, int position) {
         Glide.with(holder.itemView.getContext())
                 .load(imageUris.get(position))
-                .placeholder(R.drawable.place_holder_artisan)
-                .error(R.drawable.place_holder_artisan)
+
                 .into(holder.ivImage);
     }
 
