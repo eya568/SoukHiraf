@@ -519,6 +519,131 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return totalQty;
     }
 
+    // --- UNIFIED FILTERED PRODUCTS QUERY WITH PAGINATION & SORTING ---
+
+    public List<Product> getFilteredProducts(
+            String searchQuery,
+            String category,
+            String zone,
+            String sortBy,
+            int limit,
+            int offset
+    ) {
+        List<Product> productList = new ArrayList<>();
+        List<String> argsList = new ArrayList<>();
+
+        StringBuilder query = new StringBuilder(
+                "SELECT p.*, u." + COLUMN_SHOP_NAME +
+                        " FROM " + TABLE_PRODUCTS + " p" +
+                        " INNER JOIN " + TABLE_USERS + " u ON p." + COL_PRODUCT_ARTISAN_ID + " = u." + COLUMN_ID
+        );
+
+        if ("TOP_RATED".equalsIgnoreCase(sortBy)) {
+            query.append(" LEFT JOIN ").append(TABLE_REVIEWS).append(" r ON p.").append(COL_PRODUCT_ID).append(" = r.").append(COL_REVIEW_ORDER_ID);
+        }
+
+        query.append(" WHERE LOWER(u.").append(COLUMN_ROLE).append(") = ?");
+        argsList.add(ROLE_ARTISAN);
+        query.append(" AND (p.is_deleted = 0 OR p.is_deleted IS NULL)");
+
+        if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+            query.append(" AND (LOWER(p.").append(COL_PRODUCT_NAME).append(") LIKE ?")
+                 .append(" OR LOWER(p.").append(COL_PRODUCT_CATEGORY).append(") LIKE ?")
+                 .append(" OR LOWER(u.").append(COLUMN_SHOP_NAME).append(") LIKE ?)");
+            String filter = "%" + searchQuery.trim().toLowerCase(Locale.ROOT) + "%";
+            argsList.add(filter);
+            argsList.add(filter);
+            argsList.add(filter);
+        }
+
+        if (category != null && !category.trim().isEmpty() && !"All".equalsIgnoreCase(category)) {
+            String catFilter = category.trim().toLowerCase(Locale.ROOT);
+            if (catFilter.contains("baking")) catFilter = "baking";
+            else if (catFilter.contains("wood")) catFilter = "wood";
+            else if (catFilter.contains("art")) catFilter = "art";
+            else if (catFilter.contains("candle")) catFilter = "candle";
+            else if (catFilter.contains("ceramic")) catFilter = "ceramic";
+            else if (catFilter.contains("textile")) catFilter = "textile";
+            else if (catFilter.contains("jewel")) catFilter = "jewel";
+
+            query.append(" AND (LOWER(p.").append(COL_PRODUCT_CATEGORY).append(") LIKE ?")
+                 .append(" OR LOWER(p.").append(COL_PRODUCT_NAME).append(") LIKE ?)");
+            String catParam = "%" + catFilter + "%";
+            argsList.add(catParam);
+            argsList.add(catParam);
+        }
+
+        if (zone != null && !zone.trim().isEmpty() && !"All".equalsIgnoreCase(zone) && !"All Tunisia".equalsIgnoreCase(zone) && !"Toute la Tunisie".equalsIgnoreCase(zone)) {
+            query.append(" AND LOWER(u.").append(COLUMN_LOCATION).append(") LIKE ?");
+            argsList.add("%" + zone.trim().toLowerCase(Locale.ROOT) + "%");
+        }
+
+        if ("TOP_RATED".equalsIgnoreCase(sortBy)) {
+            query.append(" GROUP BY p.").append(COL_PRODUCT_ID);
+        }
+
+        String orderClause;
+        if (sortBy == null) sortBy = "LATEST";
+        switch (sortBy.toUpperCase(Locale.ROOT)) {
+            case "PRICE_ASC":
+                orderClause = " ORDER BY CAST(REPLACE(REPLACE(p." + COL_PRODUCT_PRICE + ", 'DT+', ''), 'DT', '') AS REAL) ASC, p." + COL_PRODUCT_ID + " DESC";
+                break;
+            case "PRICE_DESC":
+                orderClause = " ORDER BY CAST(REPLACE(REPLACE(p." + COL_PRODUCT_PRICE + ", 'DT+', ''), 'DT', '') AS REAL) DESC, p." + COL_PRODUCT_ID + " DESC";
+                break;
+            case "TOP_RATED":
+                orderClause = " ORDER BY AVG(CAST(r." + COL_REVIEW_RATING + " AS REAL)) DESC, CAST(p." + COL_PRODUCT_RATING + " AS REAL) DESC, p." + COL_PRODUCT_ID + " DESC";
+                break;
+            case "LATEST":
+            default:
+                orderClause = " ORDER BY p." + COL_PRODUCT_ID + " DESC";
+                break;
+        }
+        query.append(orderClause);
+
+        if (limit > 0) {
+            query.append(" LIMIT ? OFFSET ?");
+            argsList.add(String.valueOf(limit));
+            argsList.add(String.valueOf(Math.max(offset, 0)));
+        }
+
+        Cursor cursor = database.rawQuery(query.toString(), argsList.toArray(new String[0]));
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    productList.add(mapCursorToProduct(cursor));
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return productList;
+    }
+
+    public List<String> getDistinctArtisanLocations() {
+        List<String> locations = new ArrayList<>();
+        Cursor cursor = database.rawQuery(
+                "SELECT DISTINCT " + COLUMN_LOCATION + " FROM " + TABLE_USERS +
+                        " WHERE LOWER(" + COLUMN_ROLE + ") = ?" +
+                        " AND " + COLUMN_LOCATION + " IS NOT NULL" +
+                        " AND " + COLUMN_LOCATION + " != ''",
+                new String[]{ROLE_ARTISAN}
+        );
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    String loc = cursor.getString(0);
+                    if (loc != null && !loc.trim().isEmpty()) {
+                        locations.add(loc.trim());
+                    }
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return locations;
+    }
+
     // ---  INSERT PRODUCT ---
 
     public boolean insertProduct(

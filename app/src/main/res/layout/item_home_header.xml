@@ -243,6 +243,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
+                android:tag="ALL"
                 android:text="@string/all" />
 
             <com.google.android.material.chip.Chip
@@ -250,6 +251,7 @@
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:tag="Baking"
                 android:text="@string/source_baking_goods"
                 app:chipIcon="@drawable/ic_baking" />
 
@@ -258,6 +260,7 @@
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:tag="Candles"
                 android:text="@string/source_candles" />
 
             <com.google.android.material.chip.Chip
@@ -265,6 +268,7 @@
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:tag="Art"
                 android:text="@string/source_art"
                 app:chipIcon="@drawable/ic_art" />
 
@@ -273,6 +277,7 @@
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:tag="Ceramics"
                 android:text="@string/source_ceramic" />
 
             <com.google.android.material.chip.Chip
@@ -280,6 +285,7 @@
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:tag="Textiles"
                 android:text="@string/source_textiles" />
 
             <com.google.android.material.chip.Chip
@@ -287,6 +293,7 @@
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:tag="Woodwork"
                 android:text="@string/source_woodwork"
                 app:chipIcon="@drawable/ic_woodwork" />
 
@@ -295,12 +302,13 @@
                 style="@style/SoukChipStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:tag="Jewelry"
                 android:text="@string/source_jewelry" />
 
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
-    <!-- 5. Near you Header -->
+    <!-- 5. Near you Header & Filters -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -316,15 +324,32 @@
             android:text="@string/near_you_tunis"
             android:textColor="@color/secondary"
             android:textSize="20sp" />
+    </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvSeeAll"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/tajawal_bold"
-            android:text="@string/see_all"
-            android:textColor="@color/order_accent_orange"
-            android:textSize="13sp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <Spinner
+            android:id="@+id/spinnerZone"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_input"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp" />
+
+        <Spinner
+            android:id="@+id/spinnerSort"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="42dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_input"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp" />
     </LinearLayout>
 
 </LinearLayout>
