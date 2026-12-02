@@ -44,7 +44,7 @@ public class AboutFragment extends Fragment {
                 if (artisanData.bio != null && !artisanData.bio.isEmpty()) {
                     tvStory.setText(artisanData.bio);
                 } else {
-                    tvStory.setText("No story or bio provided yet.");
+                    tvStory.setText(R.string.no_story_or_bio_provided_yet);
                 }
             }
 

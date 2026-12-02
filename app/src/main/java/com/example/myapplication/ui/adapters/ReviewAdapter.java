@@ -12,8 +12,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.myapplication.R;
 import com.example.myapplication.model.Review;
 
+import com.example.myapplication.util.TimeUtils;
+
 import java.util.List;
 
+/**
+ * Adapter responsible for displaying customer reviews and star rating breakdowns for artisans.
+ * Formats numerical ratings into visual star strings (★/☆) and binds review comments, user names, and dates.
+ */
 public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewViewHolder> {
 
     private final List<Review> reviewList;
@@ -33,10 +39,11 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
     public void onBindViewHolder(@NonNull ReviewViewHolder holder, int position) {
         Review review = reviewList.get(position);
         holder.tvUserName.setText(review.getUserName());
-        holder.tvReviewDate.setText(review.getDate());
+        holder.tvReviewDate.setText(TimeUtils.getFormattedTimeAgo(review.getDate()));
         holder.tvComment.setText(review.getComment());
         holder.ivAvatar.setImageResource(review.getUserImageResId());
 
+        // Convert numerical rating (1-5) into visual star representation
         float rating = review.getRating();
         StringBuilder stars = new StringBuilder();
         for (int i = 0; i < (int) rating; i++) {

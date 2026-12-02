@@ -24,14 +24,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
-            android:text="Active Products" />
+            android:text="@string/active_products" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipArchivedProducts"
             style="@style/SoukChipStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Archived" />
+            android:text="@string/archived" />
     </com.google.android.material.chip.ChipGroup>
 
     <FrameLayout
@@ -54,7 +54,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:fontFamily="@font/cormorant_garamond_regular"
-            android:text="No products found."
+            android:text="@string/no_products_found"
             android:textColor="@color/sub_text"
             android:textSize="18sp"
             android:visibility="gone" />

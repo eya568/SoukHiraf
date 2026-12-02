@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="18dp"
@@ -45,7 +46,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/cormorant_garamond_bold"
-                    android:text="Amira's Kitchen"
+                    tools:text="Amira's Kitchen"
                     android:textColor="@color/secondary"
                     android:textSize="18sp" />
 
@@ -55,7 +56,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
                     android:fontFamily="@font/dm_sans_light"
-                    android:text="Placed today"
+                    tools:text="Placed today"
                     android:textColor="@color/sub_text"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -66,7 +67,6 @@
                 android:gravity="end"
                 android:orientation="vertical">
 
-                <!-- Status Badge -->
                 <TextView
                     android:id="@+id/tvOrderStatus"
                     android:layout_width="wrap_content"
@@ -75,9 +75,9 @@
                     android:fontFamily="@font/tajawal_bold"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="PENDING"
                     android:textColor="@color/white"
-                    android:textSize="10sp" />
+                    android:textSize="10sp"
+                    tools:text="PENDING" />
 
                 <!-- Reviewed Badge -->
                 <TextView
@@ -88,14 +88,13 @@
                     android:fontFamily="@font/tajawal_bold"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="Reviewed ⭐⭐⭐⭐⭐"
-                    android:textColor="@color/white"
+                    tools:text="Reviewed ⭐⭐⭐⭐⭐"
+                    android:textColor="@color/primary"
                     android:textSize="10sp"
                     android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Middle Section: Single Clean Price Line -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -111,7 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/tajawal_regular"
-                android:text="Macaron Box × 20"
+                tools:text="Macaron Box × 20"
                 android:textColor="@color/secondary"
                 android:textSize="14sp" />
 
@@ -121,12 +120,11 @@
                 android:layout_height="wrap_content"
                 android:visibility="gone"
                 android:fontFamily="@font/tajawal_bold"
-                android:text="560 DT"
+                tools:text="560 DT"
                 android:textColor="@color/primary"
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Bottom Row: Location / Waiting note & Chat Button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -140,11 +138,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/dm_sans_light"
-                android:text="📍 La Marsa"
+                tools:text="📍 La Marsa"
                 android:textColor="@color/sub_text"
                 android:textSize="12sp" />
 
-            <!-- Chat Button -->
             <ImageView
                 android:id="@+id/btnMessageArtisan"
                 android:layout_width="38dp"
@@ -167,7 +164,7 @@
             android:fontFamily="@font/tajawal_bold"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Leave a Review ⭐"
+            android:text="@string/leave_review_button"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="13sp"

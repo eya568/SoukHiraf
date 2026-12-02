@@ -13,6 +13,10 @@ import com.example.myapplication.R;
 
 import java.util.List;
 
+/**
+ * Adapter for displaying thumbnail image previews during product creation and editing.
+ * Loads image URIs using Glide and hides remove buttons when previewing in non-editable views.
+ */
 public class ProductImageAdapter extends RecyclerView.Adapter<ProductImageAdapter.ImageViewHolder> {
 
     private final List<String> imageUris;
@@ -33,8 +37,7 @@ public class ProductImageAdapter extends RecyclerView.Adapter<ProductImageAdapte
         String uri = imageUris.get(position);
         Glide.with(holder.itemView.getContext())
                 .load(uri)
-                .placeholder(R.drawable.place_holder_artisan)
-                .error(R.drawable.place_holder_artisan)
+
                 .into(holder.ivThumb);
 
         if (holder.btnRemoveThumb != null) {

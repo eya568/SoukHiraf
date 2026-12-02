@@ -16,7 +16,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/cormorant_garamond_bold"
-            android:text="Order Management"
+            android:text="@string/order_management"
             android:textColor="@color/secondary"
             android:textSize="24sp" />
 
@@ -42,7 +42,7 @@
             android:id="@+id/tvCurrentStatusLabel"
             style="@style/FieldLabel"
             android:layout_marginTop="20dp"
-            android:text="CURRENT STATUS" />
+            android:text="@string/current_status" />
 
         <TextView
             android:id="@+id/tvCurrentStatusValue"
@@ -61,7 +61,7 @@
             android:layout_marginTop="24dp"
             android:backgroundTint="@color/primary"
             android:fontFamily="@font/tajawal_bold"
-            android:text="Advance Status"
+            android:text="@string/advance_status"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="15sp"
@@ -75,7 +75,7 @@
             android:layout_height="52dp"
             android:layout_marginTop="12dp"
             android:fontFamily="@font/tajawal_bold"
-            android:text="Reject / Cancel Order"
+            android:text="@string/reject_cancel_order"
             android:textAllCaps="false"
             android:textColor="#D32F2F"
             android:visibility="gone"

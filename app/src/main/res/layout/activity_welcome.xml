@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/default_background"
-    tools:context=".WelcomeActivity">
+    tools:context="com.example.myapplication.ui.common.WelcomeActivity">
 
     <LinearLayout
         android:id="@+id/logo_layout"
@@ -123,7 +123,7 @@
         android:backgroundTint="@color/primary"
         android:fontFamily="@font/tajawal_bold"
         android:gravity="center"
-        android:text="Join the community"
+        android:text="@string/join_the_community"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="16sp"

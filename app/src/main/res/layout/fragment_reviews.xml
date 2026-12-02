@@ -22,7 +22,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/cormorant_garamond_regular"
-        android:text="No reviews yet."
+        android:text="@string/no_reviews_yet"
         android:textColor="@color/sub_text"
         android:textSize="18sp"
         android:visibility="gone"

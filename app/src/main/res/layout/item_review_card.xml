@@ -24,7 +24,6 @@
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:scaleType="centerCrop"
-                android:src="@drawable/place_holder_artisan"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
 
             <LinearLayout
@@ -55,7 +54,7 @@
                 android:id="@+id/tvRatingStars"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="⭐⭐⭐⭐⭐"
+                android:text="@string/stars"
                 android:textSize="12sp" />
         </LinearLayout>
 

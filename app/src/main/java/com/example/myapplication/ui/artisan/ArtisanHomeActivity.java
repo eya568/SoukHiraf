@@ -41,12 +41,22 @@ public class ArtisanHomeActivity extends AppCompatActivity {
             return insets;
         });
 
-        ArtisanHeaderAdapter headerAdapter = new ArtisanHeaderAdapter();
-
         SessionManager session = new SessionManager(this);
         String email = session.getUserEmail();
         DatabaseHelper db = DatabaseHelper.getInstance(this);
         int artisanId = db.getUserId(email);
+
+        String shopName = "Amira's Kitchen";
+        DatabaseHelper.ArtisanProfileData artisanData = db.getArtisanById(artisanId);
+        if (artisanData != null) {
+            if (artisanData.shopName != null && !artisanData.shopName.isEmpty()) {
+                shopName = artisanData.shopName;
+            } else if (artisanData.firstName != null && !artisanData.firstName.isEmpty()) {
+                shopName = artisanData.firstName + "'s Kitchen";
+            }
+        }
+
+        ArtisanHeaderAdapter headerAdapter = new ArtisanHeaderAdapter(shopName);
 
         List<Order> orderList = db.getOrdersByArtisanId(artisanId);
 

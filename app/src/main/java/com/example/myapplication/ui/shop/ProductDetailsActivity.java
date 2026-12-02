@@ -26,7 +26,9 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -53,6 +55,12 @@ public class ProductDetailsActivity extends AppCompatActivity {
         if (product == null) {
             finish();
             return;
+        }
+
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        Product dbProduct = db.getProductById(product.getId());
+        if (dbProduct != null) {
+            product = dbProduct;
         }
 
         final Product finalProduct = product;
@@ -92,9 +100,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
                 if (!u.trim().isEmpty()) imageUris.add(u.trim());
             }
         }
-        if (imageUris.isEmpty()) {
-            imageUris.add(String.valueOf(R.drawable.place_holder_artisan));
-        }
+
 
         if (vpImages != null) {
             vpImages.setAdapter(new ProductImagePagerAdapter(imageUris));
@@ -122,7 +128,6 @@ public class ProductDetailsActivity extends AppCompatActivity {
         try {
             SessionManager sessionManager = new SessionManager(this);
             String userRole = sessionManager.getUserRole();
-            DatabaseHelper db = DatabaseHelper.getInstance(this);
 
             if ((userRole == null || userRole.trim().isEmpty()) && sessionManager.getUserEmail() != null) {
                 userRole = db.getUserRole(sessionManager.getUserEmail());
@@ -156,6 +161,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
         ImageView ivImage = view.findViewById(R.id.ivOrderProductImage);
         TextView tvName = view.findViewById(R.id.tvOrderProductName);
         TextView tvPrice = view.findViewById(R.id.tvOrderProductPrice);
+        TextView tvTotalPrice = view.findViewById(R.id.tvOrderTotalPrice);
         View btnMinus = view.findViewById(R.id.btnQuantityMinus);
         View btnPlus = view.findViewById(R.id.btnQuantityPlus);
         TextView tvQty = view.findViewById(R.id.tvQuantity);
@@ -166,26 +172,32 @@ public class ProductDetailsActivity extends AppCompatActivity {
         if (tvPrice != null) tvPrice.setText(product.getPrice());
 
         String imageUri = product.getImageUri();
-        if (imageUri != null && imageUri.contains(",")) {
-            imageUri = imageUri.split(",")[0];
+        String firstImageUri = null;
+        if (imageUri != null && !imageUri.trim().isEmpty()) {
+            String[] uris = imageUri.split(",");
+            if (uris.length > 0 && !uris[0].trim().isEmpty()) {
+                firstImageUri = uris[0].trim();
+            }
         }
 
         if (ivImage != null) {
             Glide.with(this)
-                    .load(imageUri)
-                    .placeholder(R.drawable.place_holder_artisan)
-                    .error(R.drawable.place_holder_artisan)
+                    .load(firstImageUri != null ? firstImageUri : R.drawable.placeholder_image)
+                    .placeholder(R.drawable.placeholder_image)
+                    .error(R.drawable.placeholder_image)
                     .into(ivImage);
         }
 
         final int[] quantity = {10};
         if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
+        updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0]);
 
         if (btnMinus != null) {
             btnMinus.setOnClickListener(v -> {
                 if (quantity[0] > 1) {
                     quantity[0]--;
                     if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
+                    updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0]);
                 }
             });
         }
@@ -194,6 +206,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
             btnPlus.setOnClickListener(v -> {
                 quantity[0]++;
                 if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
+                updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0]);
             });
         }
 
@@ -206,6 +219,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
                     return;
                 }
 
+                // --- LOGIC: Order Frequency Extraction ---
                 String frequency = "One-time";
                 if (chipGroupFreq != null) {
                     int checkedId = chipGroupFreq.getCheckedChipId();
@@ -219,6 +233,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
 
                 SessionManager session = new SessionManager(this);
 
+                // --- LOGIC: Resolve Customer / Shop Name ---
                 int userId = db.getUserId(session.getUserEmail());
                 String customerName = "Shop Customer";
                 if (userId != -1) {
@@ -233,16 +248,35 @@ public class ProductDetailsActivity extends AppCompatActivity {
                     }
                 }
 
+                // --- LOGIC: Database Order Insertion ---
                 String details = quantity[0] + "× " + product.getName() + " — " + frequency;
-                boolean inserted = db.insertOrder(product.getId(), product.getArtisanId(), customerName, details, "Just now", "New");
+                String timeAgo = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(new Date());
+                boolean inserted = db.insertOrder(product.getId(), product.getArtisanId(), customerName, details, timeAgo, "New");
 
                 if (inserted) {
-                    Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "@string/order_placed_successfully", Toast.LENGTH_SHORT).show();
                     dialog.dismiss();
                 } else {
-                    Toast.makeText(this, "Error placing order.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "@string/error_placing_order", Toast.LENGTH_SHORT).show();
                 }
             });
         }
+    }
+
+    private void updateTotalPrice(TextView tvTotalPrice, String priceStr, int qty) {
+        if (tvTotalPrice == null || priceStr == null) return;
+        try {
+            String cleaned = priceStr.replaceAll("[^0-9.]", "").trim();
+            if (!cleaned.isEmpty()) {
+                float unitPrice = Float.parseFloat(cleaned);
+                float total = unitPrice * qty;
+                boolean hasPlus = priceStr.contains("+");
+                String suffix = hasPlus ? " DT+" : " DT";
+                tvTotalPrice.setText(String.format(Locale.getDefault(), "Total: %.2f%s", total, suffix));
+                tvTotalPrice.setVisibility(View.VISIBLE);
+                return;
+            }
+        } catch (Exception ignored) {}
+        tvTotalPrice.setVisibility(View.GONE);
     }
 }

@@ -11,6 +11,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.R;
@@ -18,6 +19,7 @@ import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.model.Review;
+import com.example.myapplication.util.TimeUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
@@ -27,6 +29,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Adapter responsible for managing customer (shop owner) order history cards.
+ * Handles review submission and editing dialogs for completed orders, dynamic status badge color coding,
+ * and time-ago formatting via TimeUtils.
+ */
 public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAdapter.OrderViewHolder> {
 
     public interface OnOrderStatusUpdatedListener {
@@ -69,13 +76,14 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
         DatabaseHelper db = DatabaseHelper.getInstance(context);
         String status = order.getStatus() != null ? order.getStatus().toUpperCase(Locale.ROOT) : "NEW";
 
+        // Show review action button on completed orders
         if ("COMPLETED".equals(status)) {
             holder.btnReview.setVisibility(View.VISIBLE);
             boolean alreadyReviewed = db.hasReviewedOrder(order.getId());
             if (alreadyReviewed) {
-                holder.btnReview.setText("Edit Review ⭐");
+                holder.btnReview.setText(R.string.edit_review_button);
             } else {
-                holder.btnReview.setText("Leave a Review ⭐");
+                holder.btnReview.setText(R.string.leave_review_button);
             }
             holder.btnReview.setOnClickListener(v -> showLeaveReviewDialog(context, order));
         } else {
@@ -84,12 +92,15 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
         }
 
         holder.btnMessageArtisan.setOnClickListener(v -> {
-            Toast.makeText(v.getContext(), "Opening chat with artisan...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(v.getContext(), R.string.messages_coming_soon, Toast.LENGTH_SHORT).show();
         });
 
         holder.itemView.setOnClickListener(v -> showShopOwnerOrderDialog(v.getContext(), order));
     }
 
+    /**
+     * Displays a bottom sheet dialog allowing shop owners to submit or edit 1-5 star reviews on completed orders.
+     */
     private void showLeaveReviewDialog(Context context, Order order) {
         BottomSheetDialog dialog = new BottomSheetDialog(context);
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_leave_review, null);
@@ -121,13 +132,13 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
 
         boolean alreadyReviewed = db.hasReviewedOrder(order.getId());
         if (alreadyReviewed) {
-            if (tvTitle != null) tvTitle.setText("Edit Review");
+            if (tvTitle != null) tvTitle.setText(R.string.edit_review);
             Review existingReview = db.getReviewForOrder(order.getId());
             if (existingReview != null) {
                 selectedRating[0] = Math.max(1, (int) existingReview.getRating());
                 etComment.setText(existingReview.getComment());
             }
-            btnSave.setText("Update Review");
+            btnSave.setText(R.string.update_review);
         }
 
         Runnable updateStarDisplay = () -> {
@@ -153,7 +164,7 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
         btnSave.setOnClickListener(v -> {
             String comment = etComment.getText().toString().trim();
             if (comment.isEmpty()) {
-                etComment.setError("Please write a comment");
+                etComment.setError(context.getString(R.string.error_write_comment));
                 return;
             }
 
@@ -161,16 +172,16 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             if (alreadyReviewed) {
                 success = db.updateReviewForOrder(order.getId(), selectedRating[0], comment);
             } else {
-                String currentDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+                String currentDate = String.valueOf(System.currentTimeMillis());
                 success = db.insertReview(order.getId(), order.getArtisanId(), finalShopOwnerName, selectedRating[0], comment, currentDate);
             }
 
             if (success) {
-                Toast.makeText(context, alreadyReviewed ? "Review updated!" : "Review submitted!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, alreadyReviewed ? R.string.review_updated : R.string.review_submitted, Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
                 if (listener != null) listener.onOrderStatusUpdated();
             } else {
-                Toast.makeText(context, "Could not save review. Order must be COMPLETED.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, R.string.cannot_save_review_completed, Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -202,29 +213,29 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
         btnSecondary.setVisibility(View.GONE);
 
         if ("NEW".equals(status) || "PENDING".equals(status) || "ACCEPTED".equals(status)) {
-            btnPrimary.setText("Cancel Order");
+            btnPrimary.setText(R.string.cancel_order);
             btnPrimary.setVisibility(View.VISIBLE);
             btnPrimary.setOnClickListener(v -> {
                 boolean updated = db.updateOrderStatus(order.getId(), "CANCELLED", role);
                 if (updated) {
-                    Toast.makeText(context, "Order Cancelled", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, R.string.order_cancelled, Toast.LENGTH_SHORT).show();
                     dialog.dismiss();
                     if (listener != null) listener.onOrderStatusUpdated();
                 } else {
-                    Toast.makeText(context, "Unable to cancel order.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, R.string.unable_to_cancel, Toast.LENGTH_SHORT).show();
                 }
             });
         } else if ("READY".equals(status)) {
-            btnPrimary.setText("Confirm Received (Complete)");
+            btnPrimary.setText(R.string.confirm_received);
             btnPrimary.setVisibility(View.VISIBLE);
             btnPrimary.setOnClickListener(v -> {
                 boolean updated = db.updateOrderStatus(order.getId(), "COMPLETED", role);
                 if (updated) {
-                    Toast.makeText(context, "Order Confirmed & Completed!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, R.string.order_confirmed_completed, Toast.LENGTH_SHORT).show();
                     dialog.dismiss();
                     if (listener != null) listener.onOrderStatusUpdated();
                 } else {
-                    Toast.makeText(context, "Unable to complete order.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, R.string.unable_to_complete, Toast.LENGTH_SHORT).show();
                 }
             });
         } else {
@@ -260,7 +271,7 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
         public void bind(Order order) {
             DatabaseHelper db = DatabaseHelper.getInstance(itemView.getContext());
 
-            // 1. Dynamic Artisan Name & Location
+            // 1. Dynamic Artisan Name & Location resolution
             String artisanName = null;
             String location = null;
             DatabaseHelper.ArtisanProfileData artisan = db.getArtisanById(order.getArtisanId());
@@ -277,8 +288,8 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             }
             tvArtisanName.setText(artisanName);
 
-            // 2. Dynamic Time Info
-            String timeAgo = order.getTimeAgo() != null ? order.getTimeAgo() : "Placed recently";
+            // 2. Dynamic Time Info formatted via TimeUtils
+            String timeAgo = TimeUtils.getFormattedTimeAgo(order.getTimeAgo());
             tvPlacedInfo.setText(timeAgo);
 
             // 3. Dynamic Order Breakdown
@@ -288,8 +299,6 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             // 4. Dynamic Location
             if (location != null && !location.isEmpty()) {
                 tvLocationNote.setText("📍 " + location);
-            } else {
-                tvLocationNote.setText("📍 Tunis");
             }
 
             // 5. Status & Review Badge Handling (No duplicate status badges)
@@ -297,25 +306,26 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             tvOrderStatus.setText(status);
 
             if ("COMPLETED".equals(status)) {
-                tvOrderStatus.setTextColor(Color.parseColor("#2E7D32"));
+                tvOrderStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_completed));
                 tvOrderStatus.setBackgroundResource(R.drawable.bg_tag_green);
             } else if ("READY".equals(status)) {
-                tvOrderStatus.setTextColor(Color.parseColor("#673AB7"));
+                tvOrderStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_ready));
                 tvOrderStatus.setBackgroundResource(R.drawable.bg_search_bar);
             } else if ("IN_PROGRESS".equals(status)) {
-                tvOrderStatus.setTextColor(Color.parseColor("#D97706"));
+                tvOrderStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_in_progress));
                 tvOrderStatus.setBackgroundResource(R.drawable.bg_search_bar);
             } else if ("ACCEPTED".equals(status)) {
-                tvOrderStatus.setTextColor(Color.parseColor("#89471F"));
+                tvOrderStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_accepted));
                 tvOrderStatus.setBackgroundResource(R.drawable.bg_search_bar);
             } else if ("REJECTED".equals(status) || "CANCELLED".equals(status)) {
-                tvOrderStatus.setTextColor(Color.parseColor("#D32F2F"));
+                tvOrderStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.status_cancelled));
                 tvOrderStatus.setBackgroundResource(R.drawable.bg_search_bar);
             } else { // PENDING / NEW
-                tvOrderStatus.setTextColor(Color.parseColor("#C05A38"));
+                tvOrderStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.white));
                 tvOrderStatus.setBackgroundResource(R.drawable.bg_tag_orange);
             }
 
+            // Replace status tag with review badge if a review exists for this order
             Review review = db.getReviewForOrder(order.getId());
             if (review != null) {
                 if (tvOrderStatus != null) tvOrderStatus.setVisibility(View.GONE);

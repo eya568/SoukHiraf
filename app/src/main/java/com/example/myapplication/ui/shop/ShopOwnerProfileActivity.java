@@ -2,6 +2,7 @@ package com.example.myapplication.ui.shop;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -9,7 +10,6 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityShopOwnerProfileBinding;
-import com.example.myapplication.ui.artisan.ArtisanHomeActivity;
 import com.example.myapplication.ui.common.SettingsActivity;
 import com.example.myapplication.util.NavigationUtils;
 
@@ -37,36 +37,66 @@ public class ShopOwnerProfileActivity extends AppCompatActivity {
             } else if (ownerData.firstName != null && !ownerData.firstName.isEmpty()) {
                 String fullName = ownerData.firstName + (ownerData.lastName != null ? " " + ownerData.lastName : "");
                 binding.tvShopName.setText(fullName);
+            } else {
+                binding.tvShopName.setText("Shop Owner");
             }
 
             // Business Type
             if (ownerData.businessType != null && !ownerData.businessType.isEmpty()) {
                 binding.tvBusinessType.setText(ownerData.businessType);
+                binding.tvBusinessType.setVisibility(View.VISIBLE);
+            } else {
+                binding.tvBusinessType.setVisibility(View.GONE);
             }
 
             // Location
             if (ownerData.location != null && !ownerData.location.isEmpty()) {
                 binding.tvLocation.setText("📍 " + ownerData.location);
+                binding.tvLocation.setVisibility(View.VISIBLE);
+            } else {
+                binding.tvLocation.setVisibility(View.GONE);
             }
 
             // Bio
             if (ownerData.bio != null && !ownerData.bio.isEmpty()) {
                 binding.tvBio.setText(ownerData.bio);
+            } else {
+                binding.tvBio.setText("No description provided.");
             }
 
             // Sourcing Preferences (from sign up)
             if (ownerData.sourcing != null && !ownerData.sourcing.isEmpty()) {
                 binding.tvSourcing.setText(ownerData.sourcing);
+            } else {
+                binding.tvSourcing.setText("None specified");
             }
 
             // Phone
             if (ownerData.phone != null && !ownerData.phone.isEmpty()) {
                 binding.tvPhone.setText("📱 Phone: " + ownerData.phone);
+            } else {
+                binding.tvPhone.setText("📱 Phone: Not provided");
             }
+        } else {
+            binding.tvShopName.setText("Shop Owner");
+            binding.tvBusinessType.setVisibility(View.GONE);
+            binding.tvLocation.setVisibility(View.GONE);
+            binding.tvBio.setText("No description provided.");
+            binding.tvSourcing.setText("None specified");
+            binding.tvPhone.setText("📱 Phone: Not provided");
         }
 
         if (email != null && !email.isEmpty()) {
             binding.tvEmail.setText("✉️ Email: " + email);
+        } else {
+            binding.tvEmail.setText("✉️ Email: Not provided");
+        }
+
+        if (binding.btnEditProfile != null) {
+            binding.btnEditProfile.setOnClickListener(v -> {
+                Intent intent = new Intent(this, SettingsActivity.class);
+                startActivity(intent);
+            });
         }
 
         NavigationUtils.setupBottomNavigation(this, binding.bottomNavigation, R.id.nav_my_shop);

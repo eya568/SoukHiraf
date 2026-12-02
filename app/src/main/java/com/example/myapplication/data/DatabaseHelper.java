@@ -23,7 +23,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "mydatabase.db";
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
 
     private static final String TABLE_USERS = "users";
     private static final String TABLE_PRODUCTS = "products";
@@ -169,6 +169,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         // Also verify the users schema.
         ensureLocationColumn(db);
+
+        // Seed initial artisan profiles and products
+        DatabaseSeeder.seedDatabase(db);
     }
 
 
@@ -193,6 +196,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 5) {
             try { db.execSQL("ALTER TABLE " + TABLE_ORDERS + " ADD COLUMN " + COL_ORDER_PRODUCT_ID + " INTEGER"); } catch (Exception ignored) {}
         }
+
+        DatabaseSeeder.seedDatabase(db);
     }
 
     //  --- DATABASE OPEN ---
@@ -640,6 +645,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return productList;
     }
 
+    // --- GET PRODUCT BY ID ---
+
+    public Product getProductById(int productId) {
+        String query =
+                "SELECT p.*, u." + COLUMN_SHOP_NAME +
+                        " FROM " + TABLE_PRODUCTS + " p" +
+                        " LEFT JOIN " + TABLE_USERS + " u" +
+                        " ON p." + COL_PRODUCT_ARTISAN_ID + " = u." + COLUMN_ID +
+                        " WHERE p." + COL_PRODUCT_ID + " = ?";
+
+        Cursor cursor = database.rawQuery(query, new String[]{String.valueOf(productId)});
+        try {
+            if (cursor.moveToFirst()) {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ID));
+                int artisanId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_PRODUCT_ARTISAN_ID));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_NAME));
+                String description = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_DESCRIPTION));
+                String category = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_CATEGORY));
+                String price = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_PRICE));
+                String rating = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_RATING));
+                String imageUri = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT_IMAGE_URI));
+                String artisanName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME));
+
+                return new Product(id, artisanId, name, description, category, price, rating, imageUri, artisanName);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return null;
+    }
+
     // --- PRODUCT MANAGEMENT ---
 
     public boolean isProductDeleted(int productId) {
@@ -962,7 +1000,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         if (date == null || date.trim().isEmpty()) {
-            date = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+            date = String.valueOf(System.currentTimeMillis());
         }
 
         ContentValues values = new ContentValues();
@@ -980,7 +1018,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(COL_REVIEW_RATING, String.valueOf(rating));
         values.put(COL_REVIEW_COMMENT, comment);
-        values.put(COL_REVIEW_DATE, new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date()));
+        values.put(COL_REVIEW_DATE, String.valueOf(System.currentTimeMillis()));
 
         int rows = database.update(TABLE_REVIEWS, values, COL_REVIEW_ORDER_ID + " = ?", new String[]{String.valueOf(orderId)});
         return rows > 0;

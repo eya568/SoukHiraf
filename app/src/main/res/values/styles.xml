@@ -29,7 +29,7 @@
         <item name="chipBackgroundColor">@color/chip_bg</item>
         <item name="chipStrokeWidth">0dp</item>
         <item name="chipCornerRadius">100dp</item>
-        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textColor">@color/chip_text_color</item>
         <item name="android:fontFamily">@font/tajawal_regular</item>
     </style>
 

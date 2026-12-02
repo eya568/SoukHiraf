@@ -13,6 +13,7 @@ public class SessionManager {
     private final SharedPreferences.Editor editor;
 
     public SessionManager(Context context) {
+
         pref = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         editor = pref.edit();
     }

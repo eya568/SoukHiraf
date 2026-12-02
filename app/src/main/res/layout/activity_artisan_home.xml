@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/default_background"
-    tools:context=".ArtisanHomeActivity">
+    tools:context="com.example.myapplication.ui.artisan.ArtisanHomeActivity">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMain"

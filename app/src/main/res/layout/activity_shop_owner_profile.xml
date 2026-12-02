@@ -64,7 +64,7 @@
                     android:layout_marginStart="24dp"
                     android:layout_marginTop="105dp"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/place_holder_artisan"
+                    android:src="@drawable/profile_picture"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
@@ -78,7 +78,6 @@
                     android:layout_marginStart="24dp"
                     android:layout_marginTop="12dp"
                     android:fontFamily="@font/cormorant_garamond_semi_bold"
-                    android:text="Bloom Boutique"
                     android:textColor="@color/secondary"
                     android:textSize="26sp"
                     app:layout_constraintStart_toStartOf="parent"
@@ -94,7 +93,6 @@
                     android:fontFamily="@font/cormorant_garamond_semi_bold"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
-                    android:text="Retail Shop / Boutique"
                     android:textColor="@color/order_text_green"
                     android:textSize="11sp"
                     app:layout_constraintStart_toStartOf="parent"
@@ -107,7 +105,6 @@
                     android:layout_marginStart="24dp"
                     android:layout_marginTop="8dp"
                     android:fontFamily="@font/cormorant_garamond_regular"
-                    android:text="📍 La Marsa, Tunis"
                     android:textColor="@color/sub_text"
                     android:textSize="13sp"
                     app:layout_constraintStart_toStartOf="parent"
@@ -139,7 +136,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/cormorant_garamond_bold"
-                            android:text="About the Shop"
+                            android:text="@string/about_the_shop"
                             android:textColor="@color/secondary"
                             android:textSize="18sp" />
 
@@ -150,7 +147,7 @@
                             android:layout_marginTop="8dp"
                             android:fontFamily="@font/dm_sans_light"
                             android:lineSpacingExtra="4dp"
-                            android:text="Local concept store sourcing authentic artisanal crafts, ceramics, and home goods across Tunisia."
+                            tools:text="Local concept store sourcing authentic artisanal crafts, ceramics, and home goods across Tunisia."
                             android:textColor="@color/sub_text"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -185,7 +182,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:fontFamily="@font/tajawal_bold"
-                            android:text="Baking Goods · Woodwork · Art · Ceramics"
+                            tools:text="Baking Goods · Woodwork · Art · Ceramics"
                             android:textColor="@color/primary"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -220,7 +217,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:fontFamily="@font/tajawal_regular"
-                            android:text="📱 Phone: +216 -- --- ---"
+                            tools:text="📱 Phone: +216 -- --- ---"
                             android:textColor="@color/sub_text"
                             android:textSize="14sp" />
 
@@ -230,7 +227,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:fontFamily="@font/tajawal_regular"
-                            android:text="✉️ Email: shop@example.com"
+                            tools:text="✉️ Email: shop@example.com"
                             android:textColor="@color/sub_text"
                             android:textSize="14sp" />
                     </LinearLayout>

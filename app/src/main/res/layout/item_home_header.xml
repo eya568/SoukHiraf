@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:fontFamily="@font/cormorant_garamond_bold"
-                android:text="Bloom Boutique"
+                tools:text="Bloom Boutique"
                 android:textColor="@color/secondary"
                 android:textSize="24sp" />
         </LinearLayout>
@@ -70,7 +70,7 @@
                 android:background="@drawable/bg_badge"
                 android:fontFamily="@font/tajawal_bold"
                 android:gravity="center"
-                android:text="2"
+                tools:text="2"
                 android:textColor="@color/white"
                 android:textSize="10sp"
                 tools:ignore="SmallSp" />
@@ -169,7 +169,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:letterSpacing="0.08"
-                    android:text="THIS WEEK"
+                    android:text="@string/this_week"
                     android:textColor="@color/white_80"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -180,7 +180,7 @@
                 android:layout_marginTop="6dp"
                 android:fontFamily="@font/cormorant_garamond_semi_bold"
                 android:lineSpacingExtra="2dp"
-                android:text="Eid Collection&#10;Now Live"
+                android:text="@string/eid_collection_10_now_live"
                 android:textColor="@color/white"
                 android:textSize="24sp" />
 
@@ -195,7 +195,7 @@
                 android:insetBottom="0dp"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-                android:text="Explore"
+                android:text="@string/explore"
                 android:textAllCaps="false"
                 android:textColor="@color/order_accent_orange"
                 android:textSize="12sp"
@@ -219,7 +219,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:fontFamily="@font/cormorant_garamond_bold"
-        android:text="Browse by craft"
+        android:text="@string/browse_by_craft"
         android:textColor="@color/secondary"
         android:textSize="20sp" />
 
@@ -243,7 +243,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="All" />
+                android:text="@string/all" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipBakingGoods"
@@ -313,7 +313,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="@font/cormorant_garamond_bold"
-            android:text="Near you · Tunis"
+            android:text="@string/near_you_tunis"
             android:textColor="@color/secondary"
             android:textSize="20sp" />
 
@@ -322,7 +322,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/tajawal_bold"
-            android:text="See all →"
+            android:text="@string/see_all"
             android:textColor="@color/order_accent_orange"
             android:textSize="13sp" />
     </LinearLayout>
