@@ -366,7 +366,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
                 // --- LOGIC: Database Order Insertion ---
                 String details = quantity[0] + "× " + product.getName() + " — " + frequency;
                 String timeAgo = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(new Date());
-                boolean inserted = db.insertOrder(product.getId(), product.getArtisanId(), customerName, details, timeAgo, "New");
+                boolean inserted = db.insertOrder(product.getId(), product.getArtisanId(), userId, customerName, details, timeAgo, "New");
 
                 if (inserted) {
                     Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();

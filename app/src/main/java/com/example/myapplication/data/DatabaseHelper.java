@@ -23,7 +23,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "mydatabase.db";
-    private static final int DATABASE_VERSION = 7;
+    private static final int DATABASE_VERSION = 9;
 
     private static final String TABLE_USERS = "users";
     private static final String TABLE_PRODUCTS = "products";
@@ -52,6 +52,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_BUSINESS_TYPE = "business_type";
     private static final String COLUMN_SOURCING = "sourcing";
     private static final String COLUMN_BIO = "bio";
+    private static final String COLUMN_PROFILE_IMAGE = "profile_image";
 
 
     //  --- PRODUCTS COLUMNS ---
@@ -167,6 +168,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         COL_ORDER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
                         COL_ORDER_PRODUCT_ID + " INTEGER, " +
                         COL_ORDER_ARTISAN_ID + " INTEGER, " +
+                        "customer_id INTEGER DEFAULT 0, " +
                         COL_ORDER_CUSTOMER_NAME + " TEXT, " +
                         COL_ORDER_DETAILS + " TEXT, " +
                         COL_ORDER_TIME_AGO + " TEXT, " +
@@ -187,6 +189,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         // Also verify the users schema.
         ensureLocationColumn(db);
+        ensureProfileImageColumn(db);
 
         // Seed initial artisan profiles and products
         DatabaseSeeder.seedDatabase(db);
@@ -226,6 +229,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             try { db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PRODUCT_MATERIALS + " TEXT"); } catch (Exception ignored) {}
         }
 
+        if (oldVersion < 8) {
+            ensureProfileImageColumn(db);
+        }
+
+        if (oldVersion < 9) {
+            try { db.execSQL("ALTER TABLE " + TABLE_ORDERS + " ADD COLUMN customer_id INTEGER DEFAULT 0"); } catch (Exception ignored) {}
+        }
+
         DatabaseSeeder.seedDatabase(db);
     }
 
@@ -238,6 +249,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         // Safety check for databases created by the previous
         // implementation, which did not use SQLiteOpenHelper.
         ensureLocationColumn(db);
+        ensureProfileImageColumn(db);
     }
 
 
@@ -274,6 +286,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     "ALTER TABLE " + TABLE_USERS +
                             " ADD COLUMN " + COLUMN_LOCATION + " TEXT"
             );
+        }
+    }
+
+    private void ensureProfileImageColumn(SQLiteDatabase db) {
+        Cursor cursor = db.rawQuery("PRAGMA table_info(" + TABLE_USERS + ")", null);
+        boolean exists = false;
+        try {
+            int nameIndex = cursor.getColumnIndex("name");
+            if (nameIndex != -1) {
+                while (cursor.moveToNext()) {
+                    if (COLUMN_PROFILE_IMAGE.equalsIgnoreCase(cursor.getString(nameIndex))) {
+                        exists = true;
+                        break;
+                    }
+                }
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        if (!exists) {
+            try {
+                db.execSQL("ALTER TABLE " + TABLE_USERS + " ADD COLUMN " + COLUMN_PROFILE_IMAGE + " TEXT");
+            } catch (Exception ignored) {}
         }
     }
 
@@ -999,7 +1034,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // --- INSERT ORDER ---
 
-    public boolean insertOrder(int productId, int artisanId, String customerName, String details, String timeAgo, String status) {
+    public boolean insertOrder(int productId, int artisanId, int customerId, String customerName, String details, String timeAgo, String status) {
         if (productId > 0 && isProductDeleted(productId)) {
             return false;
         }
@@ -1007,6 +1042,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(COL_ORDER_PRODUCT_ID, productId);
         values.put(COL_ORDER_ARTISAN_ID, artisanId);
+        values.put("customer_id", customerId);
         values.put(COL_ORDER_CUSTOMER_NAME, customerName);
         values.put(COL_ORDER_DETAILS, details);
         values.put(COL_ORDER_TIME_AGO, timeAgo);
@@ -1016,8 +1052,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
+    public boolean insertOrder(int productId, int artisanId, String customerName, String details, String timeAgo, String status) {
+        return insertOrder(productId, artisanId, 0, customerName, details, timeAgo, status);
+    }
+
     public boolean insertOrder(int artisanId, String customerName, String details, String timeAgo, String status) {
-        return insertOrder(0, artisanId, customerName, details, timeAgo, status);
+        return insertOrder(0, artisanId, 0, customerName, details, timeAgo, status);
     }
 
     // --- UPDATE ORDER STATUS (STATE MACHINE) ---
@@ -1332,6 +1372,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         public String phone;
         public String location;
         public String sourcing;
+        public String profileImage;
+
+        public ArtisanProfileData(
+                String shopName,
+                String businessType,
+                String bio,
+                String firstName,
+                String lastName,
+                String phone,
+                String location,
+                String sourcing,
+                String profileImage
+        ) {
+            this.shopName = shopName;
+            this.businessType = businessType;
+            this.bio = bio;
+            this.firstName = firstName;
+            this.lastName = lastName;
+            this.phone = phone;
+            this.location = location;
+            this.sourcing = sourcing;
+            this.profileImage = profileImage;
+        }
 
         public ArtisanProfileData(
                 String shopName,
@@ -1343,15 +1406,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 String location,
                 String sourcing
         ) {
-
-            this.shopName = shopName;
-            this.businessType = businessType;
-            this.bio = bio;
-            this.firstName = firstName;
-            this.lastName = lastName;
-            this.phone = phone;
-            this.location = location;
-            this.sourcing = sourcing;
+            this(shopName, businessType, bio, firstName, lastName, phone, location, sourcing, null);
         }
     }
 
@@ -1367,40 +1422,92 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         try {
             if (cursor.moveToFirst()) {
+                int imgIdx = cursor.getColumnIndex(COLUMN_PROFILE_IMAGE);
+                String profileImg = (imgIdx != -1) ? cursor.getString(imgIdx) : null;
 
                 return new ArtisanProfileData(
-
-                        cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME)),
-
-                        cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_BUSINESS_TYPE)),
-
-                        cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_BIO)),
-
-                        cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_FIRST_NAME)),
-
-                        cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_LAST_NAME)),
-
-                        cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_PHONE)),
-
-                        cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_LOCATION)),
-
-                        cursor.getString(
-                                cursor.getColumnIndexOrThrow(COLUMN_SOURCING))
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SHOP_NAME)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_BUSINESS_TYPE)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_BIO)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_FIRST_NAME)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_LAST_NAME)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PHONE)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_LOCATION)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SOURCING)),
+                        profileImg
                 );
             }
 
             return null;
 
         } finally {
-            cursor.close();
+            if (cursor != null) cursor.close();
         }
+    }
+
+    public String getShopOwnerProfileImage(String customerName) {
+        if (customerName == null || customerName.trim().isEmpty()) {
+            return null;
+        }
+        String cleanName = customerName.split("·")[0].trim().toLowerCase(Locale.ROOT);
+        Cursor cursor = database.rawQuery(
+                "SELECT " + COLUMN_PROFILE_IMAGE + " FROM " + TABLE_USERS +
+                        " WHERE LOWER(" + COLUMN_EMAIL + ") = ?" +
+                        " OR LOWER(" + COLUMN_SHOP_NAME + ") = ?" +
+                        " OR LOWER(" + COLUMN_SHOP_NAME + ") LIKE ?" +
+                        " OR LOWER(" + COLUMN_FIRST_NAME + ") LIKE ?",
+                new String[]{
+                        cleanName,
+                        cleanName,
+                        "%" + cleanName + "%",
+                        "%" + cleanName + "%"
+                }
+        );
+        try {
+            if (cursor.moveToFirst()) {
+                int imgIdx = cursor.getColumnIndex(COLUMN_PROFILE_IMAGE);
+                if (imgIdx != -1) {
+                    String img = cursor.getString(imgIdx);
+                    if (img != null && !img.trim().isEmpty()) {
+                        return img.trim();
+                    }
+                }
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return null;
+    }
+
+    public boolean updateUserProfile(
+            int userId,
+            String shopName,
+            String businessType,
+            String bio,
+            String phone,
+            String location,
+            String sourcing,
+            String profileImage
+    ) {
+        ContentValues values = new ContentValues();
+        if (shopName != null) values.put(COLUMN_SHOP_NAME, shopName);
+        if (businessType != null) values.put(COLUMN_BUSINESS_TYPE, businessType);
+        if (bio != null) values.put(COLUMN_BIO, bio);
+        if (phone != null) values.put(COLUMN_PHONE, phone);
+        if (location != null) values.put(COLUMN_LOCATION, location);
+        if (sourcing != null) values.put(COLUMN_SOURCING, sourcing);
+        if (profileImage != null) values.put(COLUMN_PROFILE_IMAGE, profileImage);
+
+        int rows = database.update(TABLE_USERS, values, COLUMN_ID + " = ?", new String[]{String.valueOf(userId)});
+        return rows > 0;
+    }
+
+    public boolean updateUserPassword(int userId, String newPassword) {
+        if (newPassword == null || newPassword.trim().isEmpty()) return false;
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_PASSWORD, newPassword);
+        int rows = database.update(TABLE_USERS, values, COLUMN_ID + " = ?", new String[]{String.valueOf(userId)});
+        return rows > 0;
     }
 
     // --- GET ORDERS BY ARTISAN ID WITH SEARCH & FILTER ---

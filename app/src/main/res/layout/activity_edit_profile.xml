@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/editProfileScrollView"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/default_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Top Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:layout_marginBottom="20dp">
+
+            <ImageView
+                android:id="@+id/btnBack"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@null"
+                android:focusable="true"
+                android:padding="4dp"
+                android:rotation="180"
+                android:src="@drawable/ic_arrow_right"
+                app:tint="@color/secondary" />
+
+            <TextView
+                android:id="@+id/tvEditProfileTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:fontFamily="@font/cormorant_garamond_bold"
+                android:text="@string/edit_profile"
+                android:textColor="@color/secondary"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <!-- Profile Picture Section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:layout_marginBottom="24dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivProfileAvatar"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/profile_picture"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+                app:strokeColor="@color/primary"
+                app:strokeWidth="3dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChangeAvatar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/tajawal_bold"
+                android:text="Change Profile Picture"
+                android:textAllCaps="false"
+                android:textColor="@color/primary" />
+        </LinearLayout>
+
+        <!-- Shop Name / Full Name -->
+        <TextView
+            android:id="@+id/lblShopName"
+            style="@style/FieldLabel"
+            android:text="Shop Name / Full Name" />
+
+        <EditText
+            android:id="@+id/etShopName"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:autofillHints="@null"
+            android:hint="Shop Name"
+            android:inputType="text" />
+
+        <!-- Business Type / Specialty / Sourcing -->
+        <TextView
+            android:id="@+id/lblBusinessType"
+            style="@style/FieldLabel"
+            android:text="Business Type / Specialty" />
+
+        <EditText
+            android:id="@+id/etBusinessType"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:autofillHints="@null"
+            android:hint="Business Specialty"
+            android:inputType="text" />
+
+        <!-- Bio / Description -->
+        <TextView
+            style="@style/FieldLabel"
+            android:text="Bio / Description" />
+
+        <EditText
+            android:id="@+id/etBio"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="90dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:autofillHints="@null"
+            android:gravity="top|start"
+            android:hint="About your shop or crafts..."
+            android:inputType="textMultiLine"
+            android:padding="12dp" />
+
+        <!-- Phone Number -->
+        <TextView
+            style="@style/FieldLabel"
+            android:text="Phone Number" />
+
+        <EditText
+            android:id="@+id/etPhone"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:autofillHints="@null"
+            android:hint="8-digit Phone Number"
+            android:inputType="phone" />
+
+        <!-- Location / City -->
+        <TextView
+            style="@style/FieldLabel"
+            android:text="Location / City" />
+
+        <EditText
+            android:id="@+id/etLocation"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="24dp"
+            android:autofillHints="@null"
+            android:hint="e.g. La Marsa, Tunis"
+            android:inputType="text" />
+
+        <!-- Change Password Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/cormorant_garamond_bold"
+            android:text="Change Password"
+            android:textColor="@color/secondary"
+            android:textSize="18sp"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/etNewPassword"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="12dp"
+            android:autofillHints="@null"
+            android:hint="New Password (Leave blank to keep current)"
+            android:inputType="textPassword" />
+
+        <EditText
+            android:id="@+id/etConfirmPassword"
+            style="@style/FieldInput"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="24dp"
+            android:autofillHints="@null"
+            android:hint="Confirm New Password"
+            android:inputType="textPassword" />
+
+        <!-- Save Changes Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveChanges"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:backgroundTint="@color/primary"
+            android:fontFamily="@font/tajawal_bold"
+            android:text="Save Changes"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            app:cornerRadius="12dp" />
+
+    </LinearLayout>
+</ScrollView>
