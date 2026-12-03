@@ -92,11 +92,17 @@
             app:tint="@color/secondary" />
 
         <EditText
+            android:id="@+id/etSearchRequests"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginStart="12dp"
+            android:autofillHints="@null"
             android:background="@null"
+            android:fontFamily="@font/tajawal_regular"
             android:hint="@string/search_requests"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
             android:textColor="@color/secondary"
             android:textColorHint="@color/hint_color"
             android:textSize="14sp" />

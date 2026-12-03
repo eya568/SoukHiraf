@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nestedScrollView"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:background="@drawable/bg_form_sheet"
     android:fillViewport="true">
 
@@ -21,8 +22,9 @@
             android:textColor="@color/secondary"
             android:textSize="24sp" />
 
-        <!-- Image Selection & Preview -->
+        <!-- Image Selection & Preview Section -->
         <LinearLayout
+            android:id="@+id/llImageSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -233,7 +235,8 @@
             android:fontFamily="@font/tajawal_bold"
             android:text="@string/save_product"
             android:textAllCaps="false"
+            android:textColor="@color/white"
             app:cornerRadius="12dp" />
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>
