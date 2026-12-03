@@ -1445,6 +1445,40 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    public String getShopOwnerProfileImage(String customerName) {
+        if (customerName == null || customerName.trim().isEmpty()) {
+            return null;
+        }
+        String cleanName = customerName.split("·")[0].trim().toLowerCase(Locale.ROOT);
+        Cursor cursor = database.rawQuery(
+                "SELECT " + COLUMN_PROFILE_IMAGE + " FROM " + TABLE_USERS +
+                        " WHERE LOWER(" + COLUMN_EMAIL + ") = ?" +
+                        " OR LOWER(" + COLUMN_SHOP_NAME + ") = ?" +
+                        " OR LOWER(" + COLUMN_SHOP_NAME + ") LIKE ?" +
+                        " OR LOWER(" + COLUMN_FIRST_NAME + ") LIKE ?",
+                new String[]{
+                        cleanName,
+                        cleanName,
+                        "%" + cleanName + "%",
+                        "%" + cleanName + "%"
+                }
+        );
+        try {
+            if (cursor.moveToFirst()) {
+                int imgIdx = cursor.getColumnIndex(COLUMN_PROFILE_IMAGE);
+                if (imgIdx != -1) {
+                    String img = cursor.getString(imgIdx);
+                    if (img != null && !img.trim().isEmpty()) {
+                        return img.trim();
+                    }
+                }
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return null;
+    }
+
     public boolean updateUserProfile(
             int userId,
             String shopName,

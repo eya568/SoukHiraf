@@ -297,9 +297,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             }
 
             if (ivImage != null) {
-                int customerId = db.getUserId(order.getCustomerName());
-                DatabaseHelper.ArtisanProfileData shopOwner = db.getArtisanById(customerId);
-                String profileImg = (shopOwner != null) ? shopOwner.profileImage : null;
+                String profileImg = db.getShopOwnerProfileImage(order.getCustomerName());
                 Glide.with(itemView.getContext())
                         .load(profileImg != null && !profileImg.trim().isEmpty() ? profileImg.trim() : R.drawable.profile_picture)
                         .placeholder(R.drawable.profile_picture)
