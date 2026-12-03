@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
@@ -295,7 +296,16 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 }
             }
 
-            ivImage.setImageResource(R.drawable.ic_avatar_placeholder);
+            if (ivImage != null) {
+                int customerId = db.getUserId(order.getCustomerName());
+                DatabaseHelper.ArtisanProfileData shopOwner = db.getArtisanById(customerId);
+                String profileImg = (shopOwner != null) ? shopOwner.profileImage : null;
+                Glide.with(itemView.getContext())
+                        .load(profileImg != null && !profileImg.trim().isEmpty() ? profileImg.trim() : R.drawable.profile_picture)
+                        .placeholder(R.drawable.profile_picture)
+                        .error(R.drawable.profile_picture)
+                        .into(ivImage);
+            }
         }
     }
 }

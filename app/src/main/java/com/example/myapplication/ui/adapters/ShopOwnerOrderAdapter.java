@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
@@ -287,6 +288,15 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
                 artisanName = order.getCustomerName() != null ? order.getCustomerName() : "Artisan";
             }
             tvArtisanName.setText(artisanName);
+
+            if (ivArtisanAvatar != null) {
+                String profileImg = (artisan != null) ? artisan.profileImage : null;
+                Glide.with(itemView.getContext())
+                        .load(profileImg != null && !profileImg.trim().isEmpty() ? profileImg.trim() : R.drawable.profile_picture)
+                        .placeholder(R.drawable.profile_picture)
+                        .error(R.drawable.profile_picture)
+                        .into(ivArtisanAvatar);
+            }
 
             // 2. Dynamic Time Info formatted via TimeUtils
             String timeAgo = TimeUtils.getFormattedTimeAgo(order.getTimeAgo());
