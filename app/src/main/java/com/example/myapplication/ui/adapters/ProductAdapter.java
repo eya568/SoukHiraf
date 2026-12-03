@@ -50,6 +50,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         notifyDataSetChanged();
     }
 
+    public void appendList(List<Product> newProducts) {
+        if (newProducts != null && !newProducts.isEmpty()) {
+            int startPosition = this.productList.size();
+            this.productList.addAll(newProducts);
+            notifyItemRangeInserted(startPosition, newProducts.size());
+        }
+    }
+
     @NonNull
     @Override
     public ProductViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

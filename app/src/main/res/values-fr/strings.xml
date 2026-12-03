@@ -270,4 +270,10 @@
     <string name="error_weekly_capacity_exceeded">Capacité hebdomadaire dépassée. Disponible : %1$d</string>
     <string name="error_invalid_number">Veuillez entrer un nombre positif valide</string>
     <string name="unspecified">Non spécifié</string>
+    <string name="zone_all">Toute la Tunisie</string>
+    <string name="sort_latest">Plus récents</string>
+    <string name="sort_price_asc">Prix : Croissant</string>
+    <string name="sort_price_desc">Prix : Décroissant</string>
+    <string name="sort_top_rated">Mieux notés</string>
+    <string name="reset_filters">Réinitialiser les filtres</string>
 </resources>

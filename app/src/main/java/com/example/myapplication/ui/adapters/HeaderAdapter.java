@@ -16,23 +16,21 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.ui.artisan.ArtisanProfileActivity;
 import com.example.myapplication.ui.shop.ShopOwnerProfileActivity;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 
 /**
  * Adapter managing the customer marketplace home header.
- * Handles dynamic shop name display, category filter chip selection, real-time search filtering,
- * and role-aware profile button navigation (Shop Owner vs. Artisan profile).
+ * Handles dynamic shop name display, real-time search filtering, and opening the advanced filter bottom sheet.
  */
 public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderViewHolder> {
 
     public interface OnHeaderActionListener {
-        void onCategorySelected(String category);
         void onSearchQueryChanged(String query);
+        void onFilterButtonClicked();
     }
 
     private final OnHeaderActionListener listener;
     private final String shopName;
+    private HeaderViewHolder holderRef;
 
     public HeaderAdapter(String shopName, OnHeaderActionListener listener) {
         this.shopName = shopName;
@@ -43,7 +41,8 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
     @Override
     public HeaderViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_home_header, parent, false);
-        return new HeaderViewHolder(view, listener);
+        holderRef = new HeaderViewHolder(view, listener);
+        return holderRef;
     }
 
     @Override
@@ -56,18 +55,21 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
         return 1;
     }
 
+    public void clearSearch() {
+        if (holderRef != null) {
+            holderRef.clearSearch();
+        }
+    }
+
     public static class HeaderViewHolder extends RecyclerView.ViewHolder {
         private final TextView tvShopName;
-        private final ChipGroup chipGroupMaking;
         private final EditText etSearch;
 
         public HeaderViewHolder(@NonNull View itemView, OnHeaderActionListener listener) {
             super(itemView);
             tvShopName = itemView.findViewById(R.id.tvShopName);
-            chipGroupMaking = itemView.findViewById(R.id.chipGroupMaking);
             etSearch = itemView.findViewById(R.id.etSearch);
 
-            // Role-aware profile button navigation
             View btnProfile = itemView.findViewById(R.id.btnProfile);
             if (btnProfile != null) {
                 btnProfile.setOnClickListener(v -> {
@@ -83,30 +85,19 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
                 });
             }
 
-            if (chipGroupMaking != null && listener != null) {
-                chipGroupMaking.setOnCheckedChangeListener((group, checkedId) -> {
-                    Chip chip = group.findViewById(checkedId);
-                    if (chip != null) {
-                        listener.onCategorySelected(chip.getText().toString());
-                    } else {
-                        listener.onCategorySelected("All");
-                    }
-                });
+            View btnOpenFilters = itemView.findViewById(R.id.btnOpenFilters);
+            if (btnOpenFilters != null && listener != null) {
+                btnOpenFilters.setOnClickListener(v -> listener.onFilterButtonClicked());
             }
 
-            // Real-time search query text watcher callback
             if (etSearch != null && listener != null) {
                 etSearch.addTextChangedListener(new TextWatcher() {
-                    @Override
-                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
+                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                     @Override
                     public void onTextChanged(CharSequence s, int start, int before, int count) {
                         listener.onSearchQueryChanged(s.toString());
                     }
-
-                    @Override
-                    public void afterTextChanged(Editable s) {}
+                    @Override public void afterTextChanged(Editable s) {}
                 });
             }
         }
@@ -114,6 +105,12 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
         public void bind(String shopName) {
             if (shopName != null && !shopName.isEmpty() && tvShopName != null) {
                 tvShopName.setText(shopName);
+            }
+        }
+
+        public void clearSearch() {
+            if (etSearch != null) {
+                etSearch.setText("");
             }
         }
     }

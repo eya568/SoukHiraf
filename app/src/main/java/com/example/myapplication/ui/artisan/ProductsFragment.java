@@ -1,11 +1,13 @@
 package com.example.myapplication.ui.artisan;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -21,9 +23,11 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
@@ -33,6 +37,7 @@ import com.example.myapplication.model.Product;
 import com.example.myapplication.ui.adapters.ProductAdapter;
 import com.example.myapplication.ui.shop.ProductDetailsActivity;
 import com.example.myapplication.util.ValidationUtils;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
@@ -44,10 +49,9 @@ import java.util.Locale;
 
 public class ProductsFragment extends Fragment {
 
-    private ActivityResultLauncher<PickVisualMediaRequest> pickMultipleImagesLauncher;
     private final List<Uri> selectedImageUris = new ArrayList<>();
+    private ActivityResultLauncher<PickVisualMediaRequest> pickMultipleImagesLauncher;
     private LinearLayout llImagePreviewsRef;
-
     private boolean showingArchived = false;
 
     @Override
@@ -77,22 +81,84 @@ public class ProductsFragment extends Fragment {
 
         RecyclerView recyclerView = view.findViewById(R.id.rvProducts);
         TextView tvEmpty = view.findViewById(R.id.tvEmptyProducts);
-        ChipGroup chipGroupStatus = view.findViewById(R.id.chipGroupProductStatus);
-        recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
+        View llProfileTabBar = view.findViewById(R.id.llProfileTabBar);
+        View tabDivider = view.findViewById(R.id.tabDivider);
+        View tabActive = view.findViewById(R.id.tabActiveProducts);
+        View tabArchived = view.findViewById(R.id.tabArchivedProducts);
+        ImageView ivActiveIcon = view.findViewById(R.id.ivActiveTabIcon);
+        TextView tvActiveText = view.findViewById(R.id.tvActiveTabText);
+        View indicatorActive = view.findViewById(R.id.indicatorActive);
+        ImageView ivArchivedIcon = view.findViewById(R.id.ivArchivedTabIcon);
+        TextView tvArchivedText = view.findViewById(R.id.tvArchivedTabText);
+        View indicatorArchived = view.findViewById(R.id.indicatorArchived);
+
+        recyclerView.setLayoutManager(new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL));
 
         DatabaseHelper db = DatabaseHelper.getInstance(requireContext());
 
         int artisanId = resolveArtisanId(db);
         boolean isOwnProfile = isOwnProfile(db, artisanId);
 
-        if (isOwnProfile && chipGroupStatus != null) {
-            chipGroupStatus.setVisibility(View.VISIBLE);
-            chipGroupStatus.setOnCheckedChangeListener((group, checkedId) -> {
-                showingArchived = (checkedId == R.id.chipArchivedProducts);
-                loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
-            });
-        } else if (chipGroupStatus != null) {
-            chipGroupStatus.setVisibility(View.GONE);
+        if (isOwnProfile && llProfileTabBar != null) {
+            llProfileTabBar.setVisibility(View.VISIBLE);
+            if (tabDivider != null) tabDivider.setVisibility(View.VISIBLE);
+
+            if (tabActive != null) {
+                tabActive.setOnClickListener(v -> {
+                    showingArchived = false;
+                    if (ivActiveIcon != null) {
+                        ivActiveIcon.setAlpha(1.0f);
+                        ivActiveIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.secondary));
+                    }
+                    if (tvActiveText != null) {
+                        tvActiveText.setAlpha(1.0f);
+                        tvActiveText.setTextColor(ContextCompat.getColor(requireContext(), R.color.secondary));
+                    }
+                    if (indicatorActive != null) indicatorActive.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.secondary));
+
+                    if (ivArchivedIcon != null) {
+                        ivArchivedIcon.setAlpha(0.4f);
+                        ivArchivedIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.sub_text));
+                    }
+                    if (tvArchivedText != null) {
+                        tvArchivedText.setAlpha(0.4f);
+                        tvArchivedText.setTextColor(ContextCompat.getColor(requireContext(), R.color.sub_text));
+                    }
+                    if (indicatorArchived != null) indicatorArchived.setBackgroundColor(Color.TRANSPARENT);
+
+                    loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
+                });
+            }
+
+            if (tabArchived != null) {
+                tabArchived.setOnClickListener(v -> {
+                    showingArchived = true;
+                    if (ivArchivedIcon != null) {
+                        ivArchivedIcon.setAlpha(1.0f);
+                        ivArchivedIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.secondary));
+                    }
+                    if (tvArchivedText != null) {
+                        tvArchivedText.setAlpha(1.0f);
+                        tvArchivedText.setTextColor(ContextCompat.getColor(requireContext(), R.color.secondary));
+                    }
+                    if (indicatorArchived != null) indicatorArchived.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.secondary));
+
+                    if (ivActiveIcon != null) {
+                        ivActiveIcon.setAlpha(0.4f);
+                        ivActiveIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.sub_text));
+                    }
+                    if (tvActiveText != null) {
+                        tvActiveText.setAlpha(0.4f);
+                        tvActiveText.setTextColor(ContextCompat.getColor(requireContext(), R.color.sub_text));
+                    }
+                    if (indicatorActive != null) indicatorActive.setBackgroundColor(Color.TRANSPARENT);
+
+                    loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
+                });
+            }
+        } else if (llProfileTabBar != null) {
+            llProfileTabBar.setVisibility(View.GONE);
+            if (tabDivider != null) tabDivider.setVisibility(View.GONE);
         }
 
         loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
@@ -154,9 +220,11 @@ public class ProductsFragment extends Fragment {
     public void openAddProductDialog() {
         DatabaseHelper db = DatabaseHelper.getInstance(requireContext());
         int artisanId = resolveArtisanId(db);
-        RecyclerView recyclerView = getView() != null ? getView().findViewById(R.id.rvProducts) : null;
-        TextView tvEmpty = getView() != null ? getView().findViewById(R.id.tvEmptyProducts) : null;
-        if (recyclerView != null) {
+        boolean isOwnProfile = isOwnProfile(db, artisanId);
+
+        if (getView() != null) {
+            RecyclerView recyclerView = getView().findViewById(R.id.rvProducts);
+            TextView tvEmpty = getView().findViewById(R.id.tvEmptyProducts);
             showAddProductDialog(artisanId, recyclerView, tvEmpty, db);
         }
     }
@@ -268,12 +336,32 @@ public class ProductsFragment extends Fragment {
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
         View view = getLayoutInflater().inflate(R.layout.dialog_add_product, null);
         dialog.setContentView(view);
+
+        dialog.setOnShowListener(dialogInterface -> {
+            BottomSheetDialog bsd = (BottomSheetDialog) dialogInterface;
+            View bottomSheetInternal = bsd.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheetInternal != null) {
+                BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(bottomSheetInternal);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+                behavior.setDraggable(false);
+                ViewGroup.LayoutParams lp = bottomSheetInternal.getLayoutParams();
+                lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+                bottomSheetInternal.setLayoutParams(lp);
+            }
+        });
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+
         dialog.show();
 
+        NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         EditText etName = view.findViewById(R.id.etProductName);
         EditText etDescription = view.findViewById(R.id.etProductDescription);
         EditText etPrice = view.findViewById(R.id.etProductPrice);
         LinearLayout llPreviews = view.findViewById(R.id.llImagePreviews);
+        View llImageSection = view.findViewById(R.id.llImageSection);
         MaterialButton btnSelectImage = view.findViewById(R.id.btnSelectImage);
         ChipGroup chipGroupCategory = view.findViewById(R.id.chipGroupCategory);
 
@@ -318,6 +406,7 @@ public class ProductsFragment extends Fragment {
         if (spinnerDeliveryOptions != null) spinnerDeliveryOptions.setAdapter(delAdapter);
 
         llImagePreviewsRef = llPreviews;
+        if (llImageSection != null) llImageSection.setVisibility(View.VISIBLE);
 
         btnSelectImage.setOnClickListener(v -> pickMultipleImagesLauncher.launch(
                 new PickVisualMediaRequest.Builder()
@@ -326,6 +415,9 @@ public class ProductsFragment extends Fragment {
         ));
 
         btnSave.setOnClickListener(v -> {
+            if (llImageSection != null) llImageSection.setVisibility(View.VISIBLE);
+            renderImagePreviews();
+
             String name = etName.getText().toString().trim();
             String description = etDescription.getText().toString().trim();
             String rawPrice = etPrice.getText().toString().trim();
@@ -335,11 +427,17 @@ public class ProductsFragment extends Fragment {
             boolean isPriceValid = ValidationUtils.checkField(
                     etPrice, ValidationUtils.isValidText(rawPrice), getString(R.string.price_dt));
 
-            if (!isNameValid || !isPriceValid) return;
+            if (!isNameValid || !isPriceValid) {
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
+                return;
+            }
 
             if (selectedImageUris.isEmpty()) {
                 Toast.makeText(getContext(), R.string.at_least_one_image_required,
                         Toast.LENGTH_SHORT).show();
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
             }
 
@@ -351,6 +449,8 @@ public class ProductsFragment extends Fragment {
             } catch (Exception ignored) {}
             if (minOrderQty < 1) {
                 if (etMinOrderQty != null) etMinOrderQty.setError(getString(R.string.error_invalid_number));
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
             }
 
@@ -362,6 +462,8 @@ public class ProductsFragment extends Fragment {
             } catch (Exception ignored) {}
             if (leadTime < 0) {
                 if (etLeadTime != null) etLeadTime.setError(getString(R.string.error_invalid_number));
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
             }
 
@@ -378,6 +480,8 @@ public class ProductsFragment extends Fragment {
                 } catch (Exception ignored) {}
                 if (weeklyCap <= 0) {
                     if (etWeeklyCapacity != null) etWeeklyCapacity.setError(getString(R.string.error_invalid_number));
+                    renderImagePreviews();
+                    if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                     return;
                 }
             }
@@ -390,6 +494,8 @@ public class ProductsFragment extends Fragment {
             } catch (Exception ignored) {}
             if (deliveryFee < 0.0) {
                 if (etDeliveryFee != null) etDeliveryFee.setError(getString(R.string.error_invalid_number));
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
             }
 
@@ -442,8 +548,27 @@ public class ProductsFragment extends Fragment {
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
         View view = getLayoutInflater().inflate(R.layout.dialog_add_product, null);
         dialog.setContentView(view);
+
+        dialog.setOnShowListener(dialogInterface -> {
+            BottomSheetDialog bsd = (BottomSheetDialog) dialogInterface;
+            View bottomSheetInternal = bsd.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheetInternal != null) {
+                BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(bottomSheetInternal);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+                behavior.setDraggable(false);
+                ViewGroup.LayoutParams lp = bottomSheetInternal.getLayoutParams();
+                lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+                bottomSheetInternal.setLayoutParams(lp);
+            }
+        });
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+
         dialog.show();
 
+        NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
         if (tvTitle != null) tvTitle.setText(R.string.edit_product);
 
@@ -451,6 +576,7 @@ public class ProductsFragment extends Fragment {
         EditText etDescription = view.findViewById(R.id.etProductDescription);
         EditText etPrice = view.findViewById(R.id.etProductPrice);
         LinearLayout llPreviews = view.findViewById(R.id.llImagePreviews);
+        View llImageSection = view.findViewById(R.id.llImageSection);
         MaterialButton btnSelectImage = view.findViewById(R.id.btnSelectImage);
         ChipGroup chipGroupCategory = view.findViewById(R.id.chipGroupCategory);
 
@@ -568,6 +694,7 @@ public class ProductsFragment extends Fragment {
         btnSave.setText(R.string.save_changes);
 
         llImagePreviewsRef = llPreviews;
+        if (llImageSection != null) llImageSection.setVisibility(View.VISIBLE);
 
         btnSelectImage.setOnClickListener(v -> pickMultipleImagesLauncher.launch(
                 new PickVisualMediaRequest.Builder()
@@ -576,6 +703,9 @@ public class ProductsFragment extends Fragment {
         ));
 
         btnSave.setOnClickListener(v -> {
+            if (llImageSection != null) llImageSection.setVisibility(View.VISIBLE);
+            renderImagePreviews();
+
             String name = etName.getText().toString().trim();
             String description = etDescription.getText().toString().trim();
             String rawPrice = etPrice.getText().toString().trim();
@@ -585,7 +715,11 @@ public class ProductsFragment extends Fragment {
             boolean isPriceValid = ValidationUtils.checkField(
                     etPrice, ValidationUtils.isValidText(rawPrice), getString(R.string.price_dt));
 
-            if (!isNameValid || !isPriceValid) return;
+            if (!isNameValid || !isPriceValid) {
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
+                return;
+            }
 
             int minOrderQty = 1;
             try {
@@ -595,6 +729,8 @@ public class ProductsFragment extends Fragment {
             } catch (Exception ignored) {}
             if (minOrderQty < 1) {
                 if (etMinOrderQty != null) etMinOrderQty.setError(getString(R.string.error_invalid_number));
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
             }
 
@@ -606,6 +742,8 @@ public class ProductsFragment extends Fragment {
             } catch (Exception ignored) {}
             if (leadTime < 0) {
                 if (etLeadTime != null) etLeadTime.setError(getString(R.string.error_invalid_number));
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
             }
 
@@ -622,6 +760,8 @@ public class ProductsFragment extends Fragment {
                 } catch (Exception ignored) {}
                 if (weeklyCap <= 0) {
                     if (etWeeklyCapacity != null) etWeeklyCapacity.setError(getString(R.string.error_invalid_number));
+                    renderImagePreviews();
+                    if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                     return;
                 }
             }
@@ -634,6 +774,8 @@ public class ProductsFragment extends Fragment {
             } catch (Exception ignored) {}
             if (deliveryFee < 0.0) {
                 if (etDeliveryFee != null) etDeliveryFee.setError(getString(R.string.error_invalid_number));
+                renderImagePreviews();
+                if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
             }
 
@@ -648,34 +790,29 @@ public class ProductsFragment extends Fragment {
                 price = rawPrice + " DT+";
             }
 
-            String category = targetProduct.getCategory() != null ? targetProduct.getCategory() : "Baking";
-            if (chipGroupCategory != null) {
-                int checkedChipId = chipGroupCategory.getCheckedChipId();
-                if (checkedChipId != View.NO_ID) {
-                    Chip chip = chipGroupCategory.findViewById(checkedChipId);
-                    if (chip != null) category = chip.getText().toString();
-                }
+            String category = "Baking";
+            int checkedChipId = chipGroupCategory.getCheckedChipId();
+            if (checkedChipId != View.NO_ID) {
+                Chip chip = chipGroupCategory.findViewById(checkedChipId);
+                if (chip != null) category = chip.getText().toString();
             }
 
-            String imageUri = targetProduct.getImageUri();
-            if (!selectedImageUris.isEmpty()) {
-                StringBuilder uriString = new StringBuilder();
-                for (Uri uri : selectedImageUris) {
-                    if (uriString.length() > 0) uriString.append(",");
-                    uriString.append(uri.toString());
-                }
-                imageUri = uriString.toString();
+            StringBuilder uriString = new StringBuilder();
+            for (Uri uri : selectedImageUris) {
+                if (uriString.length() > 0) uriString.append(",");
+                uriString.append(uri.toString());
             }
 
             boolean success = db.updateProduct(targetProduct.getId(), artisanId, name, description,
-                    category, price, targetProduct.getRating(), imageUri,
+                    category, price, "New", uriString.toString(),
                     minOrderQty, unit, leadTime, availability,
                     weeklyCap, deliveryOption, deliveryZones, deliveryFee, materials);
 
             if (success) {
                 Toast.makeText(getContext(), R.string.product_updated_success, Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
-                loadProducts(db, artisanId, isOwnProfile, recyclerView, tvEmpty);
+                boolean isOwn = isOwnProfile(db, artisanId);
+                loadProducts(db, artisanId, isOwn, recyclerView, tvEmpty);
             } else {
                 Toast.makeText(getContext(), R.string.error_updating_product, Toast.LENGTH_SHORT).show();
             }

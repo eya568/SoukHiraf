@@ -7,7 +7,8 @@
     android:orientation="vertical"
     android:paddingStart="18dp"
     android:paddingTop="16dp"
-    android:paddingEnd="18dp">
+    android:paddingEnd="18dp"
+    android:paddingBottom="12dp">
 
     <!-- 1. Top Bar -->
     <LinearLayout
@@ -95,40 +96,66 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- 2. Search Bar -->
+    <!-- 2. Search Bar & Filter Button -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="46dp"
         android:layout_marginTop="16dp"
-        android:background="@drawable/bg_search_bar"
-        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        android:gravity="center_vertical">
 
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:alpha="0.65"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_search"
-            app:tint="@color/secondary" />
-
-        <EditText
-            android:id="@+id/etSearch"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="match_parent"
-            android:layout_marginStart="12dp"
-            android:autofillHints="@null"
-            android:background="@null"
-            android:fontFamily="@font/tajawal_regular"
-            android:hint="@string/search_hint"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:maxLines="1"
-            android:textColor="@color/secondary"
-            android:textColorHint="@color/hint_color"
-            android:textSize="14sp" />
+            android:background="@drawable/bg_search_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:alpha="0.65"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search"
+                app:tint="@color/secondary" />
+
+            <EditText
+                android:id="@+id/etSearch"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:autofillHints="@null"
+                android:background="@null"
+                android:fontFamily="@font/tajawal_regular"
+                android:hint="@string/search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/secondary"
+                android:textColorHint="@color/hint_color"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/btnOpenFilters"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_search_bar"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_filter"
+                app:tint="@color/secondary" />
+        </FrameLayout>
     </LinearLayout>
 
     <!-- 3. Featured Card -->
@@ -213,94 +240,7 @@
             app:srcCompat="@drawable/ic_cake" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- 4. Chips -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:fontFamily="@font/cormorant_garamond_bold"
-        android:text="@string/browse_by_craft"
-        android:textColor="@color/secondary"
-        android:textSize="20sp" />
-
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:overScrollMode="never"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupMaking"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipAll"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/all" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipBakingGoods"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_baking_goods"
-                app:chipIcon="@drawable/ic_baking" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCandles"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_candles" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipArt"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_art"
-                app:chipIcon="@drawable/ic_art" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCeramics"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_ceramic" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipTextiles"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_textiles" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipWoodwork"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_woodwork"
-                app:chipIcon="@drawable/ic_woodwork" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipJewelry"
-                style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_jewelry" />
-
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
-    <!-- 5. Near you Header -->
+    <!-- 4. Near you Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -316,15 +256,6 @@
             android:text="@string/near_you_tunis"
             android:textColor="@color/secondary"
             android:textSize="20sp" />
-
-        <TextView
-            android:id="@+id/tvSeeAll"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/tajawal_bold"
-            android:text="@string/see_all"
-            android:textColor="@color/order_accent_orange"
-            android:textSize="13sp" />
     </LinearLayout>
 
 </LinearLayout>

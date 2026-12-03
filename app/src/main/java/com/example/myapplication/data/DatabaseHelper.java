@@ -519,6 +519,179 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return totalQty;
     }
 
+    // --- UNIFIED FILTERED PRODUCTS QUERY WITH PAGINATION & SORTING ---
+
+    // --- UNIFIED FILTERED PRODUCTS QUERY WITH PAGINATION & SORTING ---
+
+    public List<Product> getFilteredProducts(
+            String searchQuery,
+            String category,
+            String zone,
+            String sortBy,
+            double minPrice,
+            double maxPrice,
+            float minRating,
+            List<String> options,
+            int limit,
+            int offset
+    ) {
+        List<Product> productList = new ArrayList<>();
+        List<String> argsList = new ArrayList<>();
+
+        StringBuilder query = new StringBuilder(
+                "SELECT p.*, u." + COLUMN_SHOP_NAME +
+                        " FROM " + TABLE_PRODUCTS + " p" +
+                        " INNER JOIN " + TABLE_USERS + " u ON p." + COL_PRODUCT_ARTISAN_ID + " = u." + COLUMN_ID
+        );
+
+        if ("TOP_RATED".equalsIgnoreCase(sortBy) || minRating > 0.0f) {
+            query.append(" LEFT JOIN ").append(TABLE_REVIEWS).append(" r ON p.").append(COL_PRODUCT_ID).append(" = r.").append(COL_REVIEW_ORDER_ID);
+        }
+
+        query.append(" WHERE LOWER(u.").append(COLUMN_ROLE).append(") = ?");
+        argsList.add(ROLE_ARTISAN);
+        query.append(" AND (p.is_deleted = 0 OR p.is_deleted IS NULL)");
+
+        if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+            query.append(" AND (LOWER(p.").append(COL_PRODUCT_NAME).append(") LIKE ?")
+                 .append(" OR LOWER(p.").append(COL_PRODUCT_CATEGORY).append(") LIKE ?")
+                 .append(" OR LOWER(u.").append(COLUMN_SHOP_NAME).append(") LIKE ?)");
+            String filter = "%" + searchQuery.trim().toLowerCase(Locale.ROOT) + "%";
+            argsList.add(filter);
+            argsList.add(filter);
+            argsList.add(filter);
+        }
+
+        if (category != null && !category.trim().isEmpty() && !"All".equalsIgnoreCase(category) && !"ALL".equalsIgnoreCase(category)) {
+            String catFilter = category.trim().toLowerCase(Locale.ROOT);
+            if (catFilter.contains("baking")) catFilter = "baking";
+            else if (catFilter.contains("wood")) catFilter = "wood";
+            else if (catFilter.contains("art")) catFilter = "art";
+            else if (catFilter.contains("candle")) catFilter = "candle";
+            else if (catFilter.contains("ceramic")) catFilter = "ceramic";
+            else if (catFilter.contains("textile")) catFilter = "textile";
+            else if (catFilter.contains("jewel")) catFilter = "jewel";
+
+            query.append(" AND (LOWER(p.").append(COL_PRODUCT_CATEGORY).append(") LIKE ?")
+                 .append(" OR LOWER(p.").append(COL_PRODUCT_NAME).append(") LIKE ?)");
+            String catParam = "%" + catFilter + "%";
+            argsList.add(catParam);
+            argsList.add(catParam);
+        }
+
+        if (zone != null && !zone.trim().isEmpty() && !"All".equalsIgnoreCase(zone) && !"All Tunisia".equalsIgnoreCase(zone) && !"Toute la Tunisie".equalsIgnoreCase(zone)) {
+            query.append(" AND LOWER(u.").append(COLUMN_LOCATION).append(") LIKE ?");
+            argsList.add("%" + zone.trim().toLowerCase(Locale.ROOT) + "%");
+        }
+
+        if (maxPrice > 0.0 && maxPrice < 150.0) {
+            query.append(" AND CAST(REPLACE(REPLACE(p.").append(COL_PRODUCT_PRICE).append(", 'DT+', ''), 'DT', '') AS REAL) BETWEEN ? AND ?");
+            argsList.add(String.valueOf(minPrice));
+            argsList.add(String.valueOf(maxPrice));
+        } else if (minPrice > 0.0) {
+            query.append(" AND CAST(REPLACE(REPLACE(p.").append(COL_PRODUCT_PRICE).append(", 'DT+', ''), 'DT', '') AS REAL) >= ?");
+            argsList.add(String.valueOf(minPrice));
+        }
+
+        if (minRating > 0.0f) {
+            query.append(" AND (CAST(p.").append(COL_PRODUCT_RATING).append(" AS REAL) >= ? OR AVG(CAST(r.").append(COL_REVIEW_RATING).append(" AS REAL)) >= ?)");
+            argsList.add(String.valueOf(minRating));
+            argsList.add(String.valueOf(minRating));
+        }
+
+        if (options != null) {
+            for (String opt : options) {
+                if ("IN_STOCK".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_AVAILABILITY).append(" = 'IN_STOCK'");
+                } else if ("MADE_TO_ORDER".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_AVAILABILITY).append(" = 'MADE_TO_ORDER'");
+                } else if ("LIMITED".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_AVAILABILITY).append(" = 'LIMITED'");
+                } else if ("DELIVERY".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_DELIVERY_OPTIONS).append(" IN ('DELIVERY', 'BOTH')");
+                } else if ("PICKUP".equalsIgnoreCase(opt)) {
+                    query.append(" AND p.").append(COL_PRODUCT_DELIVERY_OPTIONS).append(" IN ('PICKUP', 'BOTH')");
+                }
+            }
+        }
+
+        if ("TOP_RATED".equalsIgnoreCase(sortBy) || minRating > 0.0f) {
+            query.append(" GROUP BY p.").append(COL_PRODUCT_ID);
+        }
+
+        String orderClause;
+        if (sortBy == null) sortBy = "LATEST";
+        switch (sortBy.toUpperCase(Locale.ROOT)) {
+            case "PRICE_ASC":
+                orderClause = " ORDER BY CAST(REPLACE(REPLACE(p." + COL_PRODUCT_PRICE + ", 'DT+', ''), 'DT', '') AS REAL) ASC, p." + COL_PRODUCT_ID + " DESC";
+                break;
+            case "PRICE_DESC":
+                orderClause = " ORDER BY CAST(REPLACE(REPLACE(p." + COL_PRODUCT_PRICE + ", 'DT+', ''), 'DT', '') AS REAL) DESC, p." + COL_PRODUCT_ID + " DESC";
+                break;
+            case "TOP_RATED":
+                orderClause = " ORDER BY COALESCE(AVG(CAST(r." + COL_REVIEW_RATING + " AS REAL)), CAST(p." + COL_PRODUCT_RATING + " AS REAL), 0) DESC, p." + COL_PRODUCT_ID + " DESC";
+                break;
+            case "LATEST":
+            default:
+                orderClause = " ORDER BY p." + COL_PRODUCT_ID + " DESC";
+                break;
+        }
+        query.append(orderClause);
+
+        if (limit > 0) {
+            query.append(" LIMIT ? OFFSET ?");
+            argsList.add(String.valueOf(limit));
+            argsList.add(String.valueOf(Math.max(offset, 0)));
+        }
+
+        Cursor cursor = database.rawQuery(query.toString(), argsList.toArray(new String[0]));
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    productList.add(mapCursorToProduct(cursor));
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return productList;
+    }
+
+    public List<Product> getFilteredProducts(
+            String searchQuery,
+            String category,
+            String zone,
+            String sortBy,
+            int limit,
+            int offset
+    ) {
+        return getFilteredProducts(searchQuery, category, zone, sortBy, 0.0, 150.0, 0.0f, null, limit, offset);
+    }
+
+    public List<String> getDistinctArtisanLocations() {
+        List<String> locations = new ArrayList<>();
+        Cursor cursor = database.rawQuery(
+                "SELECT DISTINCT " + COLUMN_LOCATION + " FROM " + TABLE_USERS +
+                        " WHERE LOWER(" + COLUMN_ROLE + ") = ?" +
+                        " AND " + COLUMN_LOCATION + " IS NOT NULL" +
+                        " AND " + COLUMN_LOCATION + " != ''",
+                new String[]{ROLE_ARTISAN}
+        );
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    String loc = cursor.getString(0);
+                    if (loc != null && !loc.trim().isEmpty()) {
+                        locations.add(loc.trim());
+                    }
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return locations;
+    }
+
     // ---  INSERT PRODUCT ---
 
     public boolean insertProduct(
@@ -1230,61 +1403,63 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    // ---  GET ORDERS BY ARTISAN ID ---
+    // --- GET ORDERS BY ARTISAN ID WITH SEARCH & FILTER ---
 
-    public List<Order> getOrdersByArtisanId(int artisanId) {
-
+    public List<Order> getOrdersByArtisanId(int artisanId, String searchQuery, String statusFilter) {
         List<Order> orderList = new ArrayList<>();
+        List<String> argsList = new ArrayList<>();
 
-        Cursor cursor = database.rawQuery(
-                "SELECT * FROM " + TABLE_ORDERS +
-                        " WHERE " + COL_ORDER_ARTISAN_ID + " = ?",
-                new String[]{String.valueOf(artisanId)}
-        );
+        StringBuilder sql = new StringBuilder("SELECT * FROM " + TABLE_ORDERS + " WHERE " + COL_ORDER_ARTISAN_ID + " = ?");
+        argsList.add(String.valueOf(artisanId));
 
-        try {
-            if (cursor.moveToFirst()) {
-
-                do {
-                    int id = cursor.getInt(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_ID));
-
-                    int artId = cursor.getInt(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_ARTISAN_ID));
-
-                    String customerName = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_CUSTOMER_NAME));
-
-                    String details = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_DETAILS));
-
-                    String timeAgo = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
-
-                    String status = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
-
-                    Order order = new Order(
-                            id,
-                            artId,
-                            customerName,
-                            details,
-                            timeAgo,
-                            status
-                    );
-
-                    orderList.add(order);
-
-                } while (cursor.moveToNext());
-            }
-
-        } finally {
-            cursor.close();
+        if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+            sql.append(" AND (LOWER(").append(COL_ORDER_CUSTOMER_NAME).append(") LIKE ? OR LOWER(").append(COL_ORDER_DETAILS).append(") LIKE ?)");
+            String filter = "%" + searchQuery.trim().toLowerCase(Locale.ROOT) + "%";
+            argsList.add(filter);
+            argsList.add(filter);
         }
 
+        if (statusFilter != null && !statusFilter.trim().isEmpty() && !"ALL".equalsIgnoreCase(statusFilter)) {
+            if ("NEW_PENDING".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('NEW', 'PENDING')");
+            } else if ("IN_PROGRESS".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('ACCEPTED', 'IN_PROGRESS')");
+            } else if ("COMPLETED".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('READY', 'COMPLETED')");
+            } else if ("CANCELLED".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('CANCELLED', 'REJECTED')");
+            } else {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") = ?");
+                argsList.add(statusFilter.trim().toUpperCase(Locale.ROOT));
+            }
+        }
+
+        sql.append(" ORDER BY ").append(COL_ORDER_ID).append(" DESC");
+
+        Cursor cursor = database.rawQuery(sql.toString(), argsList.toArray(new String[0]));
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ID));
+                    int artId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ARTISAN_ID));
+                    String customerName = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_CUSTOMER_NAME));
+                    String details = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_DETAILS));
+                    String timeAgo = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
+                    String status = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
+
+                    Order order = new Order(id, artId, customerName, details, timeAgo, status);
+                    orderList.add(order);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
         return orderList;
     }
 
+    public List<Order> getOrdersByArtisanId(int artisanId) {
+        return getOrdersByArtisanId(artisanId, null, null);
+    }
 
     public synchronized void closeDatabase() {
         close();
