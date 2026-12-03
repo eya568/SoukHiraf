@@ -1403,61 +1403,63 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    // ---  GET ORDERS BY ARTISAN ID ---
+    // --- GET ORDERS BY ARTISAN ID WITH SEARCH & FILTER ---
 
-    public List<Order> getOrdersByArtisanId(int artisanId) {
-
+    public List<Order> getOrdersByArtisanId(int artisanId, String searchQuery, String statusFilter) {
         List<Order> orderList = new ArrayList<>();
+        List<String> argsList = new ArrayList<>();
 
-        Cursor cursor = database.rawQuery(
-                "SELECT * FROM " + TABLE_ORDERS +
-                        " WHERE " + COL_ORDER_ARTISAN_ID + " = ?",
-                new String[]{String.valueOf(artisanId)}
-        );
+        StringBuilder sql = new StringBuilder("SELECT * FROM " + TABLE_ORDERS + " WHERE " + COL_ORDER_ARTISAN_ID + " = ?");
+        argsList.add(String.valueOf(artisanId));
 
-        try {
-            if (cursor.moveToFirst()) {
-
-                do {
-                    int id = cursor.getInt(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_ID));
-
-                    int artId = cursor.getInt(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_ARTISAN_ID));
-
-                    String customerName = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_CUSTOMER_NAME));
-
-                    String details = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_DETAILS));
-
-                    String timeAgo = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
-
-                    String status = cursor.getString(
-                            cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
-
-                    Order order = new Order(
-                            id,
-                            artId,
-                            customerName,
-                            details,
-                            timeAgo,
-                            status
-                    );
-
-                    orderList.add(order);
-
-                } while (cursor.moveToNext());
-            }
-
-        } finally {
-            cursor.close();
+        if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+            sql.append(" AND (LOWER(").append(COL_ORDER_CUSTOMER_NAME).append(") LIKE ? OR LOWER(").append(COL_ORDER_DETAILS).append(") LIKE ?)");
+            String filter = "%" + searchQuery.trim().toLowerCase(Locale.ROOT) + "%";
+            argsList.add(filter);
+            argsList.add(filter);
         }
 
+        if (statusFilter != null && !statusFilter.trim().isEmpty() && !"ALL".equalsIgnoreCase(statusFilter)) {
+            if ("NEW_PENDING".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('NEW', 'PENDING')");
+            } else if ("IN_PROGRESS".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('ACCEPTED', 'IN_PROGRESS')");
+            } else if ("COMPLETED".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('READY', 'COMPLETED')");
+            } else if ("CANCELLED".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('CANCELLED', 'REJECTED')");
+            } else {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") = ?");
+                argsList.add(statusFilter.trim().toUpperCase(Locale.ROOT));
+            }
+        }
+
+        sql.append(" ORDER BY ").append(COL_ORDER_ID).append(" DESC");
+
+        Cursor cursor = database.rawQuery(sql.toString(), argsList.toArray(new String[0]));
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ID));
+                    int artId = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ORDER_ARTISAN_ID));
+                    String customerName = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_CUSTOMER_NAME));
+                    String details = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_DETAILS));
+                    String timeAgo = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_TIME_AGO));
+                    String status = cursor.getString(cursor.getColumnIndexOrThrow(COL_ORDER_STATUS));
+
+                    Order order = new Order(id, artId, customerName, details, timeAgo, status);
+                    orderList.add(order);
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
         return orderList;
     }
 
+    public List<Order> getOrdersByArtisanId(int artisanId) {
+        return getOrdersByArtisanId(artisanId, null, null);
+    }
 
     public synchronized void closeDatabase() {
         close();

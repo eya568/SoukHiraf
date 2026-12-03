@@ -1,7 +1,8 @@
 package com.example.myapplication.ui.artisan;
 
-import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,7 +19,6 @@ import com.example.myapplication.databinding.ActivityArtisanHomeBinding;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.ui.adapters.ArtisanHeaderAdapter;
 import com.example.myapplication.ui.adapters.OrderAdapter;
-import com.example.myapplication.ui.common.SettingsActivity;
 import com.example.myapplication.util.NavigationUtils;
 
 import java.util.List;
@@ -27,6 +27,10 @@ public class ArtisanHomeActivity extends AppCompatActivity {
 
     private ActivityArtisanHomeBinding binding;
     private OrderAdapter orderAdapter;
+    private String currentSearchQuery = "";
+
+    private final Handler searchHandler = new Handler(Looper.getMainLooper());
+    private Runnable searchRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,20 +60,31 @@ public class ArtisanHomeActivity extends AppCompatActivity {
             }
         }
 
-        ArtisanHeaderAdapter headerAdapter = new ArtisanHeaderAdapter(shopName);
-
-        List<Order> orderList = db.getOrdersByArtisanId(artisanId);
-
-        orderAdapter = new OrderAdapter(orderList, () -> {
-            List<Order> updatedOrders = db.getOrdersByArtisanId(artisanId);
-            orderAdapter.updateList(updatedOrders);
+        ArtisanHeaderAdapter headerAdapter = new ArtisanHeaderAdapter(shopName, query -> {
+            if (searchRunnable != null) searchHandler.removeCallbacks(searchRunnable);
+            searchRunnable = () -> {
+                currentSearchQuery = query != null ? query : "";
+                filterOrders(db, artisanId);
+            };
+            searchHandler.postDelayed(searchRunnable, 300); // 300ms debounce
         });
+
+        List<Order> orderList = db.getOrdersByArtisanId(artisanId, currentSearchQuery, null);
+
+        orderAdapter = new OrderAdapter(orderList, () -> filterOrders(db, artisanId));
 
         ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, orderAdapter);
         binding.rvMain.setAdapter(concatAdapter);
         binding.rvMain.setLayoutManager(new LinearLayoutManager(this));
 
         NavigationUtils.setupBottomNavigation(this, binding.bottomNavigation, R.id.nav_home);
+    }
+
+    private void filterOrders(DatabaseHelper db, int artisanId) {
+        List<Order> updatedOrders = db.getOrdersByArtisanId(artisanId, currentSearchQuery, null);
+        if (orderAdapter != null) {
+            orderAdapter.updateList(updatedOrders);
+        }
     }
 
     @Override
@@ -79,8 +94,15 @@ public class ArtisanHomeActivity extends AppCompatActivity {
             SessionManager session = new SessionManager(this);
             DatabaseHelper db = DatabaseHelper.getInstance(this);
             int artisanId = db.getUserId(session.getUserEmail());
-            List<Order> updatedOrders = db.getOrdersByArtisanId(artisanId);
-            orderAdapter.updateList(updatedOrders);
+            filterOrders(db, artisanId);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (searchHandler != null) {
+            searchHandler.removeCallbacksAndMessages(null);
         }
     }
 }
