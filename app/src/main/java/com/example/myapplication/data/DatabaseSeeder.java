@@ -22,6 +22,8 @@ public class DatabaseSeeder {
 
         String hashedPwd = BCrypt.hashpw("password123", BCrypt.gensalt(12));
 
+        // ==================== ARTISANS ====================
+
         // 1. Artisan 1: Baking (Amira's Kitchen)
         ContentValues artisan1 = new ContentValues();
         artisan1.put("email", "baking@soukhirfa.com");
@@ -35,20 +37,10 @@ public class DatabaseSeeder {
         artisan1.put("business_type", "Home Baker");
         artisan1.put("sourcing", "Baking Goods");
         artisan1.put("bio", "Handmade cookies, artisan cupcakes, and traditional sweets crafted with love.");
+        artisan1.put("profile_image", "android.resource://com.example.myapplication/drawable/cooking_artisan");
         long artisan1Id = db.insert("users", null, artisan1);
 
-        // Products for Baking (referencing user's PNG images in drawable)
-        long p1 = insertProduct(db, (int) artisan1Id, "Chocolate Chip Cookie", "Freshly baked artisan chocolate chip cookie with a gooey center.", "Baking", "12 DT", "New", "android.resource://com.example.myapplication/drawable/ic_cookie", "Amira's Kitchen");
-        long p2 = insertProduct(db, (int) artisan1Id, "Assorted Cupcake Box", "Box of 9 delicious decorated cupcakes with buttercream frosting.", "Baking", "35 DT", "4.9", "android.resource://com.example.myapplication/drawable/ic_cupcake_box", "Amira's Kitchen");
-        insertProduct(db, (int) artisan1Id, "Jam Sandwich Cookies", "Traditional buttery star and heart cookies filled with raspberry and apricot jam.", "Baking", "18 DT", "4.8", "android.resource://com.example.myapplication/drawable/ic_jam_cookies", "Amira's Kitchen");
-
-        // Orders & Reviews for Baking
-        insertOrder(db, (int) p1, (int) artisan1Id, "Boutique Tunis · Tunis", "2× Chocolate Chip Cookie — One-time", "28 Apr 2024", "NEW");
-        long orderAmira = insertOrder(db, (int) p2, (int) artisan1Id, "Café Carthage · Carthage", "1× Assorted Cupcake Box — One-time", "25 Apr 2024", "COMPLETED");
-        insertReview(db, orderAmira, (int) artisan1Id, "Café Carthage", 5.0f, "Absolute perfection! The cupcakes were fresh and delicious.", "26 Apr 2024");
-
-
-        // 2. Artisan 2: Crochet (Knots & Stitches)
+        // 2. Artisan 2: Crochet & Textiles (Knots & Stitches)
         ContentValues artisan2 = new ContentValues();
         artisan2.put("email", "crochet@soukhirfa.com");
         artisan2.put("password", hashedPwd);
@@ -61,18 +53,8 @@ public class DatabaseSeeder {
         artisan2.put("business_type", "Crochet & Textiles");
         artisan2.put("sourcing", "Textiles");
         artisan2.put("bio", "Hand-crocheted bags, aesthetic pouches, and cozy yarn creations.");
+        artisan2.put("profile_image", "android.resource://com.example.myapplication/drawable/knitting_artisan");
         long artisan2Id = db.insert("users", null, artisan2);
-
-        // Products for Crochet (referencing user's PNG images in drawable)
-        long p4 = insertProduct(db, (int) artisan2Id, "Apple Pouch Bag", "Hand-crocheted drawstring pouch bag featuring a cute apple appliqué.", "Textiles", "45 DT", "New", "android.resource://com.example.myapplication/drawable/ic_apple_bag", "Knots & Stitches");
-        long p5 = insertProduct(db, (int) artisan2Id, "Polka Dot Shoulder Bag", "Cream and brown polka dot aesthetic crochet shoulder bag with a large button.", "Textiles", "65 DT", "5.0", "android.resource://com.example.myapplication/drawable/ic_polka_bag", "Knots & Stitches");
-        insertProduct(db, (int) artisan2Id, "Green Gingham Bag", "Chic green and white checkered gingham crochet crossbody bag.", "Textiles", "60 DT", "4.7", "android.resource://com.example.myapplication/drawable/ic_gingham_bag", "Knots & Stitches");
-
-        // Orders & Reviews for Crochet
-        insertOrder(db, (int) p4, (int) artisan2Id, "Sousse Boutique · Sousse", "1× Apple Pouch Bag — One-time", "27 Apr 2024", "IN_PROGRESS");
-        long orderLeila = insertOrder(db, (int) p5, (int) artisan2Id, "Marina Gift Shop · Port El Kantaoui", "1× Polka Dot Shoulder Bag — One-time", "22 Apr 2024", "COMPLETED");
-        insertReview(db, orderLeila, (int) artisan2Id, "Marina Gift Shop", 5.0f, "Such a gorgeous handmade bag! Highly recommended.", "23 Apr 2024");
-
 
         // 3. Artisan 3: Woodwork (Wooden Craft Studio)
         ContentValues artisan3 = new ContentValues();
@@ -87,18 +69,96 @@ public class DatabaseSeeder {
         artisan3.put("business_type", "Woodwork & Carving");
         artisan3.put("sourcing", "Woodwork");
         artisan3.put("bio", "Hand-carved wooden trays, egg holders, stools, and sculptural animal carvings.");
+        artisan3.put("profile_image", "android.resource://com.example.myapplication/drawable/woodwork_artisan");
         long artisan3Id = db.insert("users", null, artisan3);
 
-        // Products for Woodwork (referencing user's PNG images in drawable)
+
+        // ==================== SHOP OWNERS ====================
+
+        // 4. Shop Owner 1: Butter Bell (Bakeries)
+        ContentValues shopOwner1 = new ContentValues();
+        shopOwner1.put("email", "butterbell@soukhirfa.com");
+        shopOwner1.put("password", hashedPwd);
+        shopOwner1.put("role", "SHOP_OWNER");
+        shopOwner1.put("first_name", "Sarra");
+        shopOwner1.put("last_name", "Gharbi");
+        shopOwner1.put("phone", "71123456");
+        shopOwner1.put("location", "Tunis");
+        shopOwner1.put("shop_name", "Butter Bell");
+        shopOwner1.put("business_type", "Artisanal Bakery & Cafe");
+        shopOwner1.put("sourcing", "Baking Goods");
+        shopOwner1.put("bio", "Boutique gourmet bakery sourcing freshly baked artisan cookies, cupcakes, and sweets.");
+        shopOwner1.put("profile_image", "android.resource://com.example.myapplication/drawable/shop_owner_bakeries");
+        long shopOwner1Id = db.insert("users", null, shopOwner1);
+
+        // 5. Shop Owner 2: Craft & Oak (Woodwork)
+        ContentValues shopOwner2 = new ContentValues();
+        shopOwner2.put("email", "craftandoak@soukhirfa.com");
+        shopOwner2.put("password", hashedPwd);
+        shopOwner2.put("role", "SHOP_OWNER");
+        shopOwner2.put("first_name", "Youssef");
+        shopOwner2.put("last_name", "Khelil");
+        shopOwner2.put("phone", "74123456");
+        shopOwner2.put("location", "Sfax");
+        shopOwner2.put("shop_name", "Craft & Oak");
+        shopOwner2.put("business_type", "Home & Living Concept Store");
+        shopOwner2.put("sourcing", "Woodwork");
+        shopOwner2.put("bio", "Curated home decor store showcasing hand-carved wooden trays, furniture, and artisan crafts.");
+        shopOwner2.put("profile_image", "android.resource://com.example.myapplication/drawable/shop_owner_woodwork");
+        long shopOwner2Id = db.insert("users", null, shopOwner2);
+
+        // 6. Shop Owner 3: Cozy Yarn Boutique (Knitting / Textiles)
+        ContentValues shopOwner3 = new ContentValues();
+        shopOwner3.put("email", "cozyyarn@soukhirfa.com");
+        shopOwner3.put("password", hashedPwd);
+        shopOwner3.put("role", "SHOP_OWNER");
+        shopOwner3.put("first_name", "Meriem");
+        shopOwner3.put("last_name", "Ayari");
+        shopOwner3.put("phone", "73987654");
+        shopOwner3.put("location", "Sousse");
+        shopOwner3.put("shop_name", "Cozy Yarn Boutique");
+        shopOwner3.put("business_type", "Fashion & Accessories Boutique");
+        shopOwner3.put("sourcing", "Textiles");
+        shopOwner3.put("bio", "Chic seaside boutique sourcing hand-crocheted bags, yarn accessories, and handmade pouches.");
+        shopOwner3.put("profile_image", "android.resource://com.example.myapplication/drawable/shop_owner_knitting");
+        long shopOwner3Id = db.insert("users", null, shopOwner3);
+
+
+        // ==================== PRODUCTS ====================
+
+        // Products for Baking (Amira's Kitchen)
+        long p1 = insertProduct(db, (int) artisan1Id, "Chocolate Chip Cookie", "Freshly baked artisan chocolate chip cookie with a gooey center.", "Baking", "12 DT", "New", "android.resource://com.example.myapplication/drawable/ic_cookie", "Amira's Kitchen");
+        long p2 = insertProduct(db, (int) artisan1Id, "Assorted Cupcake Box", "Box of 9 delicious decorated cupcakes with buttercream frosting.", "Baking", "35 DT", "4.9", "android.resource://com.example.myapplication/drawable/ic_cupcake_box", "Amira's Kitchen");
+        insertProduct(db, (int) artisan1Id, "Jam Sandwich Cookies", "Traditional buttery star and heart cookies filled with raspberry and apricot jam.", "Baking", "18 DT", "4.8", "android.resource://com.example.myapplication/drawable/ic_jam_cookies", "Amira's Kitchen");
+
+        // Products for Textiles (Knots & Stitches)
+        long p4 = insertProduct(db, (int) artisan2Id, "Apple Pouch Bag", "Hand-crocheted drawstring pouch bag featuring a cute apple appliqué.", "Textiles", "45 DT", "New", "android.resource://com.example.myapplication/drawable/ic_apple_bag", "Knots & Stitches");
+        long p5 = insertProduct(db, (int) artisan2Id, "Polka Dot Shoulder Bag", "Cream and brown polka dot aesthetic crochet shoulder bag with a large button.", "Textiles", "65 DT", "5.0", "android.resource://com.example.myapplication/drawable/ic_polka_bag", "Knots & Stitches");
+        insertProduct(db, (int) artisan2Id, "Green Gingham Bag", "Chic green and white checkered gingham crochet crossbody bag.", "Textiles", "60 DT", "4.7", "android.resource://com.example.myapplication/drawable/ic_gingham_bag", "Knots & Stitches");
+
+        // Products for Woodwork (Wooden Craft Studio)
         long p7 = insertProduct(db, (int) artisan3Id, "Acacia Serving Tray", "Hand-crafted solid acacia wood serving tray with sleek handles.", "Woodwork", "75 DT", "4.9", "android.resource://com.example.myapplication/drawable/ic_wooden_tray", "Wooden Craft Studio");
         insertProduct(db, (int) artisan3Id, "Wooden Egg Holder", "Rustic carved oak wood egg tray holding up to 8 eggs.", "Woodwork", "40 DT", "New", "android.resource://com.example.myapplication/drawable/ic_egg_holder", "Wooden Craft Studio");
         insertProduct(db, (int) artisan3Id, "Heart Footstool", "Handcrafted solid wood small footstool with a heart cutout design.", "Woodwork", "95 DT", "4.8", "android.resource://com.example.myapplication/drawable/ic_footstool", "Wooden Craft Studio");
         long p10 = insertProduct(db, (int) artisan3Id, "Hand-Carved Duck Figurine", "Whittled and hand-painted wooden mallard duck figurine.", "Woodwork", "30 DT", "5.0", "android.resource://com.example.myapplication/drawable/ic_wooden_duck", "Wooden Craft Studio");
 
-        // Orders & Reviews for Woodwork
-        long orderKarim = insertOrder(db, (int) p7, (int) artisan3Id, "Carthage Decor · Tunis", "1× Acacia Serving Tray — One-time", "20 Apr 2024", "COMPLETED");
-        insertReview(db, orderKarim, (int) artisan3Id, "Carthage Decor", 5.0f, "Exceptional craftsmanship. The wood grain is stunning.", "21 Apr 2024");
-        insertOrder(db, (int) p10, (int) artisan3Id, "Artisan Souk · Sfax", "2× Hand-Carved Duck Figurine — One-time", "28 Apr 2024", "NEW");
+
+        // ==================== ORDERS & REVIEWS ====================
+
+        // Baking Orders & Reviews
+        insertOrder(db, (int) p1, (int) artisan1Id, (int) shopOwner1Id, "Butter Bell · Tunis", "2× Chocolate Chip Cookie — One-time", "28 Apr 2024", "NEW");
+        long orderAmira = insertOrder(db, (int) p2, (int) artisan1Id, (int) shopOwner1Id, "Butter Bell · Tunis", "1× Assorted Cupcake Box — One-time", "25 Apr 2024", "COMPLETED");
+        insertReview(db, orderAmira, (int) artisan1Id, "Butter Bell", 5.0f, "Absolute perfection! The cupcakes were fresh and delicious.", "26 Apr 2024");
+
+        // Textiles Orders & Reviews
+        insertOrder(db, (int) p4, (int) artisan2Id, (int) shopOwner3Id, "Cozy Yarn Boutique · Sousse", "1× Apple Pouch Bag — One-time", "27 Apr 2024", "IN_PROGRESS");
+        long orderLeila = insertOrder(db, (int) p5, (int) artisan2Id, (int) shopOwner3Id, "Cozy Yarn Boutique · Sousse", "1× Polka Dot Shoulder Bag — One-time", "22 Apr 2024", "COMPLETED");
+        insertReview(db, orderLeila, (int) artisan2Id, "Cozy Yarn Boutique", 5.0f, "Such a gorgeous handmade bag! Highly recommended.", "23 Apr 2024");
+
+        // Woodwork Orders & Reviews
+        long orderKarim = insertOrder(db, (int) p7, (int) artisan3Id, (int) shopOwner2Id, "Craft & Oak · Sfax", "1× Acacia Serving Tray — One-time", "20 Apr 2024", "COMPLETED");
+        insertReview(db, orderKarim, (int) artisan3Id, "Craft & Oak", 5.0f, "Exceptional craftsmanship. The wood grain is stunning.", "21 Apr 2024");
+        insertOrder(db, (int) p10, (int) artisan3Id, (int) shopOwner2Id, "Craft & Oak · Sfax", "2× Hand-Carved Duck Figurine — One-time", "28 Apr 2024", "NEW");
     }
 
     private static long insertProduct(SQLiteDatabase db, int artisanId, String name, String description,
@@ -115,10 +175,11 @@ public class DatabaseSeeder {
         return db.insert("products", null, values);
     }
 
-    private static long insertOrder(SQLiteDatabase db, int productId, int artisanId, String customerName, String details, String timeAgo, String status) {
+    private static long insertOrder(SQLiteDatabase db, int productId, int artisanId, int customerId, String customerName, String details, String timeAgo, String status) {
         ContentValues values = new ContentValues();
         values.put("product_id", productId);
         values.put("artisan_id", artisanId);
+        values.put("customer_id", customerId);
         values.put("customer_name", customerName);
         values.put("order_details", details);
         values.put("time_ago", timeAgo);

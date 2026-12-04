@@ -26,8 +26,8 @@
     <string name="sign_in">Sign In</string>
     <string name="create_account_title">Create your account</string>
     <string name="step_1_subtitle">Step 1 of 3 - your basic info</string>
-    <string name="signup_as_owner">Sign up as a Shop owner</string>
-    <string name="tell_us_shop">Tell us about your shop</string>
+    <string name="signup_as_owner">Sign up</string>
+    <string name="tell_us_shop">Tell us about yourself</string>
     <string name="first_name_label">FIRST NAME</string>
     <string name="first_name_hint">Amira</string>
     <string name="last_name_label">LAST NAME</string>

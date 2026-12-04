@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -517,14 +518,10 @@ public class ProductsFragment extends Fragment {
                 if (chip != null) category = chip.getText().toString();
             }
 
-            StringBuilder uriString = new StringBuilder();
-            for (Uri uri : selectedImageUris) {
-                if (uriString.length() > 0) uriString.append(",");
-                uriString.append(uri.toString());
-            }
+            String uriString = TextUtils.join(",", selectedImageUris);
 
             boolean success = db.insertProduct(artisanId, name, description,
-                    category, price, "New", uriString.toString(),
+                    category, price, "New", uriString,
                     minOrderQty, unit, leadTime, availability,
                     weeklyCap, deliveryOption, deliveryZones, deliveryFee, materials);
 
@@ -797,14 +794,10 @@ public class ProductsFragment extends Fragment {
                 if (chip != null) category = chip.getText().toString();
             }
 
-            StringBuilder uriString = new StringBuilder();
-            for (Uri uri : selectedImageUris) {
-                if (uriString.length() > 0) uriString.append(",");
-                uriString.append(uri.toString());
-            }
+            String uriString = TextUtils.join(",", selectedImageUris);
 
             boolean success = db.updateProduct(targetProduct.getId(), artisanId, name, description,
-                    category, price, "New", uriString.toString(),
+                    category, price, "New", uriString,
                     minOrderQty, unit, leadTime, availability,
                     weeklyCap, deliveryOption, deliveryZones, deliveryFee, materials);
 
