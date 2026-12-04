@@ -27,8 +27,8 @@
     <string name="sign_in">Se connecter</string>
     <string name="create_account_title">Créez votre compte</string>
     <string name="step_1_subtitle">Étape 1 sur 3 - Vos informations de base</string>
-    <string name="signup_as_owner">S\'inscrire en tant que commerçant</string>
-    <string name="tell_us_shop">Parlez-nous de votre commerce</string>
+    <string name="signup_as_owner">S\'inscrire</string>
+    <string name="tell_us_shop">Parlez-nous de vous</string>
     <string name="first_name_label">PRÉNOM</string>
     <string name="first_name_hint">Amira</string>
     <string name="last_name_label">NOM</string>
