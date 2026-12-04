@@ -385,9 +385,7 @@ public class ProductDetailsActivity extends AppCompatActivity {
             if (!cleaned.isEmpty()) {
                 float unitPrice = Float.parseFloat(cleaned);
                 float total = (unitPrice * qty) + (isDelivery ? (float) deliveryFee : 0f);
-                boolean hasPlus = priceStr.contains("+");
-                String suffix = hasPlus ? " DT+" : " DT";
-                tvTotalPrice.setText(String.format(Locale.getDefault(), "Total: %.2f%s", total, suffix));
+                tvTotalPrice.setText(String.format(Locale.getDefault(), "Total: %.2f DT", total));
                 tvTotalPrice.setVisibility(View.VISIBLE);
                 return;
             }

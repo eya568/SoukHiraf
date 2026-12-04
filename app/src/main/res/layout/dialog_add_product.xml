@@ -146,8 +146,7 @@
                 android:layout_weight="1"
                 android:layout_height="48dp"
                 android:hint="@string/min_order_quantity"
-                android:inputType="number"
-                android:text="1" />
+                android:inputType="number" />
 
             <Spinner
                 android:id="@+id/spinnerUnit"
@@ -164,8 +163,7 @@
             android:layout_height="48dp"
             android:layout_marginTop="12dp"
             android:hint="@string/lead_time_days"
-            android:inputType="number"
-            android:text="0" />
+            android:inputType="number" />
 
         <TextView
             style="@style/FieldLabel"

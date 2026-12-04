@@ -167,8 +167,7 @@
 
             <com.google.android.material.chip.Chip
                 style="@style/SoukChipStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="Monthly" />
         </com.google.android.material.chip.ChipGroup>
 
@@ -190,14 +189,20 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="@string/delivery_pickup" />
+                android:fontFamily="@font/tajawal_regular"
+                android:text="@string/delivery_pickup"
+                android:textColor="@color/secondary"
+                app:buttonTint="@color/primary" />
 
             <RadioButton
                 android:id="@+id/radioDelivery"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
-                android:text="@string/delivery_delivery" />
+                android:fontFamily="@font/tajawal_regular"
+                android:text="@string/delivery_delivery"
+                android:textColor="@color/secondary"
+                app:buttonTint="@color/primary" />
         </RadioGroup>
 
         <TextView
