@@ -428,7 +428,15 @@ public class ProductsFragment extends Fragment {
             boolean isPriceValid = ValidationUtils.checkField(
                     etPrice, ValidationUtils.isValidText(rawPrice), getString(R.string.price_dt));
 
-            if (!isNameValid || !isPriceValid) {
+            String minOrderQtyStr = etMinOrderQty != null ? etMinOrderQty.getText().toString().trim() : "";
+            boolean isMinOrderValid = ValidationUtils.checkField(
+                    etMinOrderQty, ValidationUtils.isValidText(minOrderQtyStr), getString(R.string.error_invalid_number));
+
+            String leadTimeStr = etLeadTime != null ? etLeadTime.getText().toString().trim() : "";
+            boolean isLeadTimeValid = ValidationUtils.checkField(
+                    etLeadTime, ValidationUtils.isValidText(leadTimeStr), getString(R.string.error_invalid_number));
+
+            if (!isNameValid || !isPriceValid || !isMinOrderValid || !isLeadTimeValid) {
                 renderImagePreviews();
                 if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
@@ -444,9 +452,7 @@ public class ProductsFragment extends Fragment {
 
             int minOrderQty = 1;
             try {
-                if (etMinOrderQty != null && !etMinOrderQty.getText().toString().trim().isEmpty()) {
-                    minOrderQty = Integer.parseInt(etMinOrderQty.getText().toString().trim());
-                }
+                minOrderQty = Integer.parseInt(minOrderQtyStr);
             } catch (Exception ignored) {}
             if (minOrderQty < 1) {
                 if (etMinOrderQty != null) etMinOrderQty.setError(getString(R.string.error_invalid_number));
@@ -457,9 +463,7 @@ public class ProductsFragment extends Fragment {
 
             int leadTime = 0;
             try {
-                if (etLeadTime != null && !etLeadTime.getText().toString().trim().isEmpty()) {
-                    leadTime = Integer.parseInt(etLeadTime.getText().toString().trim());
-                }
+                leadTime = Integer.parseInt(leadTimeStr);
             } catch (Exception ignored) {}
             if (leadTime < 0) {
                 if (etLeadTime != null) etLeadTime.setError(getString(R.string.error_invalid_number));
@@ -506,9 +510,9 @@ public class ProductsFragment extends Fragment {
             String price;
             try {
                 float floatPrice = Float.parseFloat(rawPrice);
-                price = String.format(Locale.getDefault(), "%.2f DT+", floatPrice);
+                price = String.format(Locale.getDefault(), "%.2f DT", floatPrice);
             } catch (NumberFormatException e) {
-                price = rawPrice + " DT+";
+                price = rawPrice.endsWith("DT") ? rawPrice : rawPrice + " DT";
             }
 
             String category = "Baking";
@@ -712,7 +716,15 @@ public class ProductsFragment extends Fragment {
             boolean isPriceValid = ValidationUtils.checkField(
                     etPrice, ValidationUtils.isValidText(rawPrice), getString(R.string.price_dt));
 
-            if (!isNameValid || !isPriceValid) {
+            String minOrderQtyStr = etMinOrderQty != null ? etMinOrderQty.getText().toString().trim() : "";
+            boolean isMinOrderValid = ValidationUtils.checkField(
+                    etMinOrderQty, ValidationUtils.isValidText(minOrderQtyStr), getString(R.string.error_invalid_number));
+
+            String leadTimeStr = etLeadTime != null ? etLeadTime.getText().toString().trim() : "";
+            boolean isLeadTimeValid = ValidationUtils.checkField(
+                    etLeadTime, ValidationUtils.isValidText(leadTimeStr), getString(R.string.error_invalid_number));
+
+            if (!isNameValid || !isPriceValid || !isMinOrderValid || !isLeadTimeValid) {
                 renderImagePreviews();
                 if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
                 return;
@@ -720,9 +732,7 @@ public class ProductsFragment extends Fragment {
 
             int minOrderQty = 1;
             try {
-                if (etMinOrderQty != null && !etMinOrderQty.getText().toString().trim().isEmpty()) {
-                    minOrderQty = Integer.parseInt(etMinOrderQty.getText().toString().trim());
-                }
+                minOrderQty = Integer.parseInt(minOrderQtyStr);
             } catch (Exception ignored) {}
             if (minOrderQty < 1) {
                 if (etMinOrderQty != null) etMinOrderQty.setError(getString(R.string.error_invalid_number));
@@ -733,9 +743,7 @@ public class ProductsFragment extends Fragment {
 
             int leadTime = 0;
             try {
-                if (etLeadTime != null && !etLeadTime.getText().toString().trim().isEmpty()) {
-                    leadTime = Integer.parseInt(etLeadTime.getText().toString().trim());
-                }
+                leadTime = Integer.parseInt(leadTimeStr);
             } catch (Exception ignored) {}
             if (leadTime < 0) {
                 if (etLeadTime != null) etLeadTime.setError(getString(R.string.error_invalid_number));
@@ -782,9 +790,9 @@ public class ProductsFragment extends Fragment {
             String price;
             try {
                 float floatPrice = Float.parseFloat(rawPrice);
-                price = String.format(Locale.getDefault(), "%.2f DT+", floatPrice);
+                price = String.format(Locale.getDefault(), "%.2f DT", floatPrice);
             } catch (NumberFormatException e) {
-                price = rawPrice + " DT+";
+                price = rawPrice.endsWith("DT") ? rawPrice : rawPrice + " DT";
             }
 
             String category = "Baking";
