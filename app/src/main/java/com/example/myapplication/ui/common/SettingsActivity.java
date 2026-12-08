@@ -13,8 +13,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.myapplication.R;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivitySettingsBinding;
-import com.example.myapplication.ui.artisan.ArtisanHomeActivity;
-import com.example.myapplication.ui.shop.HomeActivity;
+import com.example.myapplication.ui.artisan.EditProfileActivity;
 import com.example.myapplication.util.NavigationUtils;
 
 public class SettingsActivity extends AppCompatActivity {
@@ -35,6 +34,11 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         binding.btnBack.setOnClickListener(v -> finish());
+
+        binding.cardEditProfile.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, EditProfileActivity.class);
+            startActivity(intent);
+        });
 
         binding.cardLogout.setOnClickListener(v -> showLogoutDialog());
 

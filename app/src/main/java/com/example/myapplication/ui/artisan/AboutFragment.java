@@ -23,26 +23,40 @@ import java.util.Set;
 
 public class AboutFragment extends Fragment {
 
+    private View rootView;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_about, container, false);
+        rootView = inflater.inflate(R.layout.fragment_about, container, false);
+        loadAboutData();
+        return rootView;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadAboutData();
+    }
+
+    private void loadAboutData() {
+        if (rootView == null || getContext() == null) return;
 
         int artisanId = 0;
         if (getActivity() != null && getActivity().getIntent() != null) {
             artisanId = getActivity().getIntent().getIntExtra("ARTISAN_ID", 0);
         }
 
-        DatabaseHelper db = DatabaseHelper.getInstance(requireContext());
+        DatabaseHelper db = DatabaseHelper.getInstance(getContext());
         if (artisanId == 0) {
-            SessionManager session = new SessionManager(requireContext());
+            SessionManager session = new SessionManager(getContext());
             artisanId = db.getUserId(session.getUserEmail());
         }
 
         DatabaseHelper.ArtisanProfileData artisanData = db.getArtisanById(artisanId);
-        TextView tvStory = view.findViewById(R.id.tvStory);
-        ChipGroup chipGroupZones = view.findViewById(R.id.chipGroupZones);
-        ChipGroup chipGroupSpecialities = view.findViewById(R.id.chipGroupSpecialities);
+        TextView tvStory = rootView.findViewById(R.id.tvStory);
+        ChipGroup chipGroupZones = rootView.findViewById(R.id.chipGroupZones);
+        ChipGroup chipGroupSpecialities = rootView.findViewById(R.id.chipGroupSpecialities);
 
         if (artisanData != null) {
             if (tvStory != null) {
@@ -73,7 +87,7 @@ public class AboutFragment extends Fragment {
                 }
                 if (!uniqueZones.isEmpty()) {
                     for (String zone : uniqueZones) {
-                        Chip chip = (Chip) inflater.inflate(R.layout.item_chip, chipGroupZones, false);
+                        Chip chip = (Chip) LayoutInflater.from(getContext()).inflate(R.layout.item_chip, chipGroupZones, false);
                         chip.setText(zone);
                         chip.setCheckable(false);
                         chip.setClickable(false);
@@ -87,7 +101,7 @@ public class AboutFragment extends Fragment {
                 chipGroupSpecialities.removeAllViews();
                 String[] specialities = artisanData.sourcing.split(",");
                 for (String spec : specialities) {
-                    Chip chip = (Chip) inflater.inflate(R.layout.item_chip, chipGroupSpecialities, false);
+                    Chip chip = (Chip) LayoutInflater.from(getContext()).inflate(R.layout.item_chip, chipGroupSpecialities, false);
                     chip.setText(spec.trim());
                     chip.setCheckable(false);
                     chip.setClickable(false);
@@ -95,7 +109,5 @@ public class AboutFragment extends Fragment {
                 }
             }
         }
-
-        return view;
     }
 }

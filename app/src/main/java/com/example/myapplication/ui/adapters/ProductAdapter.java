@@ -147,7 +147,6 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             tvName = itemView.findViewById(R.id.tvArtisanName);
             tvCraft = itemView.findViewById(R.id.tvArtisanCraft);
             tvPrice = itemView.findViewById(R.id.tvArtisanPrice);
-            tvCardBadge = itemView.findViewById(R.id.tvCardBadge);
             ivImage = itemView.findViewById(R.id.ivArtisanImage);
         }
     }
