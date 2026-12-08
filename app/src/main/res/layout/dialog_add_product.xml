@@ -146,7 +146,7 @@
                 android:layout_weight="1"
                 android:layout_height="48dp"
                 android:hint="@string/min_order_quantity"
-                android:inputType="number" />
+                android:inputType="numberDecimal" />
 
             <Spinner
                 android:id="@+id/spinnerUnit"

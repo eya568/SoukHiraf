@@ -495,7 +495,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         String artisanName = artisanNameIdx != -1 ? cursor.getString(artisanNameIdx) : null;
 
         int minQtyIdx = cursor.getColumnIndex(COL_PRODUCT_MIN_ORDER_QTY);
-        int minOrderQuantity = minQtyIdx != -1 ? cursor.getInt(minQtyIdx) : 1;
+        double minOrderQuantity = minQtyIdx != -1 ? cursor.getDouble(minQtyIdx) : 1.0;
 
         int unitIdx = cursor.getColumnIndex(COL_PRODUCT_UNIT);
         String unit = unitIdx != -1 ? cursor.getString(unitIdx) : "piece";
@@ -732,7 +732,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public boolean insertProduct(
             int artisanId, String name, String description, String category,
             String price, String rating, String imageUri,
-            int minOrderQuantity, String unit, int leadTimeDays, String availability,
+            double minOrderQuantity, String unit, int leadTimeDays, String availability,
             int weeklyCapacity, String deliveryOptions, String deliveryZones, double deliveryFee,
             String materialsOrIngredients
     ) {
@@ -928,7 +928,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public boolean updateProduct(
             int productId, int artisanId, String name, String description, String category,
             String price, String rating, String imageUri,
-            int minOrderQuantity, String unit, int leadTimeDays, String availability,
+            double minOrderQuantity, String unit, int leadTimeDays, String availability,
             int weeklyCapacity, String deliveryOptions, String deliveryZones, double deliveryFee,
             String materialsOrIngredients
     ) {

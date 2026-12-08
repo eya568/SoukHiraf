@@ -450,11 +450,11 @@ public class ProductsFragment extends Fragment {
                 return;
             }
 
-            int minOrderQty = 1;
+            double minOrderQty = 1.0;
             try {
-                minOrderQty = Integer.parseInt(minOrderQtyStr);
+                minOrderQty = Double.parseDouble(minOrderQtyStr);
             } catch (Exception ignored) {}
-            if (minOrderQty < 1) {
+            if (minOrderQty < 0.1) {
                 if (etMinOrderQty != null) etMinOrderQty.setError(getString(R.string.error_invalid_number));
                 renderImagePreviews();
                 if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);
@@ -628,7 +628,7 @@ public class ProductsFragment extends Fragment {
             String p = targetProduct.getPrice().replace("DT+", "").replace("DT", "").trim();
             etPrice.setText(p);
         }
-        if (etMinOrderQty != null) etMinOrderQty.setText(String.valueOf(targetProduct.getMinOrderQuantity()));
+        if (etMinOrderQty != null) etMinOrderQty.setText(targetProduct.getFormattedMinOrderQuantity());
         if (etLeadTime != null) etLeadTime.setText(String.valueOf(targetProduct.getLeadTimeDays()));
         if (etWeeklyCapacity != null) etWeeklyCapacity.setText(String.valueOf(targetProduct.getWeeklyCapacity()));
         if (etDeliveryZones != null) etDeliveryZones.setText(targetProduct.getDeliveryZones());
@@ -730,11 +730,11 @@ public class ProductsFragment extends Fragment {
                 return;
             }
 
-            int minOrderQty = 1;
+            double minOrderQty = 1.0;
             try {
-                minOrderQty = Integer.parseInt(minOrderQtyStr);
+                minOrderQty = Double.parseDouble(minOrderQtyStr);
             } catch (Exception ignored) {}
-            if (minOrderQty < 1) {
+            if (minOrderQty < 0.1) {
                 if (etMinOrderQty != null) etMinOrderQty.setError(getString(R.string.error_invalid_number));
                 renderImagePreviews();
                 if (nestedScrollView != null) nestedScrollView.smoothScrollTo(0, 0);

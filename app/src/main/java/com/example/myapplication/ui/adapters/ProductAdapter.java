@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.adapters;
 
+import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +16,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.model.Product;
 import com.example.myapplication.ui.shop.ProductDetailsActivity;
+import com.example.myapplication.util.ImageUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,16 +89,20 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         holder.tvCraft.setText(artisanName);
         holder.tvPrice.setText(product.getPrice() != null ? product.getPrice() : "");
 
-        // Extract primary image URI if multiple comma-separated URIs exist
-        String imageUri = product.getImageUri();
-        if (imageUri != null && imageUri.contains(",")) {
-            imageUri = imageUri.split(",")[0];
+        Context context = holder.itemView.getContext();
+        Object loadTarget = ImageUtils.resolveImageLoadTarget(context, product.getImageUri());
+        if (loadTarget == null && artisan != null && artisan.profileImage != null) {
+            loadTarget = ImageUtils.resolveImageLoadTarget(context, artisan.profileImage);
+        }
+        if (loadTarget == null) {
+            loadTarget = R.drawable.placeholder_image;
         }
 
         // Load product thumbnail using Glide image loading library
-        Glide.with(holder.itemView.getContext())
-                .load(imageUri)
-
+        Glide.with(context)
+                .load(loadTarget)
+                .placeholder(R.drawable.placeholder_image)
+                .error(R.drawable.placeholder_image)
                 .into(holder.ivImage);
 
         // Bind badge state (NEW / rating)

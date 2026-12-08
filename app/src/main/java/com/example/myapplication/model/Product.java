@@ -1,6 +1,7 @@
 package com.example.myapplication.model;
 
 import java.io.Serializable;
+import java.util.Locale;
 
 public class Product implements Serializable {
     private int id;
@@ -15,7 +16,7 @@ public class Product implements Serializable {
     private boolean isDeleted;
 
     // Wholesale & Specification Fields
-    private int minOrderQuantity;
+    private double minOrderQuantity;
     private String unit;
     private int leadTimeDays;
     private String availability;
@@ -27,7 +28,7 @@ public class Product implements Serializable {
 
     public Product(int id, int artisanId, String name, String description, String category, String price,
                    String rating, String imageUri, String artisanName, boolean isDeleted,
-                   int minOrderQuantity, String unit, int leadTimeDays, String availability,
+                   double minOrderQuantity, String unit, int leadTimeDays, String availability,
                    int weeklyCapacity, String deliveryOptions, String deliveryZones, double deliveryFee,
                    String materialsOrIngredients) {
         this.id = id;
@@ -40,7 +41,7 @@ public class Product implements Serializable {
         this.imageUri = imageUri;
         this.artisanName = artisanName;
         this.isDeleted = isDeleted;
-        this.minOrderQuantity = minOrderQuantity > 0 ? minOrderQuantity : 1;
+        this.minOrderQuantity = minOrderQuantity > 0.0 ? minOrderQuantity : 1.0;
         this.unit = unit != null && !unit.trim().isEmpty() ? unit : "piece";
         this.leadTimeDays = Math.max(leadTimeDays, 0);
         this.availability = availability != null && !availability.trim().isEmpty() ? availability : "IN_STOCK";
@@ -54,13 +55,13 @@ public class Product implements Serializable {
     public Product(int id, int artisanId, String name, String description, String category, String price,
                    String rating, String imageUri, String artisanName, boolean isDeleted) {
         this(id, artisanId, name, description, category, price, rating, imageUri, artisanName, isDeleted,
-                1, "piece", 0, "IN_STOCK", 0, "BOTH", "", 0.0, "");
+                1.0, "piece", 0, "IN_STOCK", 0, "BOTH", "", 0.0, "");
     }
 
     public Product(int id, int artisanId, String name, String description, String category, String price,
                    String rating, String imageUri, String artisanName) {
         this(id, artisanId, name, description, category, price, rating, imageUri, artisanName, false,
-                1, "piece", 0, "IN_STOCK", 0, "BOTH", "", 0.0, "");
+                1.0, "piece", 0, "IN_STOCK", 0, "BOTH", "", 0.0, "");
     }
 
     public int getId() { return id; }
@@ -74,7 +75,14 @@ public class Product implements Serializable {
     public String getArtisanName() { return artisanName; }
     public boolean isDeleted() { return isDeleted; }
 
-    public int getMinOrderQuantity() { return minOrderQuantity; }
+    public double getMinOrderQuantity() { return minOrderQuantity; }
+    public String getFormattedMinOrderQuantity() {
+        if (minOrderQuantity == (long) minOrderQuantity) {
+            return String.format(Locale.getDefault(), "%d", (long) minOrderQuantity);
+        } else {
+            return String.format(Locale.getDefault(), "%.2f", minOrderQuantity).replaceAll("0+$", "").replaceAll("\\.$", "");
+        }
+    }
     public String getUnit() { return unit; }
     public int getLeadTimeDays() { return leadTimeDays; }
     public String getAvailability() { return availability; }

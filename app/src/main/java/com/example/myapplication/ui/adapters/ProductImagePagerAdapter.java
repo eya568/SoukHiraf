@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
+import com.example.myapplication.util.ImageUtils;
 
 import java.util.List;
 
@@ -35,9 +37,14 @@ public class ProductImagePagerAdapter extends RecyclerView.Adapter<ProductImageP
 
     @Override
     public void onBindViewHolder(@NonNull ImageViewHolder holder, int position) {
-        Glide.with(holder.itemView.getContext())
-                .load(imageUris.get(position))
+        Context context = holder.itemView.getContext();
+        Object resolvedTarget = ImageUtils.resolveImageLoadTarget(context, imageUris.get(position));
+        Object loadTarget = resolvedTarget != null ? resolvedTarget : R.drawable.placeholder_image;
 
+        Glide.with(context)
+                .load(loadTarget)
+                .placeholder(R.drawable.placeholder_image)
+                .error(R.drawable.placeholder_image)
                 .into(holder.ivImage);
     }
 

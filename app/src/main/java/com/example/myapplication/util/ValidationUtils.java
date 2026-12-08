@@ -27,8 +27,7 @@ public class ValidationUtils {
     }
 
     public static boolean isValidPassword(String password) {
-        //return password != null && password.length() >= 8;
-        return true;
+        return password != null && password.length() >= 8;
     }
 
     public static boolean doPasswordsMatch(String password, String confirmPassword) {

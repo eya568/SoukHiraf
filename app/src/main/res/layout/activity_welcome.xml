@@ -14,6 +14,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
         android:layout_marginTop="48dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -113,7 +114,7 @@
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_join"
+        android:id="@+id/btn_sign_in"
         android:layout_width="0dp"
         android:layout_height="56dp"
         android:layout_marginStart="24dp"
@@ -123,19 +124,19 @@
         android:backgroundTint="@color/primary"
         android:fontFamily="@font/tajawal_bold"
         android:gravity="center"
-        android:text="@string/join_the_community"
+        android:text="@string/sign_in_to_your_account"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="16sp"
         app:cornerRadius="100dp"
-        app:layout_constraintBottom_toTopOf="@+id/signin_row"
+        app:layout_constraintBottom_toTopOf="@+id/join_row"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/pill_layout"
         app:layout_constraintVertical_bias="1.0" />
 
     <LinearLayout
-        android:id="@+id/signin_row"
+        android:id="@+id/join_row"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="32dp"
@@ -146,16 +147,16 @@
         app:layout_constraintStart_toStartOf="parent">
 
         <TextView
-            android:id="@+id/textView9"
+            android:id="@+id/tvNewHere"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/tajawal_regular"
-            android:text="@string/already_a_member"
+            android:text="New here? "
             android:textColor="@color/sub_text"
             android:textSize="13sp" />
 
         <TextView
-            android:id="@+id/tv_sign_in"
+            android:id="@+id/tv_join"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/tajawal_regular"
@@ -163,7 +164,7 @@
             android:paddingTop="8dp"
             android:paddingEnd="6dp"
             android:paddingBottom="8dp"
-            android:text="@string/sign_in_to_your_account"
+            android:text="@string/join_the_community"
             android:textColor="@color/primary"
             android:textSize="13sp"
             android:textStyle="bold" />
