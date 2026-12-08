@@ -357,8 +357,6 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
                     tvReviewedBadge.setVisibility(View.GONE);
                 }
             }
-
-            ivArtisanAvatar.setImageResource(R.drawable.ic_avatar_placeholder);
         }
     }
 }
