@@ -404,7 +404,23 @@ public class ProductsFragment extends Fragment {
         String[] deliveryOpts = {"BOTH", "PICKUP", "DELIVERY"};
         ArrayAdapter<String> delAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, deliveryOpts);
         delAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        if (spinnerDeliveryOptions != null) spinnerDeliveryOptions.setAdapter(delAdapter);
+        if (spinnerDeliveryOptions != null) {
+            spinnerDeliveryOptions.setAdapter(delAdapter);
+            spinnerDeliveryOptions.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                    String selectedOpt = deliveryOpts[position];
+                    if ("PICKUP".equalsIgnoreCase(selectedOpt)) {
+                        if (etDeliveryZones != null) etDeliveryZones.setVisibility(View.GONE);
+                        if (etDeliveryFee != null) etDeliveryFee.setVisibility(View.GONE);
+                    } else {
+                        if (etDeliveryZones != null) etDeliveryZones.setVisibility(View.VISIBLE);
+                        if (etDeliveryFee != null) etDeliveryFee.setVisibility(View.VISIBLE);
+                    }
+                }
+                @Override public void onNothingSelected(AdapterView<?> parent) {}
+            });
+        }
 
         llImagePreviewsRef = llPreviews;
         if (llImageSection != null) llImageSection.setVisibility(View.VISIBLE);
@@ -506,6 +522,11 @@ public class ProductsFragment extends Fragment {
 
             String deliveryZones = etDeliveryZones != null ? etDeliveryZones.getText().toString().trim() : "";
             String materials = etMaterials != null ? etMaterials.getText().toString().trim() : "";
+
+            if ("PICKUP".equalsIgnoreCase(deliveryOption)) {
+                deliveryZones = "";
+                deliveryFee = 0.0;
+            }
 
             String price;
             try {
@@ -619,7 +640,23 @@ public class ProductsFragment extends Fragment {
         String[] deliveryOpts = {"BOTH", "PICKUP", "DELIVERY"};
         ArrayAdapter<String> delAdapter = new ArrayAdapter<>(requireContext(), R.layout.item_spinner, deliveryOpts);
         delAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        if (spinnerDeliveryOptions != null) spinnerDeliveryOptions.setAdapter(delAdapter);
+        if (spinnerDeliveryOptions != null) {
+            spinnerDeliveryOptions.setAdapter(delAdapter);
+            spinnerDeliveryOptions.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                    String selectedOpt = deliveryOpts[position];
+                    if ("PICKUP".equalsIgnoreCase(selectedOpt)) {
+                        if (etDeliveryZones != null) etDeliveryZones.setVisibility(View.GONE);
+                        if (etDeliveryFee != null) etDeliveryFee.setVisibility(View.GONE);
+                    } else {
+                        if (etDeliveryZones != null) etDeliveryZones.setVisibility(View.VISIBLE);
+                        if (etDeliveryFee != null) etDeliveryFee.setVisibility(View.VISIBLE);
+                    }
+                }
+                @Override public void onNothingSelected(AdapterView<?> parent) {}
+            });
+        }
 
         // Pre-populate fields
         etName.setText(targetProduct.getName());
@@ -673,6 +710,13 @@ public class ProductsFragment extends Fragment {
             for (int i = 0; i < deliveryOpts.length; i++) {
                 if (deliveryOpts[i].equalsIgnoreCase(targetProduct.getDeliveryOptions())) {
                     spinnerDeliveryOptions.setSelection(i);
+                    if ("PICKUP".equalsIgnoreCase(deliveryOpts[i])) {
+                        if (etDeliveryZones != null) etDeliveryZones.setVisibility(View.GONE);
+                        if (etDeliveryFee != null) etDeliveryFee.setVisibility(View.GONE);
+                    } else {
+                        if (etDeliveryZones != null) etDeliveryZones.setVisibility(View.VISIBLE);
+                        if (etDeliveryFee != null) etDeliveryFee.setVisibility(View.VISIBLE);
+                    }
                     break;
                 }
             }
@@ -786,6 +830,11 @@ public class ProductsFragment extends Fragment {
 
             String deliveryZones = etDeliveryZones != null ? etDeliveryZones.getText().toString().trim() : "";
             String materials = etMaterials != null ? etMaterials.getText().toString().trim() : "";
+
+            if ("PICKUP".equalsIgnoreCase(deliveryOption)) {
+                deliveryZones = "";
+                deliveryFee = 0.0;
+            }
 
             String price;
             try {

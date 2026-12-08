@@ -13,8 +13,13 @@ import androidx.fragment.app.Fragment;
 import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
+import com.example.myapplication.model.Product;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class AboutFragment extends Fragment {
 
@@ -48,16 +53,32 @@ public class AboutFragment extends Fragment {
                 }
             }
 
-            // Dynamic Delivery Zone from Artisan Location
-            if (chipGroupZones != null && artisanData.location != null && !artisanData.location.isEmpty()) {
+            // Dynamic Delivery Zone from Artisan Products
+            if (chipGroupZones != null) {
                 chipGroupZones.removeAllViews();
-                String[] zones = artisanData.location.split(",");
-                for (String zone : zones) {
-                    Chip chip = (Chip) inflater.inflate(R.layout.item_chip, chipGroupZones, false);
-                    chip.setText(zone.trim());
-                    chip.setCheckable(false);
-                    chip.setClickable(false);
-                    chipGroupZones.addView(chip);
+                List<Product> artisanProducts = db.getProductsByArtisanId(artisanId);
+                Set<String> uniqueZones = new HashSet<>();
+                if (artisanProducts != null) {
+                    for (Product prod : artisanProducts) {
+                        String zonesStr = prod.getDeliveryZones();
+                        if (zonesStr != null && !zonesStr.trim().isEmpty()) {
+                            for (String zone : zonesStr.split(",")) {
+                                String trimmed = zone.trim();
+                                if (!trimmed.isEmpty()) {
+                                    uniqueZones.add(trimmed);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!uniqueZones.isEmpty()) {
+                    for (String zone : uniqueZones) {
+                        Chip chip = (Chip) inflater.inflate(R.layout.item_chip, chipGroupZones, false);
+                        chip.setText(zone);
+                        chip.setCheckable(false);
+                        chip.setClickable(false);
+                        chipGroupZones.addView(chip);
+                    }
                 }
             }
 

@@ -25,22 +25,7 @@ android {
             "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Two separate app installations
-    flavorDimensions += "userType"
 
-    productFlavors {
-        create("artisan") {
-            dimension = "userType"
-            applicationIdSuffix = ".artisan"
-            versionNameSuffix = "-artisan"
-        }
-
-        create("shopOwner") {
-            dimension = "userType"
-            applicationIdSuffix = ".shopowner"
-            versionNameSuffix = "-shopowner"
-        }
-    }
 
     buildTypes {
         release {
