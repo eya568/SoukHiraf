@@ -111,7 +111,6 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         if ("COMPLETED".equals(currentStatus) || "REJECTED".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
             btnPrimary.setVisibility(View.GONE);
             btnSecondary.setVisibility(View.GONE);
-            tvSummary.append("\n\n[Order is finalized (" + currentStatus + ")]");
         } else if ("ARTISAN".equalsIgnoreCase(role)) {
             // --- LOGIC: Artisan Order Status Management ---
             if ("NEW".equals(currentStatus) || "PENDING".equals(currentStatus)) {

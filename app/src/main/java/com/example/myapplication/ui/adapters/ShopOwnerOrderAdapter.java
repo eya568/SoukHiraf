@@ -241,7 +241,6 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             });
         } else {
             btnPrimary.setVisibility(View.GONE);
-            tvSummary.append("\n\n[Order status: " + status + "]");
         }
     }
 
