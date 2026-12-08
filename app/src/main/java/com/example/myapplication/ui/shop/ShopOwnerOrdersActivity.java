@@ -35,14 +35,18 @@ public class ShopOwnerOrdersActivity extends AppCompatActivity {
         String email = session.getUserEmail();
         DatabaseHelper db = DatabaseHelper.getInstance(this);
 
+        String baseName = email != null ? email : "My Shop";
         int userId = db.getUserId(email);
-        DatabaseHelper.ArtisanProfileData ownerData = db.getArtisanById(userId);
-        String shopName = "Bloom Boutique";
-        if (ownerData != null && ownerData.shopName != null && !ownerData.shopName.isEmpty()) {
-            shopName = ownerData.shopName;
+        if (userId != -1) {
+            DatabaseHelper.ArtisanProfileData ownerData = db.getArtisanById(userId);
+            if (ownerData != null && ownerData.shopName != null && !ownerData.shopName.isEmpty()) {
+                baseName = ownerData.shopName;
+            } else if (ownerData != null && ownerData.firstName != null && !ownerData.firstName.isEmpty()) {
+                baseName = ownerData.firstName;
+            }
         }
 
-        final String finalShopName = shopName;
+        final String finalShopName = baseName;
         List<Order> orderList = db.getOrdersForCustomer(finalShopName);
 
         updateOrdersUI(orderList);
@@ -75,11 +79,19 @@ public class ShopOwnerOrdersActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         SessionManager session = new SessionManager(this);
+        String email = session.getUserEmail();
         DatabaseHelper db = DatabaseHelper.getInstance(this);
-        int userId = db.getUserId(session.getUserEmail());
-        DatabaseHelper.ArtisanProfileData ownerData = db.getArtisanById(userId);
-        String shopName = (ownerData != null && ownerData.shopName != null && !ownerData.shopName.isEmpty()) ? ownerData.shopName : session.getUserEmail();
-        List<Order> updated = db.getOrdersForCustomer(shopName);
+        String baseName = email != null ? email : "My Shop";
+        int userId = db.getUserId(email);
+        if (userId != -1) {
+            DatabaseHelper.ArtisanProfileData ownerData = db.getArtisanById(userId);
+            if (ownerData != null && ownerData.shopName != null && !ownerData.shopName.isEmpty()) {
+                baseName = ownerData.shopName;
+            } else if (ownerData != null && ownerData.firstName != null && !ownerData.firstName.isEmpty()) {
+                baseName = ownerData.firstName;
+            }
+        }
+        List<Order> updated = db.getOrdersForCustomer(baseName);
         updateOrdersUI(updated);
     }
 }
