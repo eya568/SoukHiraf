@@ -1356,6 +1356,64 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return reviewList;
     }
 
+    // ---  GET PRODUCT RATING BADGE (REVIEW AVG OR "New") ---
+
+    public String getProductRatingBadge(int productId) {
+        float sum = 0f;
+        int count = 0;
+
+        String sql = "SELECT r." + COL_REVIEW_RATING + " FROM " + TABLE_REVIEWS + " r " +
+                " INNER JOIN " + TABLE_ORDERS + " o ON r." + COL_REVIEW_ORDER_ID + " = o." + COL_ORDER_ID +
+                " WHERE o." + COL_ORDER_PRODUCT_ID + " = ?";
+        Cursor cursor = database.rawQuery(sql, new String[]{String.valueOf(productId)});
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    String rStr = cursor.getString(0);
+                    if (rStr != null) {
+                        try {
+                            float r = Float.parseFloat(rStr);
+                            sum += r;
+                            count++;
+                        } catch (Exception ignored) {}
+                    }
+                } while (cursor.moveToNext());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+
+        if (count > 0) {
+            float avg = sum / count;
+            if (avg == (int) avg) {
+                return String.format(Locale.getDefault(), "%d.0 ⭐", (int) avg);
+            } else {
+                return String.format(Locale.getDefault(), "%.1f ⭐", avg);
+            }
+        }
+
+        Product product = getProductById(productId);
+        if (product != null && product.getRating() != null && !product.getRating().trim().isEmpty()) {
+            String storedRating = product.getRating().trim();
+            if (!"New".equalsIgnoreCase(storedRating)) {
+                try {
+                    float r = Float.parseFloat(storedRating.replace("⭐", "").trim());
+                    if (r == (int) r) {
+                        return String.format(Locale.getDefault(), "%d.0 ⭐", (int) r);
+                    } else {
+                        return String.format(Locale.getDefault(), "%.1f ⭐", r);
+                    }
+                } catch (Exception ignored) {
+                    return storedRating;
+                }
+            }
+        }
+
+        return "New";
+    }
+
     // ---  GET PRODUCTS BY ARTISAN ID ---
 
     public List<Product> getProductsByArtisanId(int artisanId) {

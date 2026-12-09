@@ -105,16 +105,17 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
                 .error(R.drawable.placeholder_image)
                 .into(holder.ivImage);
 
-        // Bind badge state (NEW / rating)
+        // Bind badge state (NEW / rating avg)
         if (holder.tvCardBadge != null) {
-            String ratingOrStatus = product.getRating();
-            if (ratingOrStatus != null && !ratingOrStatus.trim().isEmpty()) {
-                if ("New".equalsIgnoreCase(ratingOrStatus)) {
-                    holder.tvCardBadge.setText(R.string.status_new);
-                    holder.tvCardBadge.setVisibility(View.VISIBLE);
+            String badgeText = db.getProductRatingBadge(product.getId());
+            if (badgeText != null && !badgeText.trim().isEmpty()) {
+                holder.tvCardBadge.setText(badgeText);
+                holder.tvCardBadge.setVisibility(View.VISIBLE);
+
+                if ("New".equalsIgnoreCase(badgeText)) {
+                    holder.tvCardBadge.setBackgroundResource(R.drawable.bg_tag_orange);
                 } else {
-                    holder.tvCardBadge.setText(ratingOrStatus);
-                    holder.tvCardBadge.setVisibility(View.VISIBLE);
+                    holder.tvCardBadge.setBackgroundResource(R.drawable.bg_tag_green);
                 }
             } else {
                 holder.tvCardBadge.setVisibility(View.GONE);

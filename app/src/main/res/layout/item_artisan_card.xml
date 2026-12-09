@@ -27,9 +27,20 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/placeholder_image" />
 
-            <!-- Top-Left Badge (e.g. NEW / FAST) -->
-
-            <!-- Top-Right Favorite Button -->
+            <!-- Top-Left Badge (e.g. NEW / Rating Avg) -->
+            <TextView
+                android:id="@+id/tvCardBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_tag_green"
+                android:fontFamily="@font/tajawal_bold"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                tools:text="5.0 ⭐" />
         </FrameLayout>
 
         <LinearLayout
