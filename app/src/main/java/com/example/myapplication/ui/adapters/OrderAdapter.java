@@ -19,6 +19,7 @@ import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.model.Review;
+import com.example.myapplication.util.ImageUtils;
 import com.example.myapplication.util.TimeUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
@@ -110,7 +111,6 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         if ("COMPLETED".equals(currentStatus) || "REJECTED".equals(currentStatus) || "CANCELLED".equals(currentStatus)) {
             btnPrimary.setVisibility(View.GONE);
             btnSecondary.setVisibility(View.GONE);
-            tvSummary.append("\n\n[Order is finalized (" + currentStatus + ")]");
         } else if ("ARTISAN".equalsIgnoreCase(role)) {
             // --- LOGIC: Artisan Order Status Management ---
             if ("NEW".equals(currentStatus) || "PENDING".equals(currentStatus)) {
@@ -297,10 +297,13 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
 
             if (ivImage != null) {
                 String profileImg = db.getShopOwnerProfileImage(order.getCustomerName());
+                Object target = ImageUtils.resolveImageLoadTarget(itemView.getContext(), profileImg);
+                if (target == null) target = R.drawable.placeholder_image;
+
                 Glide.with(itemView.getContext())
-                        .load(profileImg != null && !profileImg.trim().isEmpty() ? profileImg.trim() : R.drawable.profile_picture)
-                        .placeholder(R.drawable.profile_picture)
-                        .error(R.drawable.profile_picture)
+                        .load(target)
+                        .placeholder(R.drawable.placeholder_image)
+                        .error(R.drawable.placeholder_image)
                         .into(ivImage);
             }
         }

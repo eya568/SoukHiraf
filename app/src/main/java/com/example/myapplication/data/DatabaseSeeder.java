@@ -9,6 +9,27 @@ import org.mindrot.jbcrypt.BCrypt;
 public class DatabaseSeeder {
 
     public static void seedDatabase(SQLiteDatabase db) {
+        // Run updates for existing databases to ensure clean drawable names are set
+        try {
+            db.execSQL("UPDATE products SET image_uri = 'ic_cookie' WHERE name LIKE '%Chocolate Chip Cookie%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_cupcake_box' WHERE name LIKE '%Cupcake Box%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_jam_cookies' WHERE name LIKE '%Jam Sandwich%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_apple_bag' WHERE name LIKE '%Apple Pouch%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_polka_bag' WHERE name LIKE '%Polka Dot%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_gingham_bag' WHERE name LIKE '%Gingham Bag%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_wooden_tray' WHERE name LIKE '%Acacia Serving Tray%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_egg_holder' WHERE name LIKE '%Wooden Egg Holder%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_footstool' WHERE name LIKE '%Heart Footstool%'");
+            db.execSQL("UPDATE products SET image_uri = 'ic_wooden_duck' WHERE name LIKE '%Duck Figurine%'");
+
+            db.execSQL("UPDATE users SET profile_image = 'cooking_artisan' WHERE shop_name = 'Amira''s Kitchen'");
+            db.execSQL("UPDATE users SET profile_image = 'knitting_artisan' WHERE shop_name = 'Knots & Stitches'");
+            db.execSQL("UPDATE users SET profile_image = 'woodwork_artisan' WHERE shop_name = 'Wooden Craft Studio'");
+            db.execSQL("UPDATE users SET profile_image = 'shop_owner_bakeries' WHERE shop_name = 'Butter Bell'");
+            db.execSQL("UPDATE users SET profile_image = 'shop_owner_woodwork' WHERE shop_name = 'Craft & Oak'");
+            db.execSQL("UPDATE users SET profile_image = 'shop_owner_knitting' WHERE shop_name = 'Cozy Yarn Boutique'");
+        } catch (Exception ignored) {}
+
         // Check if users already seeded
         Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM users", null);
         if (cursor != null) {
@@ -37,7 +58,7 @@ public class DatabaseSeeder {
         artisan1.put("business_type", "Home Baker");
         artisan1.put("sourcing", "Baking Goods");
         artisan1.put("bio", "Handmade cookies, artisan cupcakes, and traditional sweets crafted with love.");
-        artisan1.put("profile_image", "android.resource://com.example.myapplication/drawable/cooking_artisan");
+        artisan1.put("profile_image", "cooking_artisan");
         long artisan1Id = db.insert("users", null, artisan1);
 
         // 2. Artisan 2: Crochet & Textiles (Knots & Stitches)
@@ -53,7 +74,7 @@ public class DatabaseSeeder {
         artisan2.put("business_type", "Crochet & Textiles");
         artisan2.put("sourcing", "Textiles");
         artisan2.put("bio", "Hand-crocheted bags, aesthetic pouches, and cozy yarn creations.");
-        artisan2.put("profile_image", "android.resource://com.example.myapplication/drawable/knitting_artisan");
+        artisan2.put("profile_image", "knitting_artisan");
         long artisan2Id = db.insert("users", null, artisan2);
 
         // 3. Artisan 3: Woodwork (Wooden Craft Studio)
@@ -69,7 +90,7 @@ public class DatabaseSeeder {
         artisan3.put("business_type", "Woodwork & Carving");
         artisan3.put("sourcing", "Woodwork");
         artisan3.put("bio", "Hand-carved wooden trays, egg holders, stools, and sculptural animal carvings.");
-        artisan3.put("profile_image", "android.resource://com.example.myapplication/drawable/woodwork_artisan");
+        artisan3.put("profile_image", "woodwork_artisan");
         long artisan3Id = db.insert("users", null, artisan3);
 
 
@@ -88,7 +109,7 @@ public class DatabaseSeeder {
         shopOwner1.put("business_type", "Artisanal Bakery & Cafe");
         shopOwner1.put("sourcing", "Baking Goods");
         shopOwner1.put("bio", "Boutique gourmet bakery sourcing freshly baked artisan cookies, cupcakes, and sweets.");
-        shopOwner1.put("profile_image", "android.resource://com.example.myapplication/drawable/shop_owner_bakeries");
+        shopOwner1.put("profile_image", "shop_owner_bakeries");
         long shopOwner1Id = db.insert("users", null, shopOwner1);
 
         // 5. Shop Owner 2: Craft & Oak (Woodwork)
@@ -104,7 +125,7 @@ public class DatabaseSeeder {
         shopOwner2.put("business_type", "Home & Living Concept Store");
         shopOwner2.put("sourcing", "Woodwork");
         shopOwner2.put("bio", "Curated home decor store showcasing hand-carved wooden trays, furniture, and artisan crafts.");
-        shopOwner2.put("profile_image", "android.resource://com.example.myapplication/drawable/shop_owner_woodwork");
+        shopOwner2.put("profile_image", "shop_owner_woodwork");
         long shopOwner2Id = db.insert("users", null, shopOwner2);
 
         // 6. Shop Owner 3: Cozy Yarn Boutique (Knitting / Textiles)
@@ -120,27 +141,27 @@ public class DatabaseSeeder {
         shopOwner3.put("business_type", "Fashion & Accessories Boutique");
         shopOwner3.put("sourcing", "Textiles");
         shopOwner3.put("bio", "Chic seaside boutique sourcing hand-crocheted bags, yarn accessories, and handmade pouches.");
-        shopOwner3.put("profile_image", "android.resource://com.example.myapplication/drawable/shop_owner_knitting");
+        shopOwner3.put("profile_image", "shop_owner_knitting");
         long shopOwner3Id = db.insert("users", null, shopOwner3);
 
 
         // ==================== PRODUCTS ====================
 
         // Products for Baking (Amira's Kitchen)
-        long p1 = insertProduct(db, (int) artisan1Id, "Chocolate Chip Cookie", "Freshly baked artisan chocolate chip cookie with a gooey center.", "Baking", "12 DT", "New", "android.resource://com.example.myapplication/drawable/ic_cookie", "Amira's Kitchen");
-        long p2 = insertProduct(db, (int) artisan1Id, "Assorted Cupcake Box", "Box of 9 delicious decorated cupcakes with buttercream frosting.", "Baking", "35 DT", "4.9", "android.resource://com.example.myapplication/drawable/ic_cupcake_box", "Amira's Kitchen");
-        insertProduct(db, (int) artisan1Id, "Jam Sandwich Cookies", "Traditional buttery star and heart cookies filled with raspberry and apricot jam.", "Baking", "18 DT", "4.8", "android.resource://com.example.myapplication/drawable/ic_jam_cookies", "Amira's Kitchen");
+        long p1 = insertProduct(db, (int) artisan1Id, "Chocolate Chip Cookie", "Freshly baked artisan chocolate chip cookie with a gooey center.", "Baking", "12 DT", "New", "ic_cookie", "Amira's Kitchen");
+        long p2 = insertProduct(db, (int) artisan1Id, "Assorted Cupcake Box", "Box of 9 delicious decorated cupcakes with buttercream frosting.", "Baking", "35 DT", "4.9", "ic_cupcake_box", "Amira's Kitchen");
+        insertProduct(db, (int) artisan1Id, "Jam Sandwich Cookies", "Traditional buttery star and heart cookies filled with raspberry and apricot jam.", "Baking", "18 DT", "4.8", "ic_jam_cookies", "Amira's Kitchen");
 
         // Products for Textiles (Knots & Stitches)
-        long p4 = insertProduct(db, (int) artisan2Id, "Apple Pouch Bag", "Hand-crocheted drawstring pouch bag featuring a cute apple appliqué.", "Textiles", "45 DT", "New", "android.resource://com.example.myapplication/drawable/ic_apple_bag", "Knots & Stitches");
-        long p5 = insertProduct(db, (int) artisan2Id, "Polka Dot Shoulder Bag", "Cream and brown polka dot aesthetic crochet shoulder bag with a large button.", "Textiles", "65 DT", "5.0", "android.resource://com.example.myapplication/drawable/ic_polka_bag", "Knots & Stitches");
-        insertProduct(db, (int) artisan2Id, "Green Gingham Bag", "Chic green and white checkered gingham crochet crossbody bag.", "Textiles", "60 DT", "4.7", "android.resource://com.example.myapplication/drawable/ic_gingham_bag", "Knots & Stitches");
+        long p4 = insertProduct(db, (int) artisan2Id, "Apple Pouch Bag", "Hand-crocheted drawstring pouch bag featuring a cute apple appliqué.", "Textiles", "45 DT", "New", "ic_apple_bag", "Knots & Stitches");
+        long p5 = insertProduct(db, (int) artisan2Id, "Polka Dot Shoulder Bag", "Cream and brown polka dot aesthetic crochet shoulder bag with a large button.", "Textiles", "65 DT", "5.0", "ic_polka_bag", "Knots & Stitches");
+        insertProduct(db, (int) artisan2Id, "Green Gingham Bag", "Chic green and white checkered gingham crochet crossbody bag.", "Textiles", "60 DT", "4.7", "ic_gingham_bag", "Knots & Stitches");
 
         // Products for Woodwork (Wooden Craft Studio)
-        long p7 = insertProduct(db, (int) artisan3Id, "Acacia Serving Tray", "Hand-crafted solid acacia wood serving tray with sleek handles.", "Woodwork", "75 DT", "4.9", "android.resource://com.example.myapplication/drawable/ic_wooden_tray", "Wooden Craft Studio");
-        insertProduct(db, (int) artisan3Id, "Wooden Egg Holder", "Rustic carved oak wood egg tray holding up to 8 eggs.", "Woodwork", "40 DT", "New", "android.resource://com.example.myapplication/drawable/ic_egg_holder", "Wooden Craft Studio");
-        insertProduct(db, (int) artisan3Id, "Heart Footstool", "Handcrafted solid wood small footstool with a heart cutout design.", "Woodwork", "95 DT", "4.8", "android.resource://com.example.myapplication/drawable/ic_footstool", "Wooden Craft Studio");
-        long p10 = insertProduct(db, (int) artisan3Id, "Hand-Carved Duck Figurine", "Whittled and hand-painted wooden mallard duck figurine.", "Woodwork", "30 DT", "5.0", "android.resource://com.example.myapplication/drawable/ic_wooden_duck", "Wooden Craft Studio");
+        long p7 = insertProduct(db, (int) artisan3Id, "Acacia Serving Tray", "Hand-crafted solid acacia wood serving tray with sleek handles.", "Woodwork", "75 DT", "4.9", "ic_wooden_tray", "Wooden Craft Studio");
+        insertProduct(db, (int) artisan3Id, "Wooden Egg Holder", "Rustic carved oak wood egg tray holding up to 8 eggs.", "Woodwork", "40 DT", "New", "ic_egg_holder", "Wooden Craft Studio");
+        insertProduct(db, (int) artisan3Id, "Heart Footstool", "Handcrafted solid wood small footstool with a heart cutout design.", "Woodwork", "95 DT", "4.8", "ic_footstool", "Wooden Craft Studio");
+        long p10 = insertProduct(db, (int) artisan3Id, "Hand-Carved Duck Figurine", "Whittled and hand-painted wooden mallard duck figurine.", "Woodwork", "30 DT", "5.0", "ic_wooden_duck", "Wooden Craft Studio");
 
 
         // ==================== ORDERS & REVIEWS ====================

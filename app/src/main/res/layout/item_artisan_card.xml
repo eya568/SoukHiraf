@@ -27,32 +27,20 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/placeholder_image" />
 
-            <!-- Top-Left Badge (e.g. NEW / FAST) -->
+            <!-- Top-Left Badge (e.g. NEW / Rating Avg) -->
             <TextView
                 android:id="@+id/tvCardBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
-                android:background="@drawable/bg_tag_orange"
+                android:layout_gravity="top|start"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_tag_green"
                 android:fontFamily="@font/tajawal_bold"
                 android:paddingHorizontal="8dp"
-                android:paddingVertical="3dp"
-                tools:text="NEW"
+                android:paddingVertical="4dp"
                 android:textColor="@color/white"
-                android:textSize="9sp"
-                android:visibility="visible" />
-
-            <!-- Top-Right Favorite Button -->
-            <ImageView
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_gravity="top|end"
-                android:layout_margin="10dp"
-                android:background="@drawable/bg_badge"
-                android:contentDescription="@null"
-                android:padding="6dp"
-                android:src="@drawable/ic_heart"
-                app:tint="@color/secondary" />
+                android:textSize="11sp"
+                tools:text="5.0 ⭐" />
         </FrameLayout>
 
         <LinearLayout
@@ -63,22 +51,26 @@
 
             <TextView
                 android:id="@+id/tvArtisanName"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="@font/cormorant_garamond_bold"
-                tools:text="Amira's Kitchen"
+                android:maxLines="1"
                 android:textColor="@color/secondary"
-                android:textSize="16sp" />
+                android:textSize="16sp"
+                tools:text="Amira's Kitchen" />
 
             <TextView
                 android:id="@+id/tvArtisanCraft"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:ellipsize="end"
                 android:fontFamily="@font/tajawal_regular"
-                tools:text="🧁 Home Baker"
+                android:maxLines="1"
                 android:textColor="@color/sub_text"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                tools:text="🧁 Home Baker" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -88,12 +80,13 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tvArtisanRating"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/tajawal_regular"
-                    android:text="★★★★★"
+                    android:fontFamily="@font/tajawal_bold"
                     android:textColor="#FFC107"
-                    android:textSize="11sp" />
+                    android:textSize="12sp"
+                    tools:text="★ 5.0" />
 
                 <TextView
                     android:id="@+id/tvArtisanPrice"
@@ -102,9 +95,9 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/tajawal_bold"
                     android:gravity="end"
-                    tools:text="35 DT+"
                     android:textColor="@color/primary"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    tools:text="35 DT+" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

@@ -33,7 +33,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/cormorant_garamond_italic"
                     android:text="@string/souk"
-                    android:textColor="@color/white"
+                    android:textColor="@color/black"
                     android:textSize="56sp" />
 
                 <TextView

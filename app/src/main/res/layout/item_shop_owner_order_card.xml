@@ -32,7 +32,7 @@
                 android:background="@drawable/bg_input"
                 android:contentDescription="@null"
                 android:scaleType="centerCrop"
-                android:src="@drawable/profile_picture" />
+                android:src="@drawable/placeholder_image" />
 
             <LinearLayout
                 android:layout_width="0dp"

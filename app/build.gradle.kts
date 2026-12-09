@@ -2,15 +2,18 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-android {
 
+android {
     namespace = "com.example.myapplication"
+
     compileSdk {
         version = release(37)
     }
+
     buildFeatures {
         viewBinding = true
     }
+
     defaultConfig {
         applicationId = "com.example.myapplication"
         minSdk = 24
@@ -18,8 +21,11 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner =
+            "androidx.test.runner.AndroidJUnitRunner"
     }
+
+
 
     buildTypes {
         release {
@@ -28,13 +34,13 @@ android {
             }
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
-
 }
+
 
 dependencies {
     implementation("androidx.compose.ui:ui-text-google-fonts:1.13.0")

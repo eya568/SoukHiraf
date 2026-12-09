@@ -1,4 +1,4 @@
-package com.example.myapplication.ui.artisan;
+package com.example.myapplication.ui.common;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -55,8 +55,8 @@ public class EditProfileActivity extends AppCompatActivity {
                 selectedAvatarUriString = uri.toString();
                 Glide.with(this)
                         .load(selectedAvatarUriString)
-                        .placeholder(R.drawable.profile_picture)
-                        .error(R.drawable.profile_picture)
+                        .placeholder(R.drawable.placeholder_image)
+                        .error(R.drawable.placeholder_image)
                         .into(binding.ivProfileAvatar);
             }
         });
@@ -83,8 +83,8 @@ public class EditProfileActivity extends AppCompatActivity {
                 selectedAvatarUriString = data.profileImage;
                 Glide.with(this)
                         .load(selectedAvatarUriString)
-                        .placeholder(R.drawable.profile_picture)
-                        .error(R.drawable.profile_picture)
+                        .placeholder(R.drawable.placeholder_image)
+                        .error(R.drawable.placeholder_image)
                         .into(binding.ivProfileAvatar);
             }
         }

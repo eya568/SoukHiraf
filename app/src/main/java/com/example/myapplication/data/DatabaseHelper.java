@@ -495,7 +495,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         String artisanName = artisanNameIdx != -1 ? cursor.getString(artisanNameIdx) : null;
 
         int minQtyIdx = cursor.getColumnIndex(COL_PRODUCT_MIN_ORDER_QTY);
-        int minOrderQuantity = minQtyIdx != -1 ? cursor.getInt(minQtyIdx) : 1;
+        double minOrderQuantity = minQtyIdx != -1 ? cursor.getDouble(minQtyIdx) : 1.0;
 
         int unitIdx = cursor.getColumnIndex(COL_PRODUCT_UNIT);
         String unit = unitIdx != -1 ? cursor.getString(unitIdx) : "piece";
@@ -732,7 +732,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public boolean insertProduct(
             int artisanId, String name, String description, String category,
             String price, String rating, String imageUri,
-            int minOrderQuantity, String unit, int leadTimeDays, String availability,
+            double minOrderQuantity, String unit, int leadTimeDays, String availability,
             int weeklyCapacity, String deliveryOptions, String deliveryZones, double deliveryFee,
             String materialsOrIngredients
     ) {
@@ -928,7 +928,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public boolean updateProduct(
             int productId, int artisanId, String name, String description, String category,
             String price, String rating, String imageUri,
-            int minOrderQuantity, String unit, int leadTimeDays, String availability,
+            double minOrderQuantity, String unit, int leadTimeDays, String availability,
             int weeklyCapacity, String deliveryOptions, String deliveryZones, double deliveryFee,
             String materialsOrIngredients
     ) {
@@ -1124,18 +1124,41 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // --- GET ORDERS FOR SHOP OWNER (CUSTOMER) ---
 
-    public List<Order> getOrdersForCustomer(String shopName) {
+    public List<Order> getOrdersForCustomer(String shopName, String searchQuery, String statusFilter) {
         List<Order> orderList = new ArrayList<>();
         if (shopName == null || shopName.trim().isEmpty()) {
             return orderList;
         }
 
-        Cursor cursor = database.rawQuery(
-                "SELECT * FROM " + TABLE_ORDERS +
-                        " WHERE LOWER(" + COL_ORDER_CUSTOMER_NAME + ") LIKE ?" +
-                        " ORDER BY " + COL_ORDER_ID + " DESC",
-                new String[]{"%" + shopName.trim().toLowerCase(Locale.ROOT) + "%"}
-        );
+        List<String> argsList = new ArrayList<>();
+        StringBuilder sql = new StringBuilder("SELECT * FROM " + TABLE_ORDERS + " WHERE LOWER(" + COL_ORDER_CUSTOMER_NAME + ") LIKE ?");
+        argsList.add("%" + shopName.trim().toLowerCase(Locale.ROOT) + "%");
+
+        if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+            sql.append(" AND (LOWER(").append(COL_ORDER_DETAILS).append(") LIKE ? OR LOWER(").append(COL_ORDER_STATUS).append(") LIKE ?)");
+            String filter = "%" + searchQuery.trim().toLowerCase(Locale.ROOT) + "%";
+            argsList.add(filter);
+            argsList.add(filter);
+        }
+
+        if (statusFilter != null && !statusFilter.trim().isEmpty() && !"ALL".equalsIgnoreCase(statusFilter)) {
+            if ("NEW_PENDING".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('NEW', 'PENDING')");
+            } else if ("IN_PROGRESS".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('ACCEPTED', 'IN_PROGRESS')");
+            } else if ("COMPLETED".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('READY', 'COMPLETED')");
+            } else if ("CANCELLED".equalsIgnoreCase(statusFilter)) {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") IN ('CANCELLED', 'REJECTED')");
+            } else {
+                sql.append(" AND UPPER(").append(COL_ORDER_STATUS).append(") = ?");
+                argsList.add(statusFilter.trim().toUpperCase(Locale.ROOT));
+            }
+        }
+
+        sql.append(" ORDER BY ").append(COL_ORDER_ID).append(" DESC");
+
+        Cursor cursor = database.rawQuery(sql.toString(), argsList.toArray(new String[0]));
 
         try {
             if (cursor.moveToFirst()) {
@@ -1152,9 +1175,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 } while (cursor.moveToNext());
             }
         } finally {
-            cursor.close();
+            if (cursor != null) cursor.close();
         }
         return orderList;
+    }
+
+    public List<Order> getOrdersForCustomer(String shopName) {
+        return getOrdersForCustomer(shopName, null, null);
     }
 
     public static boolean isValidTransition(String currentStatus, String newStatus, String actorRole) {
@@ -1327,6 +1354,64 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             cursor.close();
         }
         return reviewList;
+    }
+
+    // ---  GET PRODUCT RATING BADGE (REVIEW AVG OR "New") ---
+
+    public String getProductRatingBadge(int productId) {
+        float sum = 0f;
+        int count = 0;
+
+        String sql = "SELECT r." + COL_REVIEW_RATING + " FROM " + TABLE_REVIEWS + " r " +
+                " INNER JOIN " + TABLE_ORDERS + " o ON r." + COL_REVIEW_ORDER_ID + " = o." + COL_ORDER_ID +
+                " WHERE o." + COL_ORDER_PRODUCT_ID + " = ?";
+        Cursor cursor = database.rawQuery(sql, new String[]{String.valueOf(productId)});
+        try {
+            if (cursor.moveToFirst()) {
+                do {
+                    String rStr = cursor.getString(0);
+                    if (rStr != null) {
+                        try {
+                            float r = Float.parseFloat(rStr);
+                            sum += r;
+                            count++;
+                        } catch (Exception ignored) {}
+                    }
+                } while (cursor.moveToNext());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+
+        if (count > 0) {
+            float avg = sum / count;
+            if (avg == (int) avg) {
+                return String.format(Locale.getDefault(), "%d.0 ⭐", (int) avg);
+            } else {
+                return String.format(Locale.getDefault(), "%.1f ⭐", avg);
+            }
+        }
+
+        Product product = getProductById(productId);
+        if (product != null && product.getRating() != null && !product.getRating().trim().isEmpty()) {
+            String storedRating = product.getRating().trim();
+            if (!"New".equalsIgnoreCase(storedRating)) {
+                try {
+                    float r = Float.parseFloat(storedRating.replace("⭐", "").trim());
+                    if (r == (int) r) {
+                        return String.format(Locale.getDefault(), "%d.0 ⭐", (int) r);
+                    } else {
+                        return String.format(Locale.getDefault(), "%.1f ⭐", r);
+                    }
+                } catch (Exception ignored) {
+                    return storedRating;
+                }
+            }
+        }
+
+        return "New";
     }
 
     // ---  GET PRODUCTS BY ARTISAN ID ---

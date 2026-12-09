@@ -13,6 +13,7 @@ import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityArtisanProfileBinding;
 import com.example.myapplication.ui.adapters.ProfilePagerAdapter;
+import com.example.myapplication.ui.common.EditProfileActivity;
 import com.example.myapplication.util.NavigationUtils;
 import com.google.android.material.tabs.TabLayoutMediator;
 
@@ -107,8 +108,8 @@ public class ArtisanProfileActivity extends AppCompatActivity {
             if (artisanData.profileImage != null && !artisanData.profileImage.trim().isEmpty()) {
                 Glide.with(this)
                         .load(artisanData.profileImage)
-                        .placeholder(R.drawable.profile_picture)
-                        .error(R.drawable.profile_picture)
+                        .placeholder(R.drawable.placeholder_image)
+                        .error(R.drawable.placeholder_image)
                         .into(binding.profileHeader.ivProfile);
             }
         } else {

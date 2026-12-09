@@ -19,6 +19,7 @@ import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.model.Order;
 import com.example.myapplication.model.Review;
+import com.example.myapplication.util.ImageUtils;
 import com.example.myapplication.util.TimeUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
@@ -240,7 +241,6 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             });
         } else {
             btnPrimary.setVisibility(View.GONE);
-            tvSummary.append("\n\n[Order status: " + status + "]");
         }
     }
 
@@ -290,10 +290,13 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
 
             if (ivArtisanAvatar != null) {
                 String profileImg = (artisan != null) ? artisan.profileImage : null;
+                Object target = ImageUtils.resolveImageLoadTarget(itemView.getContext(), profileImg);
+                if (target == null) target = R.drawable.placeholder_image;
+
                 Glide.with(itemView.getContext())
-                        .load(profileImg != null && !profileImg.trim().isEmpty() ? profileImg.trim() : R.drawable.profile_picture)
-                        .placeholder(R.drawable.profile_picture)
-                        .error(R.drawable.profile_picture)
+                        .load(target)
+                        .placeholder(R.drawable.placeholder_image)
+                        .error(R.drawable.placeholder_image)
                         .into(ivArtisanAvatar);
             }
 
@@ -353,8 +356,6 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
                     tvReviewedBadge.setVisibility(View.GONE);
                 }
             }
-
-            ivArtisanAvatar.setImageResource(R.drawable.ic_avatar_placeholder);
         }
     }
 }

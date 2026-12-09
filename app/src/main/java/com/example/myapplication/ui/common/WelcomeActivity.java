@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.myapplication.databinding.ActivityWelcomeBinding;
+import com.example.myapplication.ui.auth.ChooseRoleActivity;
 import com.example.myapplication.ui.auth.SignInActivity;
 import com.example.myapplication.ui.auth.SignUpStep1Activity;
 
@@ -29,12 +30,14 @@ public class WelcomeActivity extends AppCompatActivity {
             return insets;
         });
 
-        binding.btnJoin.setOnClickListener(v ->
-                startActivity(new Intent(WelcomeActivity.this, SignUpStep1Activity.class))
-        );
-
-        binding.tvSignIn.setOnClickListener(v ->
+        binding.btnSignIn.setOnClickListener(v ->
                 startActivity(new Intent(WelcomeActivity.this, SignInActivity.class))
         );
+
+        binding.tvJoin.setOnClickListener(v -> {
+            Intent intent = new Intent(WelcomeActivity.this, SignUpStep1Activity.class);
+            intent.putExtra("IS_SIGN_UP", true);
+            startActivity(intent);
+        });
     }
 }

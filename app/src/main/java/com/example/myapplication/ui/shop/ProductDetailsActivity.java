@@ -19,6 +19,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.model.Product;
+import com.example.myapplication.util.ImageUtils;
 import com.example.myapplication.ui.adapters.ProductImagePagerAdapter;
 import com.example.myapplication.ui.artisan.ArtisanProfileActivity;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -104,8 +105,8 @@ public class ProductDetailsActivity extends AppCompatActivity {
         }
 
         if (tvMinOrder != null) {
-            tvMinOrder.setText(String.format(Locale.getDefault(), "Min Order: %d %s",
-                    finalProduct.getMinOrderQuantity(), finalProduct.getUnit()));
+            tvMinOrder.setText(String.format(Locale.getDefault(), "Min Order: %s %s",
+                    finalProduct.getFormattedMinOrderQuantity(), finalProduct.getUnit()));
         }
 
         if (tvLeadTime != null) {
@@ -234,8 +235,11 @@ public class ProductDetailsActivity extends AppCompatActivity {
         }
 
         if (ivImage != null) {
+            Object resolvedTarget = ImageUtils.resolveImageLoadTarget(this, firstImageUri);
+            Object loadTarget = resolvedTarget != null ? resolvedTarget : R.drawable.placeholder_image;
+
             Glide.with(this)
-                    .load(firstImageUri != null ? firstImageUri : R.drawable.placeholder_image)
+                    .load(loadTarget)
                     .placeholder(R.drawable.placeholder_image)
                     .error(R.drawable.placeholder_image)
                     .into(ivImage);
@@ -267,8 +271,9 @@ public class ProductDetailsActivity extends AppCompatActivity {
             }
         }
 
-        final int[] quantity = {Math.max(product.getMinOrderQuantity(), 1)};
-        if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
+        final double[] quantity = {product.getMinOrderQuantity()};
+        final double step = "kg".equalsIgnoreCase(product.getUnit()) ? 0.5 : 1.0;
+        if (tvQty != null) tvQty.setText(product.getFormattedMinOrderQuantity());
 
         boolean isDeliverySelected = radioDelivery != null && radioDelivery.isChecked();
         updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0], product.getDeliveryFee(), isDeliverySelected);
@@ -282,21 +287,21 @@ public class ProductDetailsActivity extends AppCompatActivity {
 
         if (btnMinus != null) {
             btnMinus.setOnClickListener(v -> {
-                if (quantity[0] > product.getMinOrderQuantity()) {
-                    quantity[0]--;
-                    if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
+                if (quantity[0] > product.getMinOrderQuantity() + 0.001) {
+                    quantity[0] = Math.max(product.getMinOrderQuantity(), quantity[0] - step);
+                    if (tvQty != null) tvQty.setText(formatQty(quantity[0]));
                     boolean deliverySel = radioDelivery != null && radioDelivery.isChecked();
                     updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0], product.getDeliveryFee(), deliverySel);
                 } else {
-                    Toast.makeText(this, String.format(Locale.getDefault(), "Minimum order quantity is %d", product.getMinOrderQuantity()), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, String.format(Locale.getDefault(), "Minimum order quantity is %s", product.getFormattedMinOrderQuantity()), Toast.LENGTH_SHORT).show();
                 }
             });
         }
 
         if (btnPlus != null) {
             btnPlus.setOnClickListener(v -> {
-                quantity[0]++;
-                if (tvQty != null) tvQty.setText(String.valueOf(quantity[0]));
+                quantity[0] += step;
+                if (tvQty != null) tvQty.setText(formatQty(quantity[0]));
                 boolean deliverySel = radioDelivery != null && radioDelivery.isChecked();
                 updateTotalPrice(tvTotalPrice, product.getPrice(), quantity[0], product.getDeliveryFee(), deliverySel);
             });
@@ -312,15 +317,15 @@ public class ProductDetailsActivity extends AppCompatActivity {
                 }
 
                 // Minimum order validation
-                if (quantity[0] < product.getMinOrderQuantity()) {
-                    Toast.makeText(this, String.format(Locale.getDefault(), "Minimum order quantity is %d", product.getMinOrderQuantity()), Toast.LENGTH_SHORT).show();
+                if (quantity[0] < product.getMinOrderQuantity() - 0.001) {
+                    Toast.makeText(this, String.format(Locale.getDefault(), "Minimum order quantity is %s", product.getFormattedMinOrderQuantity()), Toast.LENGTH_SHORT).show();
                     return;
                 }
 
                 // Weekly capacity validation for LIMITED availability
                 if ("LIMITED".equalsIgnoreCase(product.getAvailability()) && product.getWeeklyCapacity() > 0) {
                     int currentWeekly = db.getWeeklyOrderedQuantity(product.getId());
-                    if (currentWeekly + quantity[0] > product.getWeeklyCapacity()) {
+                    if (currentWeekly + (int)Math.ceil(quantity[0]) > product.getWeeklyCapacity()) {
                         int available = Math.max(0, product.getWeeklyCapacity() - currentWeekly);
                         Toast.makeText(this, String.format(Locale.getDefault(), "Weekly capacity exceeded. Available: %d", available), Toast.LENGTH_LONG).show();
                         return;
@@ -364,9 +369,9 @@ public class ProductDetailsActivity extends AppCompatActivity {
                 }
 
                 // --- LOGIC: Database Order Insertion ---
-                String details = quantity[0] + "× " + product.getName() + " — " + frequency;
+                String details = formatQty(quantity[0]) + " " + product.getUnit() + "× " + product.getName() + " — " + frequency;
                 String timeAgo = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(new Date());
-                boolean inserted = db.insertOrder(product.getId(), product.getArtisanId(), userId, customerName, details, timeAgo, "New");
+                  boolean inserted = db.insertOrder(product.getId(), product.getArtisanId(), userId, customerName, details, timeAgo, "New");
 
                 if (inserted) {
                     Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
@@ -378,13 +383,21 @@ public class ProductDetailsActivity extends AppCompatActivity {
         }
     }
 
-    private void updateTotalPrice(TextView tvTotalPrice, String priceStr, int qty, double deliveryFee, boolean isDelivery) {
+    private String formatQty(double q) {
+        if (q == (long) q) {
+            return String.format(Locale.getDefault(), "%d", (long) q);
+        } else {
+            return String.format(Locale.getDefault(), "%.2f", q).replaceAll("0+$", "").replaceAll("\\.$", "");
+        }
+    }
+
+    private void updateTotalPrice(TextView tvTotalPrice, String priceStr, double qty, double deliveryFee, boolean isDelivery) {
         if (tvTotalPrice == null || priceStr == null) return;
         try {
             String cleaned = priceStr.replaceAll("[^0-9.]", "").trim();
             if (!cleaned.isEmpty()) {
                 float unitPrice = Float.parseFloat(cleaned);
-                float total = (unitPrice * qty) + (isDelivery ? (float) deliveryFee : 0f);
+                double total = (unitPrice * qty) + (isDelivery ? deliveryFee : 0.0);
                 tvTotalPrice.setText(String.format(Locale.getDefault(), "Total: %.2f DT", total));
                 tvTotalPrice.setVisibility(View.VISIBLE);
                 return;
