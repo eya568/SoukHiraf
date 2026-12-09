@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.myapplication.databinding.ActivityWelcomeBinding;
 import com.example.myapplication.ui.auth.ChooseRoleActivity;
 import com.example.myapplication.ui.auth.SignInActivity;
+import com.example.myapplication.ui.auth.SignUpStep1Activity;
 
 public class WelcomeActivity extends AppCompatActivity {
     private ActivityWelcomeBinding binding;
@@ -33,8 +34,10 @@ public class WelcomeActivity extends AppCompatActivity {
                 startActivity(new Intent(WelcomeActivity.this, SignInActivity.class))
         );
 
-        binding.tvJoin.setOnClickListener(v ->
-                startActivity(new Intent(WelcomeActivity.this, ChooseRoleActivity.class))
-        );
+        binding.tvJoin.setOnClickListener(v -> {
+            Intent intent = new Intent(WelcomeActivity.this, SignUpStep1Activity.class);
+            intent.putExtra("IS_SIGN_UP", true);
+            startActivity(intent);
+        });
     }
 }

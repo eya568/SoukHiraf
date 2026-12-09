@@ -298,12 +298,12 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             if (ivImage != null) {
                 String profileImg = db.getShopOwnerProfileImage(order.getCustomerName());
                 Object target = ImageUtils.resolveImageLoadTarget(itemView.getContext(), profileImg);
-                if (target == null) target = R.drawable.profile_picture;
+                if (target == null) target = R.drawable.placeholder_image;
 
                 Glide.with(itemView.getContext())
                         .load(target)
-                        .placeholder(R.drawable.profile_picture)
-                        .error(R.drawable.profile_picture)
+                        .placeholder(R.drawable.placeholder_image)
+                        .error(R.drawable.placeholder_image)
                         .into(ivImage);
             }
         }

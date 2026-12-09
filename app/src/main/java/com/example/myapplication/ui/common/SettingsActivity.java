@@ -13,7 +13,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.myapplication.R;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivitySettingsBinding;
-import com.example.myapplication.ui.artisan.EditProfileActivity;
 import com.example.myapplication.util.NavigationUtils;
 
 public class SettingsActivity extends AppCompatActivity {

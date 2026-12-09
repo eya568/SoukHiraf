@@ -58,7 +58,7 @@
                 android:layout_width="96dp"
                 android:layout_height="96dp"
                 android:scaleType="centerCrop"
-                android:src="@drawable/profile_picture"
+                android:src="@drawable/placeholder_image"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
                 app:strokeColor="@color/primary"
                 app:strokeWidth="3dp" />

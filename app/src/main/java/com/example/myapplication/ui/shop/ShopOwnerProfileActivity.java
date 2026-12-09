@@ -11,7 +11,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.data.DatabaseHelper;
 import com.example.myapplication.data.SessionManager;
 import com.example.myapplication.databinding.ActivityShopOwnerProfileBinding;
-import com.example.myapplication.ui.artisan.EditProfileActivity;
+import com.example.myapplication.ui.common.EditProfileActivity;
 import com.example.myapplication.util.NavigationUtils;
 
 public class ShopOwnerProfileActivity extends AppCompatActivity {
@@ -96,8 +96,8 @@ public class ShopOwnerProfileActivity extends AppCompatActivity {
             if (ownerData.profileImage != null && !ownerData.profileImage.trim().isEmpty()) {
                 Glide.with(this)
                         .load(ownerData.profileImage)
-                        .placeholder(R.drawable.profile_picture)
-                        .error(R.drawable.profile_picture)
+                        .placeholder(R.drawable.placeholder_image)
+                        .error(R.drawable.placeholder_image)
                         .into(binding.ivProfile);
             }
         } else {

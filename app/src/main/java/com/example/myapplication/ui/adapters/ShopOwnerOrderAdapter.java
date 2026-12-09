@@ -291,12 +291,12 @@ public class ShopOwnerOrderAdapter extends RecyclerView.Adapter<ShopOwnerOrderAd
             if (ivArtisanAvatar != null) {
                 String profileImg = (artisan != null) ? artisan.profileImage : null;
                 Object target = ImageUtils.resolveImageLoadTarget(itemView.getContext(), profileImg);
-                if (target == null) target = R.drawable.profile_picture;
+                if (target == null) target = R.drawable.placeholder_image;
 
                 Glide.with(itemView.getContext())
                         .load(target)
-                        .placeholder(R.drawable.profile_picture)
-                        .error(R.drawable.profile_picture)
+                        .placeholder(R.drawable.placeholder_image)
+                        .error(R.drawable.placeholder_image)
                         .into(ivArtisanAvatar);
             }
 
