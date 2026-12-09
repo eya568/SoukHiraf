@@ -9,6 +9,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -105,20 +106,33 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
                 .error(R.drawable.placeholder_image)
                 .into(holder.ivImage);
 
-        // Bind badge state (NEW / rating avg)
-        if (holder.tvCardBadge != null) {
-            String badgeText = db.getProductRatingBadge(product.getId());
-            if (badgeText != null && !badgeText.trim().isEmpty()) {
-                holder.tvCardBadge.setText(badgeText);
+        // Bind badge state (NEW chip) vs rating at bottom of card
+        String ratingBadge = db.getProductRatingBadge(product.getId());
+        if ("New".equalsIgnoreCase(ratingBadge)) {
+            if (holder.tvCardBadge != null) {
+                holder.tvCardBadge.setText(R.string.status_new);
                 holder.tvCardBadge.setVisibility(View.VISIBLE);
-
-                if ("New".equalsIgnoreCase(badgeText)) {
-                    holder.tvCardBadge.setBackgroundResource(R.drawable.bg_tag_orange);
-                } else {
-                    holder.tvCardBadge.setBackgroundResource(R.drawable.bg_tag_green);
-                }
-            } else {
+                holder.tvCardBadge.setBackgroundResource(R.drawable.bg_tag_orange);
+                holder.tvCardBadge.setTextColor(ContextCompat.getColor(context, R.color.white));
+            }
+            if (holder.tvArtisanRating != null) {
+                holder.tvArtisanRating.setVisibility(View.GONE);
+            }
+        } else if (ratingBadge != null && !ratingBadge.trim().isEmpty()) {
+            if (holder.tvCardBadge != null) {
                 holder.tvCardBadge.setVisibility(View.GONE);
+            }
+            if (holder.tvArtisanRating != null) {
+                String cleanRating = ratingBadge.replace("⭐", "").replace("★", "").trim();
+                holder.tvArtisanRating.setText("★ " + cleanRating);
+                holder.tvArtisanRating.setVisibility(View.VISIBLE);
+            }
+        } else {
+            if (holder.tvCardBadge != null) {
+                holder.tvCardBadge.setVisibility(View.GONE);
+            }
+            if (holder.tvArtisanRating != null) {
+                holder.tvArtisanRating.setVisibility(View.GONE);
             }
         }
 
@@ -140,7 +154,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     }
 
     public static class ProductViewHolder extends RecyclerView.ViewHolder {
-        TextView tvName, tvCraft, tvPrice, tvCardBadge;
+        TextView tvName, tvCraft, tvPrice, tvCardBadge, tvArtisanRating;
         ImageView ivImage;
 
         public ProductViewHolder(@NonNull View itemView) {
@@ -148,6 +162,8 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             tvName = itemView.findViewById(R.id.tvArtisanName);
             tvCraft = itemView.findViewById(R.id.tvArtisanCraft);
             tvPrice = itemView.findViewById(R.id.tvArtisanPrice);
+            tvCardBadge = itemView.findViewById(R.id.tvCardBadge);
+            tvArtisanRating = itemView.findViewById(R.id.tvArtisanRating);
             ivImage = itemView.findViewById(R.id.ivArtisanImage);
         }
     }
