@@ -22,6 +22,7 @@ import com.example.myapplication.util.ImageUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Adapter responsible for rendering marketplace product cards in grids/lists.
@@ -112,14 +113,24 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             holder.tvCardBadge.setVisibility(View.GONE);
         }
 
-        // Bottom rating display: Show "Not reviewed yet" if unreviewed, else show stars/rating
+        // Bottom rating display: Show "Not reviewed yet" if unreviewed, else show dynamic star rating
         if (holder.tvArtisanRating != null) {
             String ratingBadge = db.getProductRatingBadge(product.getId());
             if ("New".equalsIgnoreCase(ratingBadge) || ratingBadge == null || ratingBadge.trim().isEmpty()) {
                 holder.tvArtisanRating.setText(R.string.not_reviewed_yet);
                 holder.tvArtisanRating.setTextColor(ContextCompat.getColor(context, R.color.sub_text));
             } else {
-                holder.tvArtisanRating.setText("★★★★★");
+                String cleanRating = ratingBadge.replace("⭐", "").replace("★", "").trim();
+                try {
+                    float val = Float.parseFloat(cleanRating);
+                    if (val == (int) val) {
+                        holder.tvArtisanRating.setText(String.format(Locale.getDefault(), "★ %d.0", (int) val));
+                    } else {
+                        holder.tvArtisanRating.setText(String.format(Locale.getDefault(), "★ %.1f", val));
+                    }
+                } catch (Exception e) {
+                    holder.tvArtisanRating.setText("★ " + cleanRating);
+                }
                 holder.tvArtisanRating.setTextColor(Color.parseColor("#FFC107"));
             }
             holder.tvArtisanRating.setVisibility(View.VISIBLE);
