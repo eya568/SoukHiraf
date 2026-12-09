@@ -2,6 +2,7 @@ package com.example.myapplication.ui.adapters;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -106,34 +107,22 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
                 .error(R.drawable.placeholder_image)
                 .into(holder.ivImage);
 
-        // Bind badge state (NEW chip) vs rating at bottom of card
-        String ratingBadge = db.getProductRatingBadge(product.getId());
-        if ("New".equalsIgnoreCase(ratingBadge)) {
-            if (holder.tvCardBadge != null) {
-                holder.tvCardBadge.setText(R.string.status_new);
-                holder.tvCardBadge.setVisibility(View.VISIBLE);
-                holder.tvCardBadge.setBackgroundResource(R.drawable.bg_tag_orange);
-                holder.tvCardBadge.setTextColor(ContextCompat.getColor(context, R.color.white));
+        // Hide top-left chip entirely as requested
+        if (holder.tvCardBadge != null) {
+            holder.tvCardBadge.setVisibility(View.GONE);
+        }
+
+        // Bottom rating display: Show "Not reviewed yet" if unreviewed, else show stars/rating
+        if (holder.tvArtisanRating != null) {
+            String ratingBadge = db.getProductRatingBadge(product.getId());
+            if ("New".equalsIgnoreCase(ratingBadge) || ratingBadge == null || ratingBadge.trim().isEmpty()) {
+                holder.tvArtisanRating.setText(R.string.not_reviewed_yet);
+                holder.tvArtisanRating.setTextColor(ContextCompat.getColor(context, R.color.sub_text));
+            } else {
+                holder.tvArtisanRating.setText("★★★★★");
+                holder.tvArtisanRating.setTextColor(Color.parseColor("#FFC107"));
             }
-            if (holder.tvArtisanRating != null) {
-                holder.tvArtisanRating.setVisibility(View.GONE);
-            }
-        } else if (ratingBadge != null && !ratingBadge.trim().isEmpty()) {
-            if (holder.tvCardBadge != null) {
-                holder.tvCardBadge.setVisibility(View.GONE);
-            }
-            if (holder.tvArtisanRating != null) {
-                String cleanRating = ratingBadge.replace("⭐", "").replace("★", "").trim();
-                holder.tvArtisanRating.setText("★ " + cleanRating);
-                holder.tvArtisanRating.setVisibility(View.VISIBLE);
-            }
-        } else {
-            if (holder.tvCardBadge != null) {
-                holder.tvCardBadge.setVisibility(View.GONE);
-            }
-            if (holder.tvArtisanRating != null) {
-                holder.tvArtisanRating.setVisibility(View.GONE);
-            }
+            holder.tvArtisanRating.setVisibility(View.VISIBLE);
         }
 
         // Handle item click navigation to product details

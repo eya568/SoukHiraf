@@ -278,6 +278,7 @@
     <string name="estimated_ready_date">Estimated Ready Date: %1$s</string>
     <string name="error_min_order_quantity">Minimum order quantity is %1$d</string>
     <string name="error_weekly_capacity_exceeded">Weekly capacity exceeded. Available: %1$d</string>
+    <string name="not_reviewed_yet">Not reviewed yet</string>
     <string name="error_invalid_number">Please enter a valid positive number</string>
     <string name="unspecified">Unspecified</string>
     <string name="zone_all">All Tunisia</string>
