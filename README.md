@@ -6,7 +6,7 @@
 
 <p align="center">
   <img width="180" alt="Home page" src="https://github.com/user-attachments/assets/dc4ed42f-b71f-4a03-bd16-2be1da2bdd12" />
-  <img width="180" alt="Sign in" src="https://github.com/user-attachments/assets/9cbb005c-b9cb-4703-9303-7340e6bac121" />
+  <img width="180" alt="Sign in" alt="image"  src="https://github.com/user-attachments/assets/c6d05ed7-dff9-4c0f-a206-ca6dafcd4f83" />
   <img width="180" alt="Artisan profile" src="https://github.com/user-attachments/assets/40310efd-f51d-4dcd-b69d-3b664122c998" />
   <img width="180" alt="Order list" src="https://github.com/user-attachments/assets/61a2f675-eb6a-405e-9037-485855791a43" />
 </p>
